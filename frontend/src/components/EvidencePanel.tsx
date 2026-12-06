@@ -1,0 +1,125 @@
+// Code context: every evidence item the LLM was allowed to cite, with its exact location and scores.
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import type { Evidence } from "../types/api";
+import { CodeBlock } from "./CodeBlock";
+import { cx, PanelHeader, Tag } from "./ui";
+
+const META_KINDS = new Set(["outline", "dependencies", "callers"]);
+
+const KIND_LABEL: Record<string, string> = {
+  file_range: "file lines",
+  call_site: "call site",
+  review_target: "code under review",
+  class_header: "class header",
+  class_part: "class body",
+  module: "module code",
+  outline: "file outline",
+  dependencies: "file dependencies",
+};
+
+function EvidenceCard({ item, focused, onFocus }: { item: Evidence; focused: boolean; onFocus: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (focused) {
+      setOpen(true);
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [focused]);
+  const isMeta = META_KINDS.has(item.kind ?? "");
+  return (
+    <li
+      ref={ref}
+      id={`evidence-${item.id}`}
+      className={cx("rounded-md border bg-iron-850 transition-colors duration-200", focused ? "border-steel" : "border-seam")}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          setOpen((v) => !v);
+          onFocus(item.id);
+        }}
+        aria-expanded={open}
+        className="flex w-full items-start gap-2 px-3 py-2 text-left"
+      >
+        {open ? <ChevronDown className="mt-0.5 size-3.5 shrink-0 text-ash-500" aria-hidden /> : <ChevronRight className="mt-0.5 size-3.5 shrink-0 text-ash-500" aria-hidden />}
+        <span className="min-w-0 flex-1">
+          <span className="flex items-center gap-2">
+            <span className="font-mono text-xs font-semibold text-steel">{item.id}</span>
+            <span className="truncate font-mono text-xs text-ash-100" title={`${item.file_path}:${item.start_line}-${item.end_line}`}>
+              {item.file_path}:{item.start_line}–{item.end_line}
+            </span>
+          </span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-2xs text-ash-500">
+            {item.symbol && <span className="font-mono text-ash-300">{item.symbol}</span>}
+            <span>{KIND_LABEL[item.kind ?? ""] ?? (item.kind ?? "code").replace(/_/g, " ")}</span>
+            <span>via {item.source.replace(/_/g, " ")}</span>
+            {item.cited && <Tag className="border-temper/50 text-temper">cited</Tag>}
+          </span>
+        </span>
+      </button>
+      {open && (
+        <div className="px-3 pb-3">
+          {item.score != null && (
+            <p className="mb-2 font-mono text-2xs text-ash-500">
+              {item.score_type ?? "score"} {item.score.toFixed(3)} · research round {item.round}
+            </p>
+          )}
+          {isMeta ? (
+            <pre className="overflow-x-auto rounded-md border border-seam bg-iron-950 p-2 font-mono text-xs leading-[1.6] whitespace-pre text-ash-300">{item.content}</pre>
+          ) : (
+            <CodeBlock content={item.content} startLine={item.start_line} maxLines={focused ? undefined : 40} />
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+export function EvidencePanel({
+  evidence,
+  pendingLocations,
+  focusedId,
+  onFocus,
+}: {
+  evidence: Evidence[];
+  pendingLocations: string[];
+  focusedId: string | null;
+  onFocus: (id: string) => void;
+}) {
+  const cited = evidence.filter((e) => e.cited).length;
+  return (
+    <section className="flex min-h-0 flex-col" aria-label="Code context">
+      <PanelHeader title="Code context">
+        {evidence.length > 0 && (
+          <span className="text-2xs text-ash-500">
+            {evidence.length} items · {cited} cited
+          </span>
+        )}
+      </PanelHeader>
+      <div className="min-h-0 flex-1 overflow-y-auto p-3">
+        {evidence.length === 0 && pendingLocations.length === 0 && (
+          <p className="px-1 text-[13px] text-ash-500">Retrieved code appears here with file paths, line ranges and retrieval scores.</p>
+        )}
+        {evidence.length === 0 && pendingLocations.length > 0 && (
+          <div>
+            <p className="mb-2 px-1 text-xs text-ash-500">Found so far (full evidence when the investigation finishes):</p>
+            <ul className="space-y-1 px-1 font-mono text-xs text-ash-300">
+              {pendingLocations.map((loc) => (
+                <li key={loc} className="truncate">
+                  {loc}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <ul className="space-y-2">
+          {evidence.map((item) => (
+            <EvidenceCard key={item.id} item={item} focused={focusedId === item.id} onFocus={onFocus} />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,160 @@
+"""HTTP API integration tests (FastAPI TestClient against the real app, with fake local models)."""
+
+from __future__ import annotations
+
+import io
+import time
+import zipfile
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.agents.tasks.base import JudgeOutput, PlanOutput
+from app.llm.client import set_llm_client_for_testing
+from app.main import app
+from tests.fakes import ScriptedLLM, evidence_ids_for
+
+SAMPLE = Path(__file__).parent / "fixtures" / "sample_repo"
+
+
+@pytest.fixture(scope="module")
+def client() -> TestClient:
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def _sample_zip() -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for path in SAMPLE.rglob("*"):
+            if path.is_file():
+                archive.write(path, f"shop-main/{path.relative_to(SAMPLE).as_posix()}")
+    return buffer.getvalue()
+
+
+def _wait(client: TestClient, url: str, done: tuple[str, ...], timeout: float = 60) -> dict[str, Any]:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        body = client.get(url).json()
+        if body["status"] in done:
+            return body
+        time.sleep(0.1)
+    raise AssertionError(f"timed out waiting for {url}")
+
+
+@pytest.fixture(scope="module")
+def uploaded_repo(client: TestClient) -> dict[str, Any]:
+    response = client.post("/api/repositories/upload", files={"file": ("shop.zip", _sample_zip(), "application/zip")}, data={"name": "shop"})
+    assert response.status_code == 202, response.text
+    assert response.json()["status"] in ("pending", "indexing", "ready")
+    return _wait(client, f"/api/repositories/{response.json()['id']}", ("ready", "failed"))
+
+
+def test_health_and_status(client: TestClient) -> None:
+    assert client.get("/api/health").json() == {"status": "ok"}
+    status = client.get("/api/system/status").json()
+    assert status["llm"]["configured"] is False
+    assert set(status["sandbox"]) >= {"available", "runner_image", "build_command"}
+
+
+def test_upload_indexes_repository(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    assert uploaded_repo["status"] == "ready", uploaded_repo.get("error")
+    assert uploaded_repo["name"] == "shop" and uploaded_repo["stats"]["files_indexed"] == 9
+    assert uploaded_repo["stats"]["acquisition"]["stripped_prefix"] == "shop-main"
+    assert any(r["id"] == uploaded_repo["id"] for r in client.get("/api/repositories").json())
+
+
+def test_tree_file_and_symbols(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    repo_id = uploaded_repo["id"]
+    tree = client.get(f"/api/repositories/{repo_id}/tree").json()
+    assert {c["name"] for c in tree["children"]} >= {"shopapp", "web", "README.md"}
+    file = client.get(f"/api/repositories/{repo_id}/file", params={"path": "shopapp/cart.py"}).json()
+    assert "apply_discount" in file["content"] and file["imported_by"]
+    symbols = client.get(f"/api/repositories/{repo_id}/symbols", params={"q": "discount"}).json()
+    assert symbols[0]["qualified_name"] == "Cart.apply_discount"
+
+
+def test_search_endpoint(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    response = client.post(f"/api/repositories/{uploaded_repo['id']}/search", json={"query": "hash_password", "mode": "keyword", "top_k": 3})
+    body = response.json()
+    assert response.status_code == 200 and body["mode"] == "keyword"
+    assert body["results"][0]["path"] == "shopapp/auth.py" and body["results"][0]["start_line"] >= 1
+
+
+@pytest.mark.parametrize("path", ["../../secret.txt", "C:\\Windows\\win.ini", "/etc/passwd", "shopapp/secret_config.py"])
+def test_file_endpoint_blocks_unsafe_or_unindexed_paths(client: TestClient, uploaded_repo: dict[str, Any], path: str) -> None:
+    response = client.get(f"/api/repositories/{uploaded_repo['id']}/file", params={"path": path})
+    assert response.status_code in (400, 404)
+    assert response.json()["error"]["code"] in ("unsafe_input", "not_found")
+
+
+def test_consistent_error_format(client: TestClient) -> None:
+    missing = client.get("/api/repositories/repo_nope")
+    assert missing.status_code == 404 and missing.json()["error"]["code"] == "not_found"
+    invalid = client.post("/api/repositories/git", json={"url": "http://github.com/a/b"})
+    assert invalid.status_code == 400 and invalid.json()["error"]["code"] == "unsafe_input"
+    schema = client.post("/api/repositories/repo_x/search", json={"query": ""})
+    assert schema.status_code == 422 and schema.json()["error"]["code"] == "validation_error"
+    not_zip = client.post("/api/repositories/upload", files={"file": ("x.txt", b"hi", "text/plain")})
+    assert not_zip.status_code == 422
+
+
+def test_investigation_requires_llm(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    response = client.post(f"/api/repositories/{uploaded_repo['id']}/investigations", json={"task_type": "ask", "question": "How does login work?"})
+    assert response.status_code == 503 and "GEMINI_API_KEY" in response.json()["error"]["message"]
+
+
+def test_review_request_needs_exactly_one_target(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    response = client.post(f"/api/repositories/{uploaded_repo['id']}/investigations", json={"task_type": "review"})
+    assert response.status_code == 422
+
+
+def test_investigation_runs_and_streams_events(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    def draft(prompt: str) -> dict[str, Any]:
+        auth = evidence_ids_for(prompt, "shopapp/auth.py")
+        return {"answer_markdown": f"`login` in shopapp/auth.py checks the hash [{auth[0]}].",
+                "claims": [{"statement": "login verifies the password hash", "kind": "fact", "evidence_ids": [auth[0]]}],
+                "insufficient_evidence": False, "missing_information": []}
+
+    set_llm_client_for_testing(ScriptedLLM({
+        "PlanOutput": lambda _p: PlanOutput(understanding="find login", steps=["find"], tool_calls=[{"tool": "find_symbol", "name": "login"}]),
+        "AnswerDraft": draft,
+        "JudgeOutput": lambda _p: JudgeOutput(verdicts=[{"claim_index": 1, "verdict": "supported", "explanation": "ok"}],
+                                              missing_information=[], follow_up_tool_calls=[]),
+    }))
+    repo_id = uploaded_repo["id"]
+    started = client.post(f"/api/repositories/{repo_id}/investigations", json={"task_type": "ask", "question": "How does login work?"})
+    assert started.status_code == 202
+    inv_id = started.json()["id"]
+    with client.stream("GET", f"/api/investigations/{inv_id}/events") as stream:
+        body = "".join(stream.iter_text())
+    assert "event: end" in body and '"node": "verifier"' in body
+    finished = client.get(f"/api/investigations/{inv_id}").json()
+    assert finished["status"] == "completed", finished.get("error")
+    assert finished["result"]["confidence"]["level"] == "high"
+    assert finished["metrics"]["llm_calls"] == 3 and finished["metrics"]["tool_calls"] >= 1
+    history = client.get(f"/api/repositories/{repo_id}/investigations").json()
+    assert history[0]["id"] == inv_id and history[0]["confidence"] == "high"
+
+
+def test_generated_test_edit_and_run_without_docker(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    from app.core.utils import new_id
+    from app.models import investigation_store as inv_store
+    from app.models.database import transaction
+
+    test_id = new_id("gtest")
+    with transaction() as conn:
+        inv_store.create_generated_test(conn, test_id, uploaded_repo["id"], None, "Cart.apply_discount", "test_forge_x.py",
+                                        "def test_x():\n    assert True\n", {"errors": [], "target": {"sys_path_root": ""}})
+    edited = client.put(f"/api/generated-tests/{test_id}", json={"code": "from shopapp.cart import Nope\n\ndef test_y():\n    pass\n"})
+    assert edited.status_code == 200 and edited.json()["validation"]["errors"], "user edits are re-validated"
+    blocked = client.post(f"/api/generated-tests/{test_id}/run")
+    assert blocked.status_code == 422, "invalid tests are never executed"
+    client.put(f"/api/generated-tests/{test_id}", json={"code": "from shopapp.cart import Cart\n\ndef test_y():\n    assert Cart\n"})
+    run = client.post(f"/api/generated-tests/{test_id}/run")
+    if run.status_code == 503:  # no Docker on this machine: FORGE refuses instead of running unsandboxed
+        assert "Docker" in run.json()["error"]["message"] or "sandbox image" in run.json()["error"]["message"]
+    else:
+        assert run.status_code == 202

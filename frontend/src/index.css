@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+/* FORGE tokens. Ground: blue-black forged iron. State colours follow the steel-tempering scale:
+   forge orange = being worked right now; straw -> bronze -> violet -> temper blue = cooling into verified;
+   crack red = failed. Colour is only ever used for state, selection and data, never decoration. */
+@theme {
+  --color-iron-950: #0a0d12;
+  --color-iron-900: #0e1218;
+  --color-iron-850: #131821;
+  --color-iron-800: #19202b;
+  --color-iron-750: #1f2734;
+  --color-iron-700: #283242;
+  --color-seam: #222b38;
+  --color-seam-strong: #313c4e;
+
+  --color-ash-50: #f1f4f8;
+  --color-ash-100: #e2e8f0;
+  --color-ash-300: #b3bfcd;
+  --color-ash-500: #8592a5;
+
+  --color-forge: #ff7a2f;
+  --color-forge-hot: #ffb347;
+  --color-straw: #d4b35f;
+  --color-bronze: #c58f58;
+  --color-violet: #a088db;
+  --color-temper: #6399e8;
+  --color-steel: #a6c1df;
+  --color-crack: #f0645a;
+  --color-diff-add: #6fbf86;
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, "Liberation Mono", monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    background: var(--color-iron-900);
+    color: var(--color-ash-100);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-temper) 45%, transparent);
+    color: var(--color-ash-50);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-steel);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-forge);
+  }
+  ::placeholder {
+    color: var(--color-ash-500);
+    opacity: 1;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-iron-700) transparent;
+  }
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+}
+
+/* The heat line's cooling motion: a just-finished station cools from forge heat through the temper
+   colours to its resting temper blue. This is the workspace's one authored motion moment. */
+@keyframes forge-cool {
+  0% { background-color: var(--color-forge-hot); border-color: var(--color-forge-hot); }
+  20% { background-color: var(--color-forge); border-color: var(--color-forge); }
+  45% { background-color: var(--color-straw); border-color: var(--color-straw); }
+  65% { background-color: var(--color-bronze); border-color: var(--color-bronze); }
+  82% { background-color: var(--color-violet); border-color: var(--color-violet); }
+  100% { background-color: var(--color-temper); border-color: var(--color-temper); }
+}
+@keyframes forge-heat {
+  0%, 100% { background-color: var(--color-forge); transform: scale(1); }
+  50% { background-color: var(--color-forge-hot); transform: scale(1.12); }
+}
+@keyframes forge-sweep {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.station-cooling { animation: forge-cool 1.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.station-hot { animation: forge-heat 1.1s ease-in-out infinite; }
+.skeleton {
+  background: linear-gradient(90deg, var(--color-iron-800) 0%, var(--color-iron-750) 50%, var(--color-iron-800) 100%);
+  background-size: 200% 100%;
+  animation: forge-sweep 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-cooling,
+  .station-hot,
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Rendered markdown answers */
+.prose-forge { line-height: 1.6; max-width: 75ch; }
+.prose-forge p { margin: 0 0 0.75rem; }
+.prose-forge h1, .prose-forge h2, .prose-forge h3 { font-weight: 600; margin: 1.25rem 0 0.5rem; color: var(--color-ash-50); }
+.prose-forge h1 { font-size: 1.125rem; }
+.prose-forge h2 { font-size: 1rem; }
+.prose-forge h3 { font-size: 0.9375rem; }
+.prose-forge ul, .prose-forge ol { margin: 0 0 0.75rem 1.25rem; }
+.prose-forge ul { list-style: disc; }
+.prose-forge ol { list-style: decimal; }
+.prose-forge li { margin: 0.2rem 0; }
+.prose-forge code { font-size: 0.8125rem; background: var(--color-iron-800); padding: 0.05rem 0.3rem; border-radius: 3px; color: var(--color-steel); }
+.prose-forge pre { background: var(--color-iron-950); border: 1px solid var(--color-seam); border-radius: 6px; padding: 0.75rem; overflow-x: auto; margin: 0 0 0.75rem; }
+.prose-forge pre code { background: none; padding: 0; color: var(--color-ash-100); }
+.prose-forge table { border-collapse: collapse; margin: 0 0 0.75rem; font-size: 0.8125rem; }
+.prose-forge th, .prose-forge td { border: 1px solid var(--color-seam); padding: 0.3rem 0.5rem; text-align: left; }
+.prose-forge a { color: var(--color-steel); }
+.prose-forge strong { color: var(--color-ash-50); }

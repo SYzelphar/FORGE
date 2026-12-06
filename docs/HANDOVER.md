@@ -1,0 +1,14 @@
+# Handover
+
+## 2026-12-07
+- **Done:** Gemini key verified; first live investigation (gemini-3.7-flash) passed with high confidence; fixed the blank-`.env` startup crash, tests reading a real `.env`, combined `[E1, E5]` citations, and fail-fast on daily-quota 429s (108 tests pass). Project published to GitHub.
+- **In progress:** nothing running. The answer evaluation was started and deliberately stopped (no partial numbers written).
+- **Broken / risky:** the API key is on the free tier (20 requests/day per model), so the full answer eval (~100 calls) cannot run on it; `gemini-3.5-flash` showed sustained 503s.
+- **Next:** billing, or a multi-day run → `scripts/evaluate_answers.py --limit 10 --workers 3` → EVALUATION §7 → regenerate the PDF. Docker is still needed for live sandbox runs.
+- **Do not touch:** evaluation labels; `.env` (local secrets, git-ignored).
+
+## 2026-12-06
+- **Done:** full FORGE build (backend, LangGraph agent, React UI, Docker runner, retrieval eval on psf/requests, handbook PDF from `scripts/generate_handbook.py`).
+- **Broken / risky:** `auto` retrieval router was tuned on its own eval set (optimistic); Docker execution not yet run live.
+- **Next:** add `GEMINI_API_KEY` → `scripts/check_gemini.py` → `scripts/evaluate_answers.py`; install Docker → build `forge-runner:py312` → run a generated test.
+- **Do not touch:** `backend/app/evaluation/datasets/*.json` labels (changing them after seeing results invalidates the evaluation).

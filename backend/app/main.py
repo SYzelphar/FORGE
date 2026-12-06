@@ -1,0 +1,90 @@
+"""FastAPI application factory.
+
+Start with:  backend\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-dir backend --port 8000
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.api.routes import router
+from app.core.config import get_settings
+from app.core.errors import ForgeError
+from app.core.logging import configure_logging
+from app.models import investigation_store, repository_store
+from app.models.database import init_db, transaction
+from app.services import jobs
+
+logger = logging.getLogger("forge")
+
+
+def _error(status_code: int, code: str, message: str, details: dict | None = None) -> JSONResponse:
+    return JSONResponse(status_code=status_code, content={"error": {"code": code, "message": message, "details": details or {}}})
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    configure_logging()
+    settings = get_settings()
+    settings.ensure_directories()
+    init_db()
+    with transaction() as conn:
+        repos = repository_store.mark_interrupted_jobs_failed(conn)
+        investigations = investigation_store.mark_interrupted_failed(conn)
+        runs = investigation_store.mark_interrupted_runs_failed(conn)
+    if repos or investigations or runs:
+        logger.warning("Marked interrupted work as failed: %s indexing, %s investigations, %s test runs", repos, investigations, runs)
+    logger.info("FORGE API ready (data dir: %s, LLM configured: %s)", settings.data_dir, settings.llm_configured)
+    yield
+    jobs.shutdown()
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="FORGE API",
+        description="Agentic software engineering assistant: repository indexing, hybrid retrieval, "
+        "evidence-grounded investigations and sandboxed test execution.",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=get_settings().cors_origin_list,
+        allow_methods=["GET", "POST", "PUT", "DELETE"],
+        allow_headers=["Content-Type"],
+    )
+
+    @app.exception_handler(ForgeError)
+    async def forge_error(_request: Request, exc: ForgeError) -> JSONResponse:
+        return _error(exc.status_code, exc.code, exc.message, jsonable_encoder(exc.details))
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        errors = [
+            {"location": ".".join(str(p) for p in err.get("loc", [])), "message": err.get("msg")} for err in exc.errors()
+        ]
+        return _error(422, "validation_error", "The request is invalid.", {"errors": errors})
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        return _error(exc.status_code, "http_error", str(exc.detail))
+
+    @app.exception_handler(Exception)
+    async def unexpected_error(_request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled error")
+        return _error(500, "internal_error", "An unexpected error occurred. Check the backend logs.")
+
+    app.include_router(router)
+    return app
+
+
+app = create_app()

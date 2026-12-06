@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+!backend/tests/fixtures/sample_repo/node_modules/
+frontend/dist/
+
+# FORGE runtime data (uploaded repos, indexes, SQLite DB, sandbox workspaces)
+data/*
+!data/.gitkeep
+!data/eval/
+data/eval/*
+!data/eval/README.md
+
+# Model caches
+.cache/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

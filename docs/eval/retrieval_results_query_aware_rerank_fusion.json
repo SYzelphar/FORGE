@@ -1,0 +1,1247 @@
+{
+  "dataset": "requests-v2.32.3",
+  "repo_id": "repo_0cb479100393",
+  "questions": 40,
+  "ks": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "modes": [
+    {
+      "mode": "hybrid_rerank",
+      "warmup_ms": 13340.7,
+      "overall": {
+        "questions": 40,
+        "hit@1": 0.45,
+        "recall@1": 0.3708,
+        "precision@1": 0.45,
+        "hit@3": 0.75,
+        "recall@3": 0.7042,
+        "precision@3": 0.2917,
+        "hit@5": 0.8,
+        "recall@5": 0.7417,
+        "precision@5": 0.19,
+        "hit@10": 0.925,
+        "recall@10": 0.8917,
+        "precision@10": 0.115,
+        "mrr@10": 0.6149,
+        "latency_ms_mean": 4744.3,
+        "latency_ms_p50": 4615.3,
+        "latency_ms_p95": 5609.8
+      },
+      "by_category": {
+        "error_message": {
+          "questions": 8,
+          "hit@1": 0.375,
+          "recall@1": 0.375,
+          "precision@1": 0.375,
+          "hit@3": 0.75,
+          "recall@3": 0.75,
+          "precision@3": 0.25,
+          "hit@5": 0.875,
+          "recall@5": 0.875,
+          "precision@5": 0.175,
+          "hit@10": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1,
+          "mrr@10": 0.5908,
+          "latency_ms_mean": 4655.2,
+          "latency_ms_p50": 4598.8,
+          "latency_ms_p95": 5393.5
+        },
+        "keyword": {
+          "questions": 14,
+          "hit@1": 0.7857,
+          "recall@1": 0.7143,
+          "precision@1": 0.7857,
+          "hit@3": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.4048,
+          "hit@5": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.2571,
+          "hit@10": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.1286,
+          "mrr@10": 0.881,
+          "latency_ms_mean": 4804.8,
+          "latency_ms_p50": 4734.0,
+          "latency_ms_p95": 5609.8
+        },
+        "semantic": {
+          "questions": 18,
+          "hit@1": 0.2222,
+          "recall@1": 0.1019,
+          "precision@1": 0.2222,
+          "hit@3": 0.5556,
+          "recall@3": 0.4537,
+          "precision@3": 0.2222,
+          "hit@5": 0.6111,
+          "recall@5": 0.4815,
+          "precision@5": 0.1444,
+          "hit@10": 0.8333,
+          "recall@10": 0.7593,
+          "precision@10": 0.1111,
+          "mrr@10": 0.4187,
+          "latency_ms_mean": 4736.9,
+          "latency_ms_p50": 4607.3,
+          "latency_ms_p95": 5603.6
+        }
+      },
+      "per_question": [
+        {
+          "id": "s01",
+          "category": "semantic",
+          "query": "How does the library follow HTTP redirects returned by the server?",
+          "latency_ms": 4425.9,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "mrr@10": 0.16666666666666666
+          },
+          "top5": [
+            "tests/test_lowlevel.py:308-339 test_redirect_rfc1808_to_non_ascii_location",
+            "tests/test_requests.py:1908-1925 TestRequests.test_manual_redirect_with_partial_body_read",
+            "tests/test_requests.py:2191-2233 TestRequests.test_custom_redirect_mixin",
+            "tests/test_requests.py:210-214 TestRequests.test_HTTP_302_ALLOW_REDIRECT_GET",
+            "src/requests/models.py:769-774 Response.is_redirect"
+          ]
+        },
+        {
+          "id": "s02",
+          "category": "semantic",
+          "query": "Where is the Authorization header for username and password authentication created?",
+          "latency_ms": 4447.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/auth.py:76-96 HTTPBasicAuth",
+            "src/requests/auth.py:99-104 HTTPProxyAuth",
+            "tests/test_requests.py:542-558 TestRequests.test_set_basicauth",
+            "src/requests/sessions.py:282-300 SessionRedirectMixin.rebuild_auth",
+            "src/requests/auth.py:110-114 HTTPDigestAuth.__init__"
+          ]
+        },
+        {
+          "id": "s03",
+          "category": "semantic",
+          "query": "How are proxy settings read from environment variables?",
+          "latency_ms": 4973.5,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "docs/user/advanced.rst:601-680 text",
+            "src/requests/sessions.py:750-779 Session.merge_environment_settings",
+            "src/requests/utils.py:114-123 proxy_bypass",
+            "src/requests/utils.py:826-835 get_environ_proxies",
+            "src/requests/utils.py:864-888 resolve_proxies"
+          ]
+        },
+        {
+          "id": "s04",
+          "category": "semantic",
+          "query": "Where is the challenge-response for digest authentication computed?",
+          "latency_ms": 4832.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.14285714285714285
+          },
+          "top5": [
+            "tests/test_lowlevel.py:192-235 test_digestauth_401_only_sent_once",
+            "tests/test_lowlevel.py:127-189 test_digestauth_401_count_reset_on_redirect",
+            "tests/test_lowlevel.py:238-272 test_digestauth_only_on_4xx",
+            "src/requests/auth.py:107-108 HTTPDigestAuth",
+            "docs/user/authentication.rst:1-80 text"
+          ]
+        },
+        {
+          "id": "s05",
+          "category": "semantic",
+          "query": "How does a response figure out the character encoding of its body text?",
+          "latency_ms": 5113.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.6666666666666666,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/models.py:909-945 Response.text",
+            "src/requests/models.py:947-978 Response.json",
+            "src/requests/models.py:789-797 Response.apparent_encoding",
+            "docs/user/quickstart.rst:61-140 text",
+            "src/requests/utils.py:591-627 get_unicode_from_response"
+          ]
+        },
+        {
+          "id": "s06",
+          "category": "semantic",
+          "query": "Where are uploaded files encoded as multipart form data in the request body?",
+          "latency_ms": 4578.5,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.16666666666666666
+          },
+          "top5": [
+            "docs/user/quickstart.rst:302-379 text",
+            "docs/user/advanced.rst:361-439 text",
+            "tests/test_requests.py:1789-1795 TestRequests.test_can_send_objects_with_files",
+            "src/requests/models.py:494-570 PreparedRequest.prepare_body",
+            "tests/test_requests.py:1797-1803 TestRequests.test_can_send_file_object_with_non_string_filename"
+          ]
+        },
+        {
+          "id": "s07",
+          "category": "semantic",
+          "query": "How is an HTTP error status code turned into a raised exception?",
+          "latency_ms": 4234.0,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.3333333333333333
+          },
+          "top5": [
+            "docs/user/quickstart.rst:542-570 text",
+            "docs/user/quickstart.rst:361-440 text",
+            "src/requests/models.py:997-1024 Response.raise_for_status",
+            "tests/test_requests.py:892-898 TestRequests.test_status_raising",
+            "tests/test_requests.py:1430-1440 TestRequests.test_response_reason_unicode_fallback"
+          ]
+        },
+        {
+          "id": "s08",
+          "category": "semantic",
+          "query": "Where does the session decide whether to drop credentials when a redirect goes to a different host?",
+          "latency_ms": 4751.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/sessions.py:127-157 SessionRedirectMixin.should_strip_auth",
+            "src/requests/sessions.py:282-300 SessionRedirectMixin.rebuild_auth",
+            "src/requests/sessions.py:356-388 Session",
+            "tests/test_requests.py:1853-1858 TestRequests.test_auth_is_retained_for_redirect_on_host",
+            "tests/test_requests.py:2191-2233 TestRequests.test_custom_redirect_mixin"
+          ]
+        },
+        {
+          "id": "s09",
+          "category": "semantic",
+          "query": "How are TLS certificates and client certificates configured for HTTPS connections?",
+          "latency_ms": 5839.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.14285714285714285
+          },
+          "top5": [
+            "src/requests/adapters.py:446-493 HTTPAdapter.get_connection_with_tls_context",
+            "tests/test_requests.py:2929-2966 TestPreparingURLs.test_different_connection_pool_for_mtls_settings",
+            "docs/user/advanced.rst:241-320 text",
+            "src/requests/sessions.py:390-449 Session.__init__",
+            "tests/testserver/server.py:138-176 TLSServer"
+          ]
+        },
+        {
+          "id": "s10",
+          "category": "semantic",
+          "query": "Where is the response body streamed to the caller in chunks?",
+          "latency_ms": 4607.3,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "docs/user/advanced.rst:301-379 text",
+            "src/requests/models.py:799-855 Response.iter_content",
+            "docs/user/quickstart.rst:182-260 text",
+            "src/requests/models.py:857-888 Response.iter_lines",
+            "tests/test_requests.py:1442-1459 TestRequests.test_response_chunk_size_type"
+          ]
+        },
+        {
+          "id": "s11",
+          "category": "semantic",
+          "query": "How are cookies sent by the server stored in the cookie jar?",
+          "latency_ms": 4098.4,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "tests/test_requests.py:430-436 TestRequests.test_param_cookiejar_works",
+            "src/requests/cookies.py:358-364 RequestsCookieJar.update",
+            "src/requests/models.py:334-349 PreparedRequest.__init__",
+            "src/requests/cookies.py:440-452 _copy_cookie_jar",
+            "tests/test_requests.py:419-428 TestRequests.test_generic_cookiejar_works"
+          ]
+        },
+        {
+          "id": "s12",
+          "category": "semantic",
+          "query": "Where is the URL normalised and validated before a request is sent?",
+          "latency_ms": 4447.4,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "docs/user/advanced.rst:121-199 text",
+            "src/requests/adapters.py:613-719 HTTPAdapter.send",
+            "tests/test_requests.py:2666-2707 TestPreparingURLs.test_preparing_url",
+            "src/requests/exceptions.py:91-92 URLRequired",
+            "tests/test_requests.py:2709-2722 TestPreparingURLs.test_preparing_bad_url"
+          ]
+        },
+        {
+          "id": "s13",
+          "category": "semantic",
+          "query": "How does a session choose which transport adapter handles a given URL?",
+          "latency_ms": 5603.6,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "docs/user/advanced.rst:961-1040 text",
+            "src/requests/sessions.py:781-792 Session.get_adapter",
+            "src/requests/adapters.py:167-200 HTTPAdapter",
+            "tests/test_requests.py:1581-1617 TestRequests.test_transport_adapter_ordering",
+            "src/requests/adapters.py:1-61 module"
+          ]
+        },
+        {
+          "id": "s14",
+          "category": "semantic",
+          "query": "How is the length of a request body determined for the Content-Length header?",
+          "latency_ms": 4615.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/models.py:572-586 PreparedRequest.prepare_content_length",
+            "tests/test_requests.py:135-139 TestRequests.test_override_content_length",
+            "tests/test_requests.py:125-128 TestRequests.test_no_body_content_length",
+            "tests/test_requests.py:1805-1811 TestRequests.test_autoset_header_values_are_native",
+            "tests/test_requests.py:2180-2189 TestRequests.test_chunked_upload_does_not_set_content_length_header"
+          ]
+        },
+        {
+          "id": "s15",
+          "category": "semantic",
+          "query": "How are HTTP header names matched without regard to letter case?",
+          "latency_ms": 4528.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "docs/user/quickstart.rst:421-500 text",
+            "src/requests/models.py:483-492 PreparedRequest.prepare_headers",
+            "tests/test_requests.py:917-922 TestRequests.test_unicode_header_name",
+            "tests/test_requests.py:1665-1670 TestRequests.test_header_remove_is_case_insensitive",
+            "docs/user/advanced.rst:722-799 text"
+          ]
+        },
+        {
+          "id": "s16",
+          "category": "semantic",
+          "query": "Where are login credentials loaded from the user's netrc file?",
+          "latency_ms": 5195.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "docs/user/authentication.rst:1-80 text",
+            "src/requests/utils.py:204-258 get_netrc_auth",
+            "docs/user/quickstart.rst:182-260 text",
+            "src/requests/sessions.py:282-300 SessionRedirectMixin.rebuild_auth",
+            "tests/test_requests.py:671-704 TestRequests.test_basicauth_with_netrc"
+          ]
+        },
+        {
+          "id": "s17",
+          "category": "semantic",
+          "query": "How does the HTTP method change after a 303 See Other redirect?",
+          "latency_ms": 4326.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.3333333333333333
+          },
+          "top5": [
+            "tests/test_requests.py:301-306 TestRequests.test_http_303_doesnt_change_head_to_get",
+            "tests/test_requests.py:294-299 TestRequests.test_http_303_changes_post_to_get",
+            "src/requests/sessions.py:333-353 SessionRedirectMixin.rebuild_method",
+            "tests/test_requests.py:2191-2233 TestRequests.test_custom_redirect_mixin",
+            "tests/test_requests.py:280-285 TestRequests.test_http_302_changes_post_to_get"
+          ]
+        },
+        {
+          "id": "s18",
+          "category": "semantic",
+          "query": "What happens when the response body cannot be decoded as JSON?",
+          "latency_ms": 4644.5,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "docs/user/quickstart.rst:121-200 text",
+            "src/requests/models.py:947-978 Response.json",
+            "docs/user/advanced.rst:301-379 text",
+            "tests/test_lowlevel.py:407-428 test_json_decode_compatibility_for_alt_utf_encodings",
+            "docs/user/advanced.rst:541-620 text"
+          ]
+        },
+        {
+          "id": "k01",
+          "category": "keyword",
+          "query": "HTTPAdapter.send",
+          "latency_ms": 5003.4,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "src/requests/adapters.py:167-200 HTTPAdapter",
+            "src/requests/adapters.py:613-719 HTTPAdapter.send",
+            "docs/user/advanced.rst:961-1040 text",
+            "src/requests/adapters.py:546-576 HTTPAdapter.request_url",
+            "src/requests/adapters.py:592-611 HTTPAdapter.proxy_headers"
+          ]
+        },
+        {
+          "id": "k02",
+          "category": "keyword",
+          "query": "resolve_redirects implementation",
+          "latency_ms": 4276.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/sessions.py:159-238 SessionRedirectMixin.resolve_redirects",
+            "src/requests/models.py:769-774 Response.is_redirect",
+            "tests/test_requests.py:325-346 TestRequests.test_transfer_enc_removal_on_redirect",
+            "src/requests/sessions.py:219-280 SessionRedirectMixin.resolve_redirects",
+            "tests/test_requests.py:438-468 TestRequests.test_cookielib_cookiejar_on_redirect"
+          ]
+        },
+        {
+          "id": "k03",
+          "category": "keyword",
+          "query": "merge_setting combines session and request settings",
+          "latency_ms": 5609.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/sessions.py:61-88 merge_setting",
+            "src/requests/sessions.py:750-779 Session.merge_environment_settings",
+            "src/requests/sessions.py:457-498 Session.prepare_request",
+            "src/requests/sessions.py:91-103 merge_hooks",
+            "src/requests/sessions.py:1-58 module"
+          ]
+        },
+        {
+          "id": "k04",
+          "category": "keyword",
+          "query": "prepare_body with a json payload",
+          "latency_ms": 4482.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/models.py:494-570 PreparedRequest.prepare_body",
+            "src/requests/models.py:351-377 PreparedRequest.prepare",
+            "tests/test_requests.py:2546-2551 test_json_encodes_as_bytes",
+            "tests/test_requests.py:1927-1930 TestRequests.test_prepare_body_position_non_stream",
+            "tests/test_requests.py:2072-2080 TestRequests.test_json_param_post_should_not_override_data_param"
+          ]
+        },
+        {
+          "id": "k05",
+          "category": "keyword",
+          "query": "where is TooManyRedirects raised",
+          "latency_ms": 4568.4,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "tests/test_requests.py:239-248 TestRequests.test_HTTP_302_TOO_MANY_REDIRECTS",
+            "src/requests/exceptions.py:95-96 TooManyRedirects",
+            "src/requests/sessions.py:159-238 SessionRedirectMixin.resolve_redirects",
+            "tests/test_requests.py:250-263 TestRequests.test_HTTP_302_TOO_MANY_REDIRECTS_WITH_PARAMS",
+            "docs/user/quickstart.rst:542-570 text"
+          ]
+        },
+        {
+          "id": "k06",
+          "category": "keyword",
+          "query": "get_connection_with_tls_context",
+          "latency_ms": 5906.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/adapters.py:446-493 HTTPAdapter.get_connection_with_tls_context",
+            "src/requests/adapters.py:495-534 HTTPAdapter.get_connection",
+            "tests/test_requests.py:2833-2862 TestPreparingURLs.test_different_connection_pool_for_tls_settings_verify_True",
+            "src/requests/adapters.py:613-719 HTTPAdapter.send",
+            "src/requests/adapters.py:396-444 HTTPAdapter.build_connection_pool_key_attributes"
+          ]
+        },
+        {
+          "id": "k07",
+          "category": "keyword",
+          "query": "requote_uri and unquote_unreserved",
+          "latency_ms": 4832.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/utils.py:660-679 requote_uri",
+            "src/requests/utils.py:636-657 unquote_unreserved",
+            "tests/test_utils.py:464-480 test_unquote_unreserved",
+            "src/requests/utils.py:630-633 module",
+            "tests/test_utils.py:444-461 test_requote_uri_with_unquoted_percents"
+          ]
+        },
+        {
+          "id": "k08",
+          "category": "keyword",
+          "query": "dispatch_hook for response hooks",
+          "latency_ms": 4393.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/hooks.py:22-33 dispatch_hook",
+            "tests/test_hooks.py:10-18 test_hooks",
+            "src/requests/hooks.py:1-12 module",
+            "docs/user/advanced.rst:421-500 text",
+            "src/requests/sessions.py:673-748 Session.send"
+          ]
+        },
+        {
+          "id": "k09",
+          "category": "keyword",
+          "query": "cookiejar_from_dict",
+          "latency_ms": 4392.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/cookies.py:521-539 cookiejar_from_dict",
+            "src/requests/utils.py:467-475 dict_from_cookiejar",
+            "src/requests/utils.py:478-486 add_dict_to_cookiejar",
+            "tests/test_requests.py:438-468 TestRequests.test_cookielib_cookiejar_on_redirect",
+            "tests/test_utils.py:764-778 test_add_dict_to_cookiejar"
+          ]
+        },
+        {
+          "id": "k10",
+          "category": "keyword",
+          "query": "select_proxy for a url scheme and hostname",
+          "latency_ms": 5132.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/utils.py:838-861 select_proxy",
+            "src/requests/adapters.py:546-576 HTTPAdapter.request_url",
+            "tests/test_utils.py:510-533 test_select_proxies",
+            "src/requests/adapters.py:495-534 HTTPAdapter.get_connection",
+            "src/requests/utils.py:765-823 should_bypass_proxies"
+          ]
+        },
+        {
+          "id": "k11",
+          "category": "keyword",
+          "query": "Session.prepare_request merges cookies and auth",
+          "latency_ms": 4872.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/sessions.py:457-498 Session.prepare_request",
+            "docs/user/advanced.rst:121-199 text",
+            "src/requests/sessions.py:219-280 SessionRedirectMixin.resolve_redirects",
+            "src/requests/sessions.py:1-58 module",
+            "src/requests/models.py:351-377 PreparedRequest.prepare"
+          ]
+        },
+        {
+          "id": "k12",
+          "category": "keyword",
+          "query": "default_user_agent",
+          "latency_ms": 4116.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/utils.py:891-897 default_user_agent",
+            "src/requests/utils.py:900-911 default_headers",
+            "tests/test_requests.py:512-517 TestRequests.test_user_agent_transfers",
+            "tests/test_requests.py:356-362 TestRequests.test_HTTP_200_OK_GET_WITH_PARAMS",
+            "tests/test_requests.py:2337-2346 TestCaseInsensitiveDict.test_lower_items"
+          ]
+        },
+        {
+          "id": "k13",
+          "category": "keyword",
+          "query": "check_header_validity raises InvalidHeader",
+          "latency_ms": 4734.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/utils.py:1045-1061 _validate_header_part",
+            "src/requests/utils.py:1034-1042 check_header_validity",
+            "tests/test_requests.py:1745-1762 TestRequests.test_header_no_leading_space",
+            "src/requests/models.py:483-492 PreparedRequest.prepare_headers",
+            "tests/test_requests.py:1725-1743 TestRequests.test_header_no_return_chars"
+          ]
+        },
+        {
+          "id": "k14",
+          "category": "keyword",
+          "query": "PreparedRequest.prepare_auth with netrc",
+          "latency_ms": 4945.2,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.3333333333333333
+          },
+          "top5": [
+            "src/requests/sessions.py:282-300 SessionRedirectMixin.rebuild_auth",
+            "src/requests/models.py:351-377 PreparedRequest.prepare",
+            "src/requests/models.py:588-608 PreparedRequest.prepare_auth",
+            "src/requests/sessions.py:457-498 Session.prepare_request",
+            "docs/user/advanced.rst:121-199 text"
+          ]
+        },
+        {
+          "id": "e01",
+          "category": "error_message",
+          "query": "requests.exceptions.TooManyRedirects: Exceeded 30 redirects.",
+          "latency_ms": 4376.2,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "src/requests/exceptions.py:95-96 TooManyRedirects",
+            "tests/test_requests.py:239-248 TestRequests.test_HTTP_302_TOO_MANY_REDIRECTS",
+            "tests/test_requests.py:250-263 TestRequests.test_HTTP_302_TOO_MANY_REDIRECTS_WITH_PARAMS",
+            "src/requests/sessions.py:159-238 SessionRedirectMixin.resolve_redirects",
+            "tests/test_requests.py:2514-2543 RedirectSession"
+          ]
+        },
+        {
+          "id": "e02",
+          "category": "error_message",
+          "query": "requests.exceptions.MissingSchema: Invalid URL 'example.com/api': No scheme supplied. Perhaps you meant https://example.com/api?",
+          "latency_ms": 4662.4,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.3333333333333333
+          },
+          "top5": [
+            "src/requests/exceptions.py:99-100 MissingSchema",
+            "src/requests/exceptions.py:103-104 InvalidSchema",
+            "src/requests/models.py:409-481 PreparedRequest.prepare_url",
+            "tests/test_requests.py:95-109 TestRequests.test_invalid_url",
+            "docs/api.rst:181-260 text"
+          ]
+        },
+        {
+          "id": "e03",
+          "category": "error_message",
+          "query": "requests.exceptions.InvalidSchema: No connection adapters were found for 'ftp://files.example.com/data.csv'",
+          "latency_ms": 4319.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/sessions.py:781-792 Session.get_adapter",
+            "src/requests/adapters.py:1-61 module",
+            "src/requests/exceptions.py:103-104 InvalidSchema",
+            "tests/test_requests.py:95-109 TestRequests.test_invalid_url",
+            "src/requests/models.py:1-81 module"
+          ]
+        },
+        {
+          "id": "e04",
+          "category": "error_message",
+          "query": "ValueError: You can only send PreparedRequests.",
+          "latency_ms": 4574.9,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "tests/test_requests.py:1104-1110 TestRequests.test_non_prepared_request_error",
+            "src/requests/sessions.py:673-748 Session.send",
+            "src/requests/adapters.py:613-719 HTTPAdapter.send",
+            "tests/test_requests.py:1538-1541 TestRequests.test_cannot_send_unprepared_requests",
+            "docs/user/advanced.rst:121-199 text"
+          ]
+        },
+        {
+          "id": "e05",
+          "category": "error_message",
+          "query": "requests.exceptions.InvalidHeader: Header part (3) from ('X-Retry', 3) must be of type str or bytes, not <class 'int'>",
+          "latency_ms": 4598.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.14285714285714285
+          },
+          "top5": [
+            "tests/test_requests.py:1709-1723 TestRequests.test_header_value_not_str",
+            "src/requests/exceptions.py:111-112 InvalidHeader",
+            "tests/test_requests.py:1764-1787 TestRequests.test_header_with_subclass_types",
+            "src/requests/_internal_utils.py:1-22 module",
+            "src/requests/adapters.py:1-61 module"
+          ]
+        },
+        {
+          "id": "e06",
+          "category": "error_message",
+          "query": "requests.exceptions.UnrewindableBodyError: Unable to rewind request body for redirect.",
+          "latency_ms": 4489.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "src/requests/exceptions.py:135-136 UnrewindableBodyError",
+            "src/requests/utils.py:1081-1096 rewind_body",
+            "tests/test_requests.py:1959-1977 TestRequests.test_rewind_body_no_seek",
+            "tests/test_requests.py:2002-2020 TestRequests.test_rewind_body_failed_tell",
+            "src/requests/sessions.py:219-280 SessionRedirectMixin.resolve_redirects"
+          ]
+        },
+        {
+          "id": "e07",
+          "category": "error_message",
+          "query": "ValueError: Invalid timeout 5s. Pass a (connect, read) timeout tuple, or a single float to set both timeouts to the same value.",
+          "latency_ms": 5393.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/adapters.py:613-719 HTTPAdapter.send",
+            "tests/test_requests.py:2442-2508 TestTimeout",
+            "docs/user/advanced.rst:1081-1141 text",
+            "src/requests/exceptions.py:71-77 Timeout",
+            "tests/test_requests.py:1-77 module"
+          ]
+        },
+        {
+          "id": "e08",
+          "category": "error_message",
+          "query": "requests.exceptions.InvalidURL: Invalid percent-escape sequence: 'zz'",
+          "latency_ms": 4826.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "src/requests/utils.py:636-657 unquote_unreserved",
+            "src/requests/exceptions.py:107-108 InvalidURL",
+            "tests/test_requests.py:2709-2722 TestPreparingURLs.test_preparing_bad_url",
+            "tests/test_requests.py:95-109 TestRequests.test_invalid_url",
+            "src/requests/exceptions.py:103-104 InvalidSchema"
+          ]
+        }
+      ]
+    }
+  ],
+  "evaluation_seconds": 203.1,
+  "generated_at": "2026-12-06T09:41:08.224+00:00",
+  "index_stats": {
+    "files_indexed": 88,
+    "chunks": 694,
+    "symbols": 753,
+    "total_lines": 15559,
+    "timings": {
+      "acquire_s": 0.107,
+      "scan_s": 0.029,
+      "parse_chunk_s": 0.093,
+      "store_resolve_s": 0.037,
+      "embed_s": 37.088,
+      "index_s": 0.138,
+      "total_s": 37.492
+    },
+    "embedding_model": "BAAI/bge-small-en-v1.5"
+  },
+  "environment": {
+    "platform": "Windows 11 / Python 3.14.6",
+    "device": "cpu",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "BAAI/bge-reranker-base",
+    "rerank_candidates": 30,
+    "retrieval_candidates": 50,
+    "fusion_query_aware": true,
+    "keyword_weight_prose": 0.5,
+    "rerank_fusion": true
+  },
+  "tag": "query_aware_rerank_fusion"
+}

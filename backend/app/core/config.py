@@ -1,0 +1,150 @@
+"""Application configuration loaded from environment variables (and an optional `.env` file).
+
+Every tunable value lives here so behaviour can be changed without editing code. Values are read once
+and cached by `get_settings()`; tests call `get_settings.cache_clear()` after changing the environment.
+"""
+
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/app/core/config.py -> parents[3] is the FORGE project root.
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="FORGE_",
+        env_file=PROJECT_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        # `FORGE_PRICE_INPUT_PER_MTOK=` (blank, as in .env.example) means "not set", not "parse ''".
+        env_ignore_empty=True,
+    )
+
+    # --- LLM ---------------------------------------------------------------------------------
+    # SecretStr keeps the key out of reprs and logs. The un-prefixed name is the Gemini convention.
+    gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
+    # gemini-2.5-flash is no longer offered to new API keys (HTTP 404), and gemini-3.5-flash returned
+    # sustained 503 "high demand" on 2026-12-06; gemini-3.7-flash answered 3/3 availability probes.
+    gemini_model: str = "gemini-3.7-flash"
+    llm_temperature: float = 0.1
+    llm_timeout_seconds: int = 120
+    # 503 "high demand" responses were observed on first attempts; 5 attempts with exponential backoff.
+    llm_max_retries: int = 5
+    # Optional prices (USD per 1M tokens). Unset -> cost is not estimated (we never invent prices).
+    price_input_per_mtok: float | None = None
+    price_output_per_mtok: float | None = None
+
+    # --- Local models ---------------------------------------------------------------------------
+    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    reranker_model: str = "BAAI/bge-reranker-base"
+    device: str = "auto"  # cpu | cuda | auto
+    embedding_batch_size: int = 32
+
+    # --- Storage --------------------------------------------------------------------------------
+    data_dir: Path = PROJECT_ROOT / "data"
+
+    # --- Ingestion limits -------------------------------------------------------------------------
+    max_upload_mb: int = 50
+    max_repo_mb: int = 200
+    max_file_kb: int = 512
+    max_files: int = 5000
+    max_archive_entries: int = 50_000
+    max_compression_ratio: int = 200
+    git_allowed_hosts: str = "github.com,gitlab.com,bitbucket.org"
+    git_clone_timeout_seconds: int = 180
+
+    # --- Chunking ---------------------------------------------------------------------------------
+    chunk_max_lines: int = 120
+    chunk_window_lines: int = 80
+    chunk_window_overlap: int = 20
+
+    # --- Retrieval --------------------------------------------------------------------------------
+    retrieval_candidates: int = 50  # per first-stage retriever
+    rerank_candidates: int = 30
+    default_top_k: int = 8
+    rrf_k: int = 60
+    # Query-aware fusion: for prose queries (no identifiers / quoted strings / error text), BM25's vote
+    # in RRF is scaled by keyword_weight_prose. See docs/EVALUATION.md for the measured effect.
+    fusion_query_aware: bool = False
+    keyword_weight_prose: float = 0.5
+    # Rerank fusion: final order = RRF(first-stage order, reranker order) instead of reranker order alone.
+    rerank_fusion: bool = False
+    # Retrieval mode used by the agent's search_code tool (and the default of the search API).
+    # "auto" routes exact-term queries to hybrid_rerank and prose questions to semantic (ADR-019).
+    agent_search_mode: str = "auto"
+
+    # --- Agent workflow -------------------------------------------------------------------------
+    max_research_rounds: int = 3
+    max_tool_calls_per_round: int = 8
+    max_evidence_items: int = 16
+    context_char_budget: int = 28_000
+
+    # --- Sandboxed execution ----------------------------------------------------------------------
+    runner_image: str = "forge-runner:py312"
+    exec_timeout_seconds: int = 120
+    exec_memory: str = "1g"
+    exec_cpus: float = 1.0
+    exec_pids_limit: int = 256
+    deps_install_timeout_seconds: int = 600
+
+    # --- API ------------------------------------------------------------------------------------
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    @field_validator("data_dir", mode="after")
+    @classmethod
+    def _resolve_data_dir(cls, value: Path) -> Path:
+        # Relative paths are relative to the project root, not to whatever directory uvicorn started in.
+        return value if value.is_absolute() else (PROJECT_ROOT / value).resolve()
+
+    # --- Derived values ---------------------------------------------------------------------------
+    @property
+    def llm_configured(self) -> bool:
+        return bool(self.gemini_api_key and self.gemini_api_key.get_secret_value().strip())
+
+    @property
+    def git_allowed_host_list(self) -> list[str]:
+        return [h.strip().lower() for h in self.git_allowed_hosts.split(",") if h.strip()]
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def db_path(self) -> Path:
+        return self.data_dir / "forge.db"
+
+    @property
+    def repositories_dir(self) -> Path:
+        return self.data_dir / "repositories"
+
+    @property
+    def indexes_dir(self) -> Path:
+        return self.data_dir / "indexes"
+
+    @property
+    def uploads_dir(self) -> Path:
+        return self.data_dir / "uploads"
+
+    @property
+    def sandbox_dir(self) -> Path:
+        return self.data_dir / "sandbox"
+
+    def ensure_directories(self) -> None:
+        for path in (self.data_dir, self.repositories_dir, self.indexes_dir, self.uploads_dir, self.sandbox_dir):
+            path.mkdir(parents=True, exist_ok=True)
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    # WHY: the test suite sets FORGE_IGNORE_DOTENV=1 so a developer's real .env (API key!) is never
+    # picked up by tests, which must run offline and deterministically.
+    if os.environ.get("FORGE_IGNORE_DOTENV") == "1":
+        return Settings(_env_file=None)
+    return Settings()

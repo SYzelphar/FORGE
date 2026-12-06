@@ -1,1 +1,115 @@
-# FORGE
+# FORGE — Agentic Software Engineering Assistant
+
+FORGE understands an unfamiliar repository and helps you investigate it: it indexes the code with
+Tree-sitter, retrieves with a measured mix of dense (FAISS + bge-small) and keyword (BM25) search, and runs a
+bounded LangGraph investigation whose every claim is checked against the real source before you see it.
+It answers questions, diagnoses bugs from stack traces (with fixes as verified diffs, never applied
+automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
+only inside a Docker sandbox and only when you approve.
+
+* **Engineering handbook (PDF):** [`docs/FORGE_Engineering_Handbook.pdf`](docs/FORGE_Engineering_Handbook.pdf)
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (22 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+  Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
+
+## Status (what is verified, honestly)
+
+| Capability | Status |
+|---|---|
+| Ingestion (ZIP / Git), filtering, Tree-sitter parsing, chunking, FAISS + BM25 indexing | ✅ verified (psf/requests: 88 files → 694 chunks in 37.5 s on CPU) |
+| Retrieval: semantic / keyword / hybrid / hybrid+rerank / auto | ✅ verified and measured on 40 labelled questions (auto: MRR@10 0.755) |
+| LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 108 automated tests (scripted LLM double) and in the UI |
+| Live Gemini answers | ✅ verified with one real investigation (`gemini-3.7-flash`: high confidence, 6/6 claims supported) — a smoke test, not an evaluation |
+| Docker sandbox execution | ⚠️ **not run live** — Docker not installed on the build machine (commands, flags, parsing unit-tested; API refuses cleanly) |
+| Answer-quality evaluation | ⚠️ **not completed** — needs ~100 requests; the key's free tier allows 20/day per model (EVALUATION §7) |
+
+## Requirements
+
+* **Python 3.12+** (built and tested on 3.14.6), **Node.js 20+** (built with 26.14 LTS), **Git**.
+* ~2 GB disk for models: `BAAI/bge-small-en-v1.5` (127 MB) and `BAAI/bge-reranker-base` (1.06 GB) download
+  from Hugging Face on first use.
+* Optional: a **Gemini API key** (investigations), **Docker Desktop** (test execution).
+
+## Setup (PowerShell, from the repository root)
+
+```powershell
+python -m venv backend\.venv
+backend\.venv\Scripts\python.exe -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
+cd frontend; npm install; cd ..
+Copy-Item .env.example .env   # then edit .env and set GEMINI_API_KEY (optional)
+```
+
+GPU (optional): install a CUDA build of torch 2.15 instead of the CPU one and set `FORGE_DEVICE=cuda`.
+
+## Run
+
+Two terminals:
+
+```powershell
+backend\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+```powershell
+cd frontend; npm run dev
+```
+
+Open <http://localhost:5173>. The Vite dev server proxies `/api` to port 8000. API docs: <http://127.0.0.1:8000/docs>.
+
+If `node` is not on PATH (portable install), use
+`& "$env:LOCALAPPDATA\Programs\node-v26.14.0-win-x64\npm.cmd" run dev`.
+
+### Using it
+
+1. **New repository** → upload a `.zip` or paste an `https://github.com/...` URL. Watch indexing progress on
+   the Overview tab (stats, skipped files and why, timings, file browser).
+2. **Search**: compare retrieval modes on any query, with every stage's score and timing.
+3. **Ask / Debug / Review / Tests** (need `GEMINI_API_KEY`): follow the live heat line and event log on the
+   right; click any `[E3]` citation to open the exact lines in *Code context*.
+4. **History**: every investigation with its trace, evidence, verification results and token usage.
+
+### Docker sandbox (optional, for running tests)
+
+```powershell
+docker build -t forge-runner:py312 -f docker/runner.Dockerfile docker
+```
+
+Without Docker, FORGE refuses to execute code (it never falls back to running repository code on the host).
+
+## Tests, evaluation, handbook
+
+```powershell
+backend\.venv\Scripts\python.exe -m pytest backend -q                                   # backend tests
+cd frontend; npm run build; cd ..                                                       # type-check + production build
+backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --reindex --tag baseline # retrieval evaluation
+backend\.venv\Scripts\python.exe scripts\check_gemini.py                                # verify the API key
+backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10                 # answer evaluation (needs key)
+backend\.venv\Scripts\python.exe scripts\generate_handbook.py                           # rebuild the PDF
+backend\.venv\Scripts\python.exe scripts\index_repository.py --zip path\to\repo.zip --name myrepo
+```
+
+## Configuration
+
+All settings are environment variables (or `.env`), documented in [`.env.example`](.env.example):
+LLM model and key, local models and device, data directory, ingestion limits and Git host allowlist,
+agent round and tool limits, sandbox image and resource limits, CORS origins.
+
+## Project structure
+
+```
+backend/app/   api · core · models (SQLite) · schemas · services · ingestion · parsing · retrieval
+               agents (LangGraph + tasks) · tools · llm · execution · evaluation
+backend/tests/ 108 tests + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
+frontend/src/  components · views · hooks · services · types · lib
+scripts/       index_repository · evaluate_retrieval · evaluate_answers · check_gemini · generate_handbook
+docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · handbook/ · eval/ · PDF
+docker/        runner.Dockerfile (sandbox image)
+data/          runtime data (git-ignored): forge.db, repositories, indexes, sandbox
+```
+
+## Security model (short)
+
+Uploaded archives and URLs, repository text and repository code are all untrusted. Zip-slip, symlinks and
+zip bombs are rejected; Git URLs are https-only on allowlisted hosts with dangerous transports disabled;
+repository text is fenced as data for the LLM; the LLM can only *request* six read-only tools, each validated
+by the backend; tests run only in Docker with no network, read-only mounts and resource limits. Details and
+remaining limitations: [`docs/ARCHITECTURE.md` §8](docs/ARCHITECTURE.md) and handbook Chapter 9.

@@ -1,0 +1,488 @@
+# FORGE — Architecture Decision Records
+
+Each ADR records: the problem, the options considered, the choice, why it won *for FORGE specifically*,
+the trade-offs and limitations, how it affects extensibility, and when to revisit it.
+Status values: **Accepted** (in the code), **Superseded** (replaced; the replacing ADR is linked).
+
+All entries are dated 2026-12-06 unless stated otherwise.
+
+---
+
+## ADR-001 — Modular monolith: React SPA + one FastAPI process
+
+**Problem.** FORGE needs a UI, an HTTP API, a long-running indexing pipeline, an agent workflow and a
+sandboxed executor. These could be separate services or one deployable.
+
+**Options.**
+1. Microservices (API gateway, indexer service, agent service, executor service, message broker).
+2. **One FastAPI process with clear internal packages** (`ingestion`, `parsing`, `retrieval`, `agents`,
+   `tools`, `execution`, `services`, `api`) plus a separate React SPA.
+3. A server-rendered app (e.g. Streamlit/Gradio) with no separate frontend.
+
+**Choice.** Option 2.
+
+**Why.** FORGE is single-user and runs on one laptop. Every module shares the same SQLite database and
+on-disk indexes, so splitting them would add network hops, serialization and deployment work while
+solving no real scaling problem. Package boundaries give the same separation of concerns for reading
+and testing. A real SPA (not Streamlit) is needed for the multi-panel workspace (streaming agent
+activity, evidence panel, diffs), which Streamlit-style tools make awkward.
+
+**Trade-offs / limitations.** Indexing and agent runs share the API process's CPU and memory; a heavy
+index build slows queries. One crashed process takes everything down.
+
+**Extensibility.** Route handlers only call `app/services/*`; services only call domain packages. A module
+can be moved into its own service later by putting an HTTP/queue boundary at the service layer.
+
+**Revisit if.** More than a handful of concurrent users, or indexing must run on separate hardware.
+
+---
+
+## ADR-002 — SQLite through the standard-library `sqlite3` module (no ORM)
+
+**Problem.** Store repository metadata, files, symbols, chunks, import/call relationships,
+investigations, agent events, generated tests and test runs.
+
+**Options.** PostgreSQL; SQLite via SQLAlchemy/SQLModel; **SQLite via stdlib `sqlite3` with hand-written SQL**;
+a graph database for relationships.
+
+**Choice.** SQLite with stdlib `sqlite3`, WAL mode, one short-lived connection per unit of work.
+
+**Why.** Zero install, a single file under `data/`, transactional, fast enough for tens of thousands of
+rows. The schema is small (10 tables) so an ORM would add a dependency and a layer to explain without
+removing much code. Relationships (imports, calls) are simple edge tables; the queries we need
+(callers of X, importers of file Y, 2-hop impact) are a couple of joins, not graph algorithms, so a graph
+database would be over-engineering.
+
+**Trade-offs.** No migrations framework (schema is created with `CREATE TABLE IF NOT EXISTS`); single
+writer at a time; hand-written SQL must be kept in sync with the Pydantic schemas.
+
+**Revisit if.** Multi-user deployment (→ PostgreSQL), or deep multi-hop graph queries become central.
+
+---
+
+## ADR-003 — Tree-sitter for parsing, Python `ast` for Python-specific analysis
+
+**Problem.** Extract functions, classes, methods, imports and call sites with exact line numbers from
+several languages.
+
+**Options.** Regular expressions; per-language compilers (Python `ast`, TypeScript compiler API);
+**Tree-sitter grammars**; a language server (LSP) per language.
+
+**Choice.** Tree-sitter (Python, JavaScript, TypeScript, TSX grammars) for symbol/import/call extraction
+in every supported language. Python's `ast` is used where Python semantics matter: deterministic review
+rules (bare `except`, mutable defaults, `eval`, `shell=True`, …) and validating generated test code
+before it can be executed.
+
+**Why.** Tree-sitter gives one API across languages, is error-tolerant (it still produces a tree for files
+with syntax errors, which matters for repositories under debugging), and reports exact byte/row
+positions. Regexes cannot reliably find where a function *ends*. Language servers give better semantic
+information (types, cross-file references) but need a running server per language — too heavy for an MVP.
+
+**Trade-offs.** Tree-sitter is syntactic: no type information, so call resolution is name-based and can be
+ambiguous (see ADR-006 limitations). Supporting a new language means adding a grammar and a node-type
+mapping in `app/parsing/languages.py`.
+
+**Revisit if.** Accurate cross-file references become a requirement → add LSP/SCIP indexing.
+
+---
+
+## ADR-004 — Syntax-aware chunking with windowed fallback
+
+**Problem.** Retrieval units must be meaningful: a hit should be "the function that does X", not lines
+37–86 of a file cut mid-statement.
+
+**Options.** Fixed-size text chunks with overlap; **one chunk per syntactic unit (function / method /
+small class), with structure-aware splitting of large units and fixed windows only as a fallback**.
+
+**Choice.** `app/parsing/chunker.py`:
+* top-level function → one chunk; small class (≤ `CHUNK_MAX_LINES`) → one chunk;
+* large class → a class-header chunk plus one chunk per method;
+* any unit longer than `CHUNK_MAX_LINES` → overlapping windows that keep exact line ranges;
+* module-level code not covered by any unit (imports, constants, route registrations) → windowed
+  "module" chunks;
+* files without a supported grammar (Markdown, YAML, other languages) → windowed "text" chunks.
+Each chunk's indexed text is prefixed with its file path and qualified symbol name.
+
+**Why.** Functions are the unit developers ask about, so whole-function chunks make citations precise and
+let the LLM see complete logic. The path/symbol prefix lets both BM25 and embeddings match on names
+such as `auth.py` or `resolve_redirects`.
+
+**Trade-offs.** Chunk sizes vary a lot. The embedding model reads at most 512 tokens, so the tail of a
+long function only reaches the vector index through its overlapping windows; BM25 always sees the
+whole chunk text.
+
+**Revisit if.** Retrieval evaluation shows long-function recall problems → smaller windows or
+summary-augmented chunks.
+
+---
+
+## ADR-005 — Embedding model `BAAI/bge-small-en-v1.5` via sentence-transformers
+
+**Problem.** Turn code chunks and questions into vectors for semantic search, locally and cheaply.
+
+**Options.** Hosted embedding APIs (Gemini/OpenAI embeddings); code-specific models (e.g. larger code
+embedders); **bge-small-en-v1.5 (33M params, 384-dim)**; bge-base/large.
+
+**Choice.** bge-small-en-v1.5 through `sentence-transformers`, L2-normalized outputs, the BGE query
+instruction prefix for queries only. Device configurable (`FORGE_DEVICE`), CPU by default.
+
+**Why.** Specified by the project brief and a sensible fit: it runs on a laptop CPU, the 384-dim vectors
+keep the FAISS index small, and indexing never sends source code to a third party. It is a general English
+text model, not a code model — hybrid retrieval with BM25 (ADR-007/008) compensates for identifiers it
+does not understand well.
+
+**Trade-offs.** Weaker on code semantics than code-specialised models; 512-token input limit;
+first run downloads ~127 MB.
+
+**Revisit if.** Retrieval evaluation shows semantic-only recall is the bottleneck → evaluate a code
+embedding model behind the same `Embedder` interface.
+
+---
+
+## ADR-006 — FAISS `IndexFlatIP` (exact search) per repository
+
+**Problem.** Nearest-neighbour search over chunk vectors.
+
+**Options.** **FAISS flat inner-product index**; FAISS IVF/HNSW (approximate); a vector database
+(Chroma, Qdrant, pgvector); NumPy brute force.
+
+**Choice.** One `faiss.IndexFlatIP` per repository over L2-normalized vectors (so inner product equals
+cosine similarity), saved to `data/indexes/<repo_id>/vectors.faiss` with a parallel `chunk_ids.json`.
+
+**Why.** FORGE's limits (≤ 5,000 files, typically < 30,000 chunks) mean exact search costs well under
+10 ms; approximate indexes would add training and recall loss for no benefit. A vector database would
+add a service (ADR-001). FAISS is still worth using over NumPy because the brief asks for it and it
+gives a clear upgrade path to IVF/HNSW by changing one constructor.
+
+**Trade-offs.** Rebuilding is all-or-nothing (no incremental updates); index lives in memory per loaded repo.
+
+**Revisit if.** Repositories exceed ~200k chunks → `IndexHNSWFlat`; incremental indexing → `IndexIDMap`.
+
+---
+
+## ADR-007 — BM25 implemented in-house with a code-aware tokenizer
+
+**Problem.** Keyword retrieval for exact identifiers, error strings and file names — the queries
+embeddings are worst at.
+
+**Options.** `rank-bm25` library (last release 2022, pickled persistence); `bm25s`; a search engine
+(Elasticsearch/Tantivy); **a ~100-line BM25 Okapi in `app/retrieval/bm25.py`**.
+
+**Choice.** In-house BM25 Okapi (k1 = 1.5, b = 0.75) with JSON persistence and a tokenizer
+(`app/retrieval/tokenizer.py`) that splits `camelCase`, `snake_case`, dotted paths and punctuation while
+also keeping whole identifiers.
+
+**Why.** The algorithm is small and is something to explain in an interview anyway; owning it makes
+tokenization and persistence explicit, avoids loading pickles, and removes an unmaintained dependency.
+It is unit-tested against hand-computed scores.
+
+**Trade-offs.** Pure Python scoring is O(query terms × postings); fine at FORGE's scale, slower than
+`bm25s` on very large corpora.
+
+**Revisit if.** Query latency from BM25 exceeds ~100 ms on target repositories.
+
+---
+
+## ADR-008 — Hybrid retrieval with Reciprocal Rank Fusion (RRF)
+
+**Problem.** Combine semantic and keyword results whose scores live on different scales
+(cosine ∈ [−1, 1] vs unbounded BM25).
+
+**Options.** Weighted sum of normalized scores; **Reciprocal Rank Fusion**; learning-to-rank.
+
+**Choice.** RRF: `score(d) = Σ_r 1 / (k + rank_r(d))`, k = 60, over the top-50 of each retriever, then
+deduplication of overlapping chunks from the same file (a candidate is dropped if more than half of its
+lines are already covered by a better-ranked candidate).
+
+**Why.** RRF needs no score calibration and no training data, has one well-known parameter, and is robust
+when one retriever returns nothing useful (e.g. BM25 on a paraphrased question).
+
+**Trade-offs.** Ignores score magnitudes (a near-perfect BM25 hit and a marginal one at the same rank
+count equally).
+
+**Revisit if.** A labelled dataset large enough to tune weighted fusion exists.
+
+---
+
+## ADR-009 — Cross-encoder reranking with `BAAI/bge-reranker-base`
+
+**Problem.** First-stage retrievers optimise recall; the LLM context needs the *most relevant* few chunks.
+
+**Options.** No reranking; LLM-based reranking; **cross-encoder reranker**.
+
+**Choice.** Rerank the top-30 fused candidates with bge-reranker-base (query and chunk read jointly),
+keep the top-k (default 8). Configurable via `FORGE_RERANKER_MODEL`; can be disabled per request
+(`mode=hybrid`) for evaluation.
+
+**Why.** A cross-encoder sees query and code together, so it can judge relevance far better than
+comparing two independently computed vectors, and it is much cheaper and more deterministic than asking
+the LLM to rerank.
+
+**Trade-offs.** Adds latency (≈ seconds on CPU for 30 pairs) and a ~1 GB model download. Not
+code-specialised.
+
+**Revisit if.** Evaluation shows reranking does not improve MRR on the target repositories, or latency
+matters more than precision.
+
+**Outcome after evaluation (2026-12-06).** Measured on 40 labelled questions (docs/EVALUATION.md):
+reranking raised MRR@10 on pasted error messages from 0.365 to **0.768** but *lowered* it on prose
+questions from 0.483 to **0.384**, and cost about 4.7 s per query on CPU. The prose-trained
+cross-encoder ranks documentation and test chunks above implementation code. Reranking stays implemented,
+but it is used only where it helps, through the `auto` router (ADR-019). Status: **Accepted, narrowed by
+ADR-019.**
+
+---
+
+## ADR-010 — LangGraph `StateGraph` with three logical roles and deterministic steps
+
+**Problem.** Investigations need planning, evidence gathering, checking and a bounded retry loop —
+observable step by step.
+
+**Options.** One big prompt (retrieve → answer); a free-form ReAct agent loop; many specialised agents;
+**an explicit LangGraph state machine**.
+
+**Choice.** `app/agents/graph.py` builds a `StateGraph` over a shared `InvestigationState`:
+`intake → planner → researcher → drafter → verifier → (researcher | finalizer)`.
+* **Planner** (LLM): turns the request into a structured plan of allowlisted tool calls.
+* **Repository Researcher** (deterministic): validates and executes those tool calls, then expands the
+  top hits with call/import relationships. It does not call the LLM.
+* **Verifier** (deterministic checks + LLM judge): checks citations, paths, line ranges, quoted code and
+  proposed edits against the real repository, asks the LLM whether each claim is supported, and requests
+  follow-up research when it is not.
+* `intake`, `drafter` and `finalizer` are ordinary steps (signal extraction, response drafting, assembly).
+The loop is bounded by `FORGE_MAX_RESEARCH_ROUNDS` and LangGraph's `recursion_limit`.
+
+**Why.** The workflow is known in advance, so a state machine is more predictable, cheaper and easier
+to test than an open-ended agent loop. Keeping the researcher deterministic means every tool call is
+traceable and repeatable, and the LLM spends tokens only on planning, writing and judging.
+
+**Trade-offs.** Less flexible than a free-form agent: the researcher cannot improvise new strategies
+mid-round; it gets new instructions only from the verifier's follow-up requests.
+
+**Revisit if.** Tasks emerge that need open-ended exploration (e.g. multi-step refactors).
+
+---
+
+## ADR-011 — Gemini via the official `google-genai` SDK with structured JSON outputs
+
+**Problem.** Call the LLM reliably and get machine-checkable output.
+
+**Options.** LangChain's Gemini wrapper; **official `google-genai` SDK directly**; native function
+calling with an agent loop.
+
+**Choice.** `app/llm/client.py` wraps `google-genai`. Every LLM step requests JSON constrained by a
+Pydantic schema (`response_schema`), validates it with Pydantic, records token usage, and retries
+transient failures. The planner *requests* tool calls as data; the backend validates and executes them
+(no native function calling). The model is configurable (`FORGE_GEMINI_MODEL`).
+
+**Why.** Fewer layers to explain; structured outputs make every LLM result checkable by code; keeping
+tool execution in our code is what makes the allowlist and argument validation enforceable.
+
+**Trade-offs.** Tied to Gemini's schema subset; switching providers means a new `LLMClient` implementation
+(the rest of the code only depends on the `LLMClient` protocol).
+
+**Implementation note (2026-12-06, first live runs).** The planned default `gemini-2.5-flash` returned HTTP 404
+("no longer available to new users"). `gemini-3.5-flash` worked but returned sustained 503 "high demand"
+errors, and one live investigation failed in its drafter after every retry, which FORGE reported as a clean
+failure. Single-attempt availability probes: `gemini-3.7-flash` 3/3, `gemini-3.5-flash-lite` 3/3,
+`gemini-3.8-flash` 1/3. The default is now **`gemini-3.7-flash`**, and transient errors get 5 attempts with
+exponential backoff instead of 3. The model stays a one-line setting (`FORGE_GEMINI_MODEL`). On the first
+successful live investigation, about 223 of 241 s of wall time was Gemini API latency.
+
+---
+
+## ADR-012 — Verification: deterministic checks first, LLM judge second
+
+**Problem.** LLMs produce confident text with wrong file names, wrong lines and unsupported claims.
+
+**Choice.** `app/agents/verification.py` runs checks that code can decide for certain — evidence IDs
+exist, cited paths exist, line ranges are inside the file, quoted code actually appears at the cited
+lines, proposed edits apply exactly once, generated tests parse and import real symbols — before an LLM
+judge rates each claim as supported / partially supported / unsupported against the evidence.
+Unsupported claims trigger follow-up research (bounded); if they survive the last round they are moved
+into an explicit "Unverified" section and lower the computed confidence.
+
+**Why.** Code checks are free, deterministic and cannot be talked out of the truth. The LLM judge covers
+what code cannot (does this code *support* this statement?).
+
+**Trade-offs.** The judge is the same model family as the writer and can share its blind spots; the
+deterministic layer limits the damage to semantic errors.
+
+---
+
+## ADR-013 — Proposed fixes as exact-snippet edits; the backend computes the diff
+
+**Problem.** LLM-written unified diffs often have wrong line numbers or context and do not apply.
+
+**Choice.** The drafter proposes edits as `{file_path, original_code, replacement_code}`. The verifier
+checks `original_code` occurs exactly once in the real file, then `difflib` produces the unified diff
+shown to the user. FORGE never writes to repository files.
+
+**Why.** Guarantees every diff shown is real and applicable to the indexed version of the file.
+
+**Trade-offs.** Edits that need many scattered changes become several snippets; whitespace-mismatched
+snippets are rejected rather than fuzzily applied.
+
+---
+
+## ADR-014 — Docker-only sandboxed execution, driven through the Docker CLI
+
+**Problem.** Running repository tests and generated tests means executing untrusted code.
+
+**Options.** Run pytest on the host in a subprocess; **Docker container per run**; gVisor/Firecracker VMs.
+
+**Choice.** `app/execution/docker_runner.py` builds a fixed argument list for `docker run`:
+`--network none`, memory/CPU/PID limits, read-only root filesystem, `--cap-drop ALL`,
+`no-new-privileges`, non-root user, the repository mounted read-only, a host-side timeout that kills the
+container. Execution happens only when the user clicks *Run*, never on model output. There is no
+unsandboxed fallback: without Docker the API returns a clear "Docker required" error. Optional
+dependency installation is a separate, user-triggered step that is the only one allowed network access.
+
+**Why.** Containers are the strongest isolation available on a developer laptop without extra
+infrastructure. Using the CLI keeps the exact sandbox flags visible in one list (and in the UI).
+
+**Trade-offs.** Containers share the host kernel (weaker than a VM); Docker Desktop is a heavy
+prerequisite; installed dependencies come from the internet.
+
+---
+
+## ADR-015 — Background work in-process; state and events in SQLite
+
+**Problem.** Indexing and investigations take seconds to minutes; the UI needs progress.
+
+**Options.** Celery/RQ + Redis; **`ThreadPoolExecutor` inside the API process**; asyncio tasks.
+
+**Choice.** A small job runner (`app/services/jobs.py`) submits work to bounded thread pools. Indexing
+progress is written to the `repositories` row and polled. Agent events are appended to
+`investigation_events` and streamed to the browser with Server-Sent Events that tail the table.
+
+**Why.** No broker to install; events survive page reloads because they are in the database; the event
+log doubles as the investigation's audit trail.
+
+**Trade-offs.** Jobs die with the process (they are marked failed on restart); polling the event table
+every ~250 ms is less efficient than pub/sub.
+
+---
+
+## ADR-016 — Git ingestion via the git CLI with a host allowlist
+
+**Problem.** Cloning user-supplied URLs can be abused (SSRF to internal hosts, local `file://` reads,
+huge repositories, credential prompts).
+
+**Choice.** `app/ingestion/git_clone.py` accepts only `https://` URLs on `FORGE_GIT_ALLOWED_HOSTS`, rejects
+embedded credentials, and runs `git clone --depth 1 --single-branch --no-recurse-submodules` with
+`protocol.allow=never`, `protocol.https.allow=always`, `http.followRedirects=false`,
+`core.symlinks=false`, no terminal prompts, LFS smudging disabled and a timeout; the result is size-checked.
+
+**Why.** The allowlist closes SSRF and local-file reads; the git CLI is already required to work with
+repositories and avoids a GitPython dependency.
+
+**Trade-offs.** Self-hosted Git servers need their host added to the allowlist; renamed GitHub repos that
+redirect fail.
+
+---
+
+## ADR-017 — PDF handbook generated by ReportLab from Markdown sources
+
+**Problem.** The handbook must be reproducible and stay in sync with the docs.
+
+**Options.** Pandoc + LaTeX; WeasyPrint (needs GTK on Windows); headless browser printing;
+**ReportLab + markdown-it-py**.
+
+**Choice.** `scripts/generate_handbook.py` parses `docs/handbook/*.md` (and embeds `docs/DECISIONS.md`,
+evaluation results) with markdown-it-py and renders ReportLab flowables, with architecture diagrams
+drawn as ReportLab vector graphics.
+
+**Why.** Pure-Python, installs from wheels on every OS, no system packages; the Markdown sources stay the
+single source of truth.
+
+**Trade-offs.** Only the Markdown subset we render (headings, paragraphs, lists, code, tables, quotes)
+is supported.
+
+---
+
+## ADR-018 — Frontend: Vite + React + TypeScript + Tailwind, no router or state library
+
+**Problem.** A multi-panel developer workspace with streaming updates.
+
+**Choice.** Vite build, React function components and hooks, Tailwind v4 for styling,
+`react-markdown` + `remark-gfm` to render answers (no raw HTML, so model output cannot inject markup),
+plain `fetch`/`EventSource` in `src/services/api.ts`. Navigation is local state (one workspace with tabs),
+so no router; server state lives in a few hooks, so no Redux/React Query.
+
+**Why.** The smallest stack that delivers the workspace; every piece is mainstream.
+
+**Trade-offs.** No URL deep-links to investigations; hand-rolled data fetching (no caching/dedup).
+
+---
+
+## ADR-019 — Query-adaptive retrieval router (`auto` mode) as the agent's default
+
+**Problem.** Evaluation (docs/EVALUATION.md) showed that no single configuration wins: dense retrieval
+is best on prose questions (MRR 0.662) and poor on pasted error messages (0.237); hybrid + rerank is the
+reverse (0.384 / 0.768). The brief's intended default, hybrid + rerank everywhere, measured 0.630 overall.
+
+**Options.** (1) hybrid + rerank everywhere; (2) semantic everywhere (0.679, but fails exact strings, which
+debugging depends on); (3) weighted RRF tuned to the data (overfits 40 questions); (4) **a deterministic
+router on a query feature available at runtime**.
+
+**Choice.** `retrieval/hybrid.py::resolve_mode`: a query containing identifiers (snake_case, camelCase,
+dotted names), quoted strings or error/exception text runs hybrid + rerank; anything else runs dense
+retrieval. Every hit records which mode actually ran (`resolved_mode`).
+
+**Why.** It follows the measured mechanism (BM25 and the reranker are reliable on exact terms, noisy on
+prose), has no tuned weights, is explainable in one sentence, and pays the reranking latency only when it
+helps. It measured best on every overall metric: MRR@10 0.755, Hit@5 0.900, mean latency 2.6 s.
+
+**Trade-offs / limitations.** It was designed after seeing the results and evaluated on the same set, so
+its margin is optimistic until a held-out set confirms it. A prose question that happens to contain one
+identifier is routed to rerank.
+
+**Revisit if.** A held-out or second-repository evaluation disagrees, or a code-specialised reranker
+removes the prose penalty.
+
+---
+
+## ADR-020 — Exclude changelogs from indexing
+
+**Problem.** `HISTORY.md` / `CHANGELOG.md` mention almost every feature by name, so they dominated BM25
+results in the first evaluation run (e.g. top hit for "basic authentication header"), while saying nothing
+about how the code works.
+
+**Choice.** `file_filter.is_excluded_file` skips `changelog*`, `history*`, `changes*` and `release-notes*`
+files with `.md`, `.rst` or `.txt` extensions. Other documentation stays indexed.
+
+**Trade-offs.** Questions about release history cannot be answered from FORGE's index. **Revisit if** users
+ask history questions (index them separately with a lower prior).
+
+---
+
+## ADR-021 — Test the agent workflow with a scripted LLM double
+
+**Problem.** Agent tests that call a real LLM are slow, cost money, need a key and are non-deterministic,
+so they cannot pin control flow (routing, loop bounds, verification).
+
+**Choice.** `tests/fakes.py::ScriptedLLM` implements the same `LLMClient` protocol and returns structured
+outputs scripted per schema, built from the real evidence ids in each prompt. It lives only in `tests/`.
+It is never selectable in the application, and the UI-verification harness that used it ran in an
+isolated scratch data directory.
+
+**Why.** It tests what FORGE's own code is responsible for (the graph, tool validation, deterministic
+checks, diff generation, confidence) deterministically. Model quality is measured separately by
+`scripts/evaluate_answers.py` with a real model.
+
+**Trade-offs.** These tests say nothing about answer quality; that evaluation has not been run yet (no key).
+
+---
+
+## ADR-022 — Python 3.14, CPU PyTorch, portable Node
+
+**Problem.** The development machine started without Python, Node, Git or Docker, so the toolchain had to be
+chosen and installed before any code ran.
+
+**Choice.** All pinned dependencies install from wheels on CPython 3.14 / Windows (verified). PyTorch is the
+**CPU** build for portability (the GPU would speed up embedding and reranking; see EVALUATION §5). Node.js
+26 LTS was installed from the official portable zip (SHA-256 verified) into the user's programs folder,
+without changing PATH and without needing an admin prompt.
+
+**Revisit if.** GPU acceleration matters: install the CUDA build of torch and set `FORGE_DEVICE=cuda`.
