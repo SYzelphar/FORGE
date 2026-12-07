@@ -89,6 +89,12 @@ export function GeneratedTestPanel({ result, sandboxNote }: { result: Investigat
     api.getGeneratedTest(testId).then((t) => {
       setTest(t);
       setCode(t.code);
+      // Show the latest sandbox run of this test after a reload, not "not executed yet".
+      // Relies on the API listing runs newest first (ORDER BY created_at DESC, last 50 per repo).
+      return api.listTestRuns(t.repo_id).then((runs) => {
+        const latest = runs.find((r) => r.generated_test_id === testId);
+        if (latest) setStartedRun(latest);
+      });
     }).catch(() => undefined);
   }, [testId]);
 
