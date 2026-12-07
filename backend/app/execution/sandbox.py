@@ -118,7 +118,9 @@ def run_pytest(
         status = "error"
     summary = {
         **summary,
-        "exit_meaning": "timed out and was killed" if result.timed_out else PYTEST_EXIT_MEANING.get(result.exit_code or -1, "unexpected exit code"),
+        # NOTE: not `exit_code or -1` — exit code 0 (all passed) is falsy and was reported as "unexpected".
+        "exit_meaning": "timed out and was killed" if result.timed_out
+        else PYTEST_EXIT_MEANING.get(result.exit_code if result.exit_code is not None else -1, "unexpected exit code"),
         "wall_time_s": result.duration_s,
         "dependencies_mounted": with_deps,
     }

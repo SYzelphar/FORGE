@@ -54,6 +54,23 @@ def test_junit_parsing_from_a_real_pytest_run(tmp_path: Path) -> None:
     assert failed["name"] == "test_bad" and "assert 1 == 2" in failed["message"]
 
 
+@pytest.mark.parametrize("exit_code,timed_out,status,meaning", [
+    (0, False, "passed", "all tests passed"),
+    (1, False, "failed", "some tests failed"),
+    (5, False, "error", "no tests were collected"),
+    (None, True, "timeout", "timed out and was killed"),
+])
+def test_run_pytest_maps_exit_codes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, exit_code, timed_out, status, meaning) -> None:
+    from app.core.config import get_settings
+    from app.execution import sandbox
+    from app.execution.docker_runner import ContainerResult
+
+    monkeypatch.setattr(sandbox, "run_container", lambda *_a, **_k: ContainerResult(exit_code, "", "", timed_out, 0.5))
+    outcome = sandbox.run_pytest(settings=get_settings(), run_id="r1", repo_src=tmp_path, work_dir=tmp_path / "work",
+                                 target="/workspace/repo/tests", tests_dir=None, sys_path_roots=[""], deps_dir=None)
+    assert outcome.status == status and outcome.summary["exit_meaning"] == meaning
+
+
 def test_missing_report_is_empty(tmp_path: Path) -> None:
     assert parse_junit(tmp_path / "none.xml") == ({}, [])
 
