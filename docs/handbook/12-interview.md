@@ -18,7 +18,7 @@
 > wins — MRR went from 0.63 to 0.76, with the caveat that I designed the router on that same set."*
 
 Three things to have ready: the verification idea (deterministic before LLM), the measured retrieval
-trade-off, and the honest limits (no answer-quality numbers yet; Docker path not run live).
+trade-off, and the honest limits (no answer-quality numbers yet; retrieval router tuned on its own eval set).
 
 ## 12.2 Architecture
 
@@ -184,8 +184,10 @@ destination, symlinks skipped, entry count, compression ratio and actual-bytes-w
 **Q30. Why is Docker the only execution path?**
 Because tests execute repository code. Docker with no network, read-only mounts, cap-drop ALL,
 no-new-privileges, non-root and limits is the strongest isolation on a laptop. A subprocess fallback would
-be convenient and unsafe; FORGE returns 503 instead. *Follow-up: is Docker enough?* No — containers share
-the kernel; gVisor or microVMs are next.
+be convenient and unsafe; FORGE returns 503 instead. *Follow-up: how do you know the flags work?*
+`verify_sandbox.py` runs escape attempts through the real execution path (10/10 blocked) and a negative
+control without the hardening (7/10 then fail), so the probe is shown to be able to fail. *Is Docker
+enough?* No — containers share the kernel; gVisor or microVMs are next.
 
 **Q31. How do you stop SSRF via Git URLs?**
 https only, host allowlist, no credentials or ports, `protocol.allow=never` except https, redirects off,
@@ -219,7 +221,8 @@ fixes in the sandbox (Chapter 11).
 That "use a reranker" isn't a free improvement: measured per query type, the cross-encoder was the best
 stage for error strings and the worst for prose questions on code — and the fix was routing by query shape.
 Second: a real trace showed the loop wasting a round on repeated tool calls; the fix was one condition and
-a test.
+a test. Third: generated tests that all passed were worthless. They had copied the planted bug into their
+expected values, so the oracle now comes from the contract (ADR-023).
 
 **Hard follow-ups to rehearse:** "Prove the verifier reduces hallucinations" (not yet measured — here's the
 script and metric); "Why trust an LLM judge?" (deterministic checks first; judge only for semantic support;

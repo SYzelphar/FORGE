@@ -1,5 +1,12 @@
 # Handover
 
+## 2026-12-08
+- **Done:** Docker sandbox verified live (Docker Desktop 29.10.1). `scripts/verify_sandbox.py`: 10/10 escape attempts blocked, timeout kill, negative control fails as expected. Generated and existing tests ran end to end. Fixed: all-passed runs labelled "unexpected exit code"; generated tests copying the implementation (contract-based oracle, ADR-023); the Tests view losing its run after reload. 113 tests pass.
+- **In progress:** nothing running. Commits since the first push are local only (not pushed).
+- **Broken / risky:** the oracle is the model's reading of the docstring (its bug explanation was wrong once); memory/fork-bomb limits and the dependency-install step were not exercised live.
+- **Next:** answer eval (needs billing or a multi-day run); Docker Compose one-command launch; README screenshots from live runs; held-out retrieval set.
+- **Do not touch:** evaluation labels; `.env` (local secrets, git-ignored).
+
 ## 2026-12-07
 - **Done:** Gemini key verified; first live investigation (gemini-3.7-flash) passed with high confidence; fixed the blank-`.env` startup crash, tests reading a real `.env`, combined `[E1, E5]` citations, and fail-fast on daily-quota 429s (108 tests pass). Project published to GitHub.
 - **In progress:** nothing running. The answer evaluation was started and deliberately stopped (no partial numbers written).

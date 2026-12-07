@@ -13,7 +13,8 @@
 | Jobs | Thread pools inside the API process | Restarting the backend fails in-flight jobs (they are marked failed) |
 | Evaluation | One repository, 40 questions, router designed on the same set | Margins are optimistic until a held-out set exists |
 | Answer quality | Not measured (free-tier quota: 20 requests/day/model vs ~100 needed) | Script and scoring are ready; one live smoke test passed |
-| Execution | Docker required; not run live on the build machine | Flags and parsing are unit-tested only |
+| Execution | Docker required; containers share the host kernel; verified live on Docker Desktop (WSL2) only | No gVisor/microVM layer; memory and fork bombs were not run deliberately (limits read from the cgroup) |
+| Test oracles | Expected values are the model's reading of the docstring and callers | A vague or wrong contract yields wrong expectations; the `suspected_bugs` explanation can be wrong (seen live, ADR-023) |
 | Tests | Generation and execution for Python targets only | JS/TS tests are not generated |
 
 ## 11.2 Realistic next steps, in priority order

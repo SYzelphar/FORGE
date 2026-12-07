@@ -97,6 +97,12 @@ The same runner executes the repository's own tests (`POST /test-runs`). An opti
 *Install dependencies* step is the only sandbox call with network access: it installs only plain PyPI
 requirements, and only as pre-built wheels.
 
-**Verification status on the build machine:** command construction, isolation flags, requirement filtering
-and JUnit parsing (against a real pytest report) are unit-tested; the API's refusal without Docker is tested.
-A live sandboxed run was **not** performed, because Docker is not installed (EVALUATION §8).
+**Verification status:** command construction, exit-code mapping, requirement filtering and JUnit parsing
+are unit-tested, as is the API's refusal without Docker. Live on Docker Desktop 29.10.1,
+`scripts/verify_sandbox.py` runs probe tests through `sandbox.run_pytest`. All 10 escape attempts were
+blocked: network, DNS, writes to the repository or root filesystem, root, capabilities, privilege
+escalation, executing from `/tmp`. The memory and pid limits were present. A 10 s limit killed a sleeping
+test, with no container left behind. A negative control under Docker's defaults fails the 7 non-network
+probes, which shows the probe can fail. Generated tests and the repository's own tests ran end to end
+(EVALUATION §8). The live runs found two defects, both fixed: an all-passed run was labelled "unexpected
+exit code", and generated tests that copied the implementation passed despite the planted bug (ADR-023).

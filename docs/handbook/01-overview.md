@@ -55,10 +55,11 @@ lowers the confidence, which is computed by rules, not self-reported by the mode
 
 * **Works today, verified:** ingestion and indexing (measured on psf/requests: 88 files in 37.5 s on
   CPU), all retrieval modes (measured), the complete agent workflow, debugging, review, test-generation
-  logic, the API, the UI (checked in a browser), 108 automated backend tests, and one live Gemini
-  investigation end to end (high confidence, 6/6 claims supported; EVALUATION §7).
+  logic, the API, the UI (checked in a browser), 113 automated backend tests, one live Gemini
+  investigation end to end (high confidence, 6/6 claims supported; EVALUATION §7), and Docker execution
+  (isolation probe 10/10 blocked, timeout kill, generated tests run end to end; EVALUATION §8).
 * **Built but not verified on the build machine:** the answer-quality evaluation (blocked by the API key's
-  free-tier quota of 20 requests/day per model) and Docker execution (Docker is not installed). Both fail
-  closed with a clear message rather than pretending.
+  free-tier quota of 20 requests/day per model). It fails closed with a clear message rather than
+  pretending.
 * **Out of scope for this version:** languages beyond Python and JS/TS for parsing (others are indexed as
   text), incremental indexing, multi-user deployment, automatic code modification.

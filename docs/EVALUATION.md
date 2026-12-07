@@ -168,7 +168,7 @@ Known bias to report alongside future results: the claim judge is the same model
 ## 8. Software tests (actual)
 
 ```
-backend\.venv\Scripts\python.exe -m pytest backend -q   →   108 passed, 1 skipped (3.7 s)
+backend\.venv\Scripts\python.exe -m pytest backend -q   →   113 passed, 1 skipped (3.6 s)
 ```
 
 The skipped test needs symlink creation, which Windows allows only with Developer Mode or admin rights.
@@ -178,15 +178,49 @@ parsing, AST rules, generated-test validation, edit and diff verification, verif
 indexing pipeline, every agent tool (including rejected arguments), the full LangGraph workflow driven by
 a scripted LLM (happy path, bounded re-investigation loop, invalid citations, rejected tool calls, LLM
 failure fallback, debug diffs, review classification, test validation), the HTTP API, and sandbox
-command construction and JUnit parsing.
+command construction, pytest exit-code mapping and JUnit parsing. These tests do not need Docker.
 
 **Frontend:** `npm run build` (TypeScript type-check plus the Vite production build) passes. There is no
 automated browser test suite. The UI was verified manually in a browser against the live backend:
-indexing, search, and the history, debug, review and test views at 1440 px, 800 px and 375 px widths.
+indexing, search, and the history, debug, review and test views at 1440 px, 800 px and 375 px widths,
+including a generated test's sandbox results after a page reload.
 
-**Docker sandbox:** **not verified on this machine** (Docker is not installed). The command construction,
-isolation flags, requirement filtering and JUnit parsing are unit-tested. With Docker absent, the API
-correctly refuses execution (`503`); that behaviour is covered by `tests/test_api.py`.
+### Docker sandbox (live)
+
+Docker Desktop 29.10.1 (WSL2 kernel 6.18, cgroup v2), runner image `forge-runner:py312` (210 MB), default limits
+(1 GiB memory, 1 CPU, 256 processes, 120 s).
+
+| Check | Result |
+|---|---|
+| Isolation probe, run through `sandbox.run_pytest` like a generated test (`scripts/verify_sandbox.py`) | **10/10 escape attempts blocked:** outbound TCP to a literal IP, DNS, any interface but loopback, writes to the repository mount and the root filesystem, running as root, capabilities (CapEff = 0), privilege escalation (NoNewPrivs = 1), executing a file written to `/tmp`; cgroup limits present (memory.max = 1 GiB, pids.max = 256) |
+| Negative control: same probe under Docker's defaults, network still off | 7/10 fail, exactly the 7 non-network checks, so the probe detects missing hardening rather than passing regardless |
+| Timeout probe (limit set to 10 s) | killed after 10.09 s, reported as `timeout`, no container left behind |
+| ShopApp's own test suite (`POST /test-runs`) | 1 passed, 0.69 s |
+| Generated tests for `Cart.apply_discount`, original prompt | 5/5 passed: the tests copied the planted bug (below) |
+| Same target, contract-based prompt (ADR-023) | 3 passed, 2 failed (`assert 0.0 == 90.0`, `assert -900.0 == 0.0`): the bug is exposed |
+
+**Defects found by running it live, all fixed:**
+
+1. A run where every test passed was summarised as "unexpected exit code". `exit_code or -1` treats exit
+   code 0 as missing. Fixed, with a parametrised regression test. The stored summary of that first run
+   still shows the old text.
+2. Generated tests copied the implementation. `Cart.apply_discount` is documented as "a percentage discount
+   (0-100)" but computes `1 - percent / 10`. Told that "every assertion must follow from code in the
+   evidence", the model asserted `50.0 * (1 - 100 / 10)`, so the tests passed and hid the bug. Expected
+   values now come from the contract, and contradictions are reported as `suspected_bugs` (ADR-023).
+   Re-run: `gemini-3.5-flash-lite`, 3 LLM calls, 6,019 tokens, 38 s, high confidence. The model named the
+   cause correctly but misstated the effect: it said a 10 % discount becomes 1 %, when it becomes 100 %.
+   One target, one run before and one after. This shows the failure mode and the fix, not a rate.
+3. After a page reload, the Tests view said "Not executed yet" although a sandbox run existed. It now loads
+   the latest run.
+
+Not covered: a deliberate memory or fork bomb (the limits were read from the cgroup, not exhausted), the
+opt-in dependency install step (the only sandbox call with network access), and Docker on Linux or macOS
+hosts.
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\verify_sandbox.py --control   # needs Docker and the runner image
+```
 
 ## 9. How to reproduce
 
