@@ -42,6 +42,10 @@ class TestGenDraft(BaseModel):
     test_code: str = Field(description="A complete pytest module")
     assumptions: list[str] = Field(description="Assumptions the tests make that the evidence does not prove")
     claims: list[Claim] = Field(description="Expected behaviours the tests assert, with supporting evidence ids")
+    suspected_bugs: list[str] = Field(
+        default_factory=list,
+        description="Places where the implementation appears to contradict its documented or implied contract",
+    )
     insufficient_evidence: bool = False
 
 
@@ -118,9 +122,14 @@ class TestGenTask(TaskProfile):
         return (
             f"Write a pytest module testing `{target['qualified_name']}` ({target['kind']}).\n"
             f"- Import it exactly as: `{target['import_statement']}` (the repository is on sys.path).\n"
-            "- Cover normal behaviour, edge cases and error cases that the implementation in the evidence "
-            "actually handles. Every assertion must follow from code in the evidence; list those expected "
-            "behaviours as claims with evidence ids.\n"
+            "- Cover normal behaviour, edge cases and error cases.\n"
+            "- Expected values must come from the target's CONTRACT: its docstring, name, parameter names, "
+            "and how callers in the evidence use the result. Never compute an expected value by copying the "
+            "implementation's own expression: a test that repeats the code cannot catch a bug in that code.\n"
+            "- If the implementation contradicts its contract (e.g. the docstring says one thing, the "
+            "arithmetic does another), test the documented behaviour, let that test fail, and describe the "
+            "contradiction in suspected_bugs.\n"
+            "- List the expected behaviours as claims citing the evidence that states them (docstring, callers).\n"
             "- Only call functions, classes and attributes that appear in the evidence. Do not invent APIs.\n"
             "- Tests run in an isolated sandbox without network access: no real HTTP calls, no sleeps; use "
             "tmp_path for files and unittest.mock / monkeypatch for collaborators.\n"
@@ -164,5 +173,6 @@ class TestGenTask(TaskProfile):
             "file_name": extra.get("file_name", "test_forge_generated.py"),
             "validation": extra.get("validation", {}),
             "assumptions": draft.assumptions,
+            "suspected_bugs": draft.suspected_bugs,
             "execution": {"status": "not_run", "note": "These tests have not been executed. Review them, then run them in the Docker sandbox."},
         }

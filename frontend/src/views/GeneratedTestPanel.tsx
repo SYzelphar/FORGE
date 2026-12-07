@@ -132,6 +132,18 @@ export function GeneratedTestPanel({ result, sandboxNote }: { result: Investigat
       <p className="mt-1 max-w-prose text-[13px] text-ash-300">{result.target_summary}</p>
       <p className="mt-1 font-mono text-2xs text-ash-500">{target.import_statement}</p>
 
+      {result.suspected_bugs && result.suspected_bugs.length > 0 && (
+        <div className="mt-4">
+          <Notice tone="caution">
+            <p className="mb-1 font-semibold">Possible bugs found while writing these tests</p>
+            <p className="mb-1 text-xs text-ash-300">The implementation seems to contradict its documented behaviour. Tests for the documented behaviour are expected to fail until it is fixed.</p>
+            <ul className="list-disc space-y-0.5 pl-5 text-[13px]">
+              {result.suspected_bugs.map((bug, i) => <li key={i}>{bug}</li>)}
+            </ul>
+          </Notice>
+        </div>
+      )}
+
       {result.test_cases && result.test_cases.length > 0 && (
         <>
           <SectionHeading>Planned cases</SectionHeading>

@@ -209,6 +209,7 @@ export interface InvestigationResult {
   file_name?: string;
   validation?: { ok: boolean; errors: string[]; warnings: string[]; test_functions: string[]; repo_imports: string[] };
   assumptions?: string[];
+  suspected_bugs?: string[];
   execution?: { status: string; note: string };
   generated_test_id?: string;
 }

@@ -256,6 +256,7 @@ def test_testgen_validates_generated_code(sample_repo_id: str) -> None:
             "test_code": ("import pytest\nfrom shopapp.cart import Cart, discount_helper\n\n\n"
                           "def test_rejects_out_of_range():\n    with pytest.raises(ValueError):\n        Cart('a', []).apply_discount(101)\n"),
             "assumptions": [], "insufficient_evidence": False,
+            "suspected_bugs": ["apply_discount divides percent by 10 though the docstring says 0-100"],
             "claims": [{"statement": "percent above 100 raises ValueError", "kind": "fact", "evidence_ids": [target]}],
         }
 
@@ -266,3 +267,16 @@ def test_testgen_validates_generated_code(sample_repo_id: str) -> None:
     assert final["file_name"] == "test_forge_cart_apply_discount.py"
     assert any("discount_helper" in e for e in final["validation"]["errors"]), "invented import is caught"
     assert final["execution"]["status"] == "not_run"
+    assert final["suspected_bugs"] == ["apply_discount divides percent by 10 though the docstring says 0-100"]
+
+
+def test_testgen_instructions_take_expected_values_from_the_contract() -> None:
+    from app.agents.tasks.testgen import TestGenTask
+
+    state = {"signals": {"target": {"qualified_name": "Cart.apply_discount", "kind": "method",
+                                    "import_statement": "from shopapp.cart import Cart"}}, "request": {}}
+    text = TestGenTask().draft_instructions(state)
+    # Regression guard: deriving expected values from the code under test makes tests copy its bugs
+    # (observed in the first live run, where generated tests asserted the buggy `percent / 10`).
+    assert "CONTRACT" in text and "suspected_bugs" in text
+    assert "must follow from code" not in text
