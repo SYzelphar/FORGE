@@ -97,7 +97,7 @@ claims to judge, deterministic checks and result sections.
 | ask | none | citations, paths, identifiers | answer markdown, claims |
 | debug | stack frames mapped to repo files, exception, identifiers; seed reads at each frame | edits apply exactly once, then difflib produces the diff | root causes, verified diffs, rejected edits, affected files (call/import graph) |
 | review | target code as evidence; Python AST rule findings | quoted code must be at the cited lines | confirmed findings (AST rules, or quote + judge) vs potential risks |
-| testgen | target symbol, import path computed from layout | generated code parses, has tests, imports only real names | test file (stored, editable), validation, "not run" status |
+| testgen | target symbol, import path computed from layout | generated code parses, has tests, imports only real names | test file (stored, editable), validation, suspected bugs (code vs contract), "not run" status |
 
 ## 5. Frontend–backend communication
 

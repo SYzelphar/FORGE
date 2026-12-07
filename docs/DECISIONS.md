@@ -486,3 +486,39 @@ chosen and installed before any code ran.
 without changing PATH and without needing an admin prompt.
 
 **Revisit if.** GPU acceleration matters: install the CUDA build of torch and set `FORGE_DEVICE=cuda`.
+
+---
+
+## ADR-023 — Generated tests take expected values from the contract, not the implementation
+
+*Dated 2026-12-08.*
+
+**Problem.** The first live sandbox run of a generated test exposed an oracle problem. The fixture's
+`Cart.apply_discount` is documented as "a percentage discount (0-100)" but computes `1 - percent / 10` (a
+planted bug). The drafting instruction said "every assertion must follow from code in the evidence", so the
+model derived expected values from the implementation (`assert result == 50.0 * (1 - 100 / 10)`). All five
+tests passed in the sandbox and the bug went unnoticed: a test that restates the code cannot catch a bug in it.
+
+**Options.**
+1. Keep implementation-derived assertions (regression tests that pin current behaviour, bugs included).
+2. **Derive expected values from the contract** (docstring, name, parameter names, how callers use the
+   result); when the implementation contradicts it, test the documented behaviour, let that test fail, and
+   report the contradiction in a `suspected_bugs` field.
+3. Property-based tests (Hypothesis) generated from the contract.
+
+**Choice.** Option 2. The draft schema gained `suspected_bugs`; the UI shows them above the test file with a
+note that tests for the documented behaviour are expected to fail until the code is fixed.
+
+**Why.** Testing what code is *supposed* to do is the point of a generated test. Re-run on the same target,
+two of five tests failed in the sandbox (`assert 0.0 == 90.0`, `assert -900.0 == 0.0`), exposing the bug,
+and the model named the cause (`/ 10` instead of `/ 100`). Option 1 is useful only once behaviour is known
+correct; option 3 needs a dependency in the runner image and contracts precise enough to state properties.
+
+**Trade-offs.** The oracle is now the model's reading of the contract. A vague or wrong docstring yields wrong
+expected values, so a failing generated test means "code and contract disagree", not "code is wrong". The
+model's explanation can be wrong too: in the run above it misstated the bug's effect (it called a 10 %
+discount a 1 % one; it is 100 %). Evidence: one target, one run before and one after (EVALUATION §8), which
+shows the failure mode and the fix, not a rate.
+
+**Revisit if.** Users want characterisation tests for legacy code (offer option 1 as an explicit mode), or
+the runner image gains Hypothesis (option 3 for pure functions).

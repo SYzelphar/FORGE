@@ -8,7 +8,7 @@ automatically), reviews code (confirmed problems vs potential risks), and genera
 only inside a Docker sandbox and only when you approve.
 
 * **Engineering handbook (PDF):** [`docs/FORGE_Engineering_Handbook.pdf`](docs/FORGE_Engineering_Handbook.pdf)
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (22 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (23 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## Status (what is verified, honestly)

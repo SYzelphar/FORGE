@@ -52,8 +52,15 @@ symbol search). Non-Python targets are refused with a clear message (a documente
 fetch callers (how it is used) and existing tests (fixtures and conventions).
 
 **Draft.** `TestGenDraft`: target summary, planned cases (normal, edge, error), a complete pytest module,
-assumptions, and the expected behaviours as claims with evidence. The instructions forbid network access,
-sleeps and invented APIs, and say plainly the tests have not been run.
+assumptions, the expected behaviours as claims with evidence, and `suspected_bugs`. The instructions forbid
+network access, sleeps and invented APIs, and say plainly the tests have not been run.
+
+**Where expected values come from (ADR-023).** From the target's *contract* (docstring, name, parameter
+names, how callers use the result), never from its own expression: a test that restates the code cannot
+catch a bug in it. That rule came from a live run. Told to make "every assertion follow from code", the
+model tested the planted `percent / 10` bug in `Cart.apply_discount` by asserting
+`50.0 * (1 - 100 / 10)`, and all five tests passed. When the code contradicts its contract, the test for the
+documented behaviour is allowed to fail and the contradiction goes into `suspected_bugs`.
 
 **Validation before anyone can run it** (`validate_generated_tests`):
 
