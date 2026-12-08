@@ -88,7 +88,8 @@ def write_markdown(results: dict, path: Path) -> None:
         f"Generated {results['generated_at']} by `scripts/evaluate_retrieval.py` on {results['environment']['platform']} "
         f"(device: {results['environment']['device']}). {results['questions']} labelled questions. "
         f"Configuration tag: `{results['tag']}` (fusion_query_aware={results['environment']['fusion_query_aware']}, "
-        f"rerank_fusion={results['environment']['rerank_fusion']}).",
+        f"rerank_fusion={results['environment']['rerank_fusion']}, "
+        f"code_first={results['environment'].get('retrieval_code_first', 'not recorded')}).",
         "",
         "| Mode | Hit@1 | Hit@5 | Recall@5 | Recall@10 | Precision@5 | MRR@10 | Mean latency (ms) | p95 (ms) |",
         "|---|---|---|---|---|---|---|---|---|",
@@ -143,6 +144,7 @@ def main() -> int:
         "fusion_query_aware": settings.fusion_query_aware,
         "keyword_weight_prose": settings.keyword_weight_prose,
         "rerank_fusion": settings.rerank_fusion,
+        "retrieval_code_first": settings.retrieval_code_first,
     }
     results["tag"] = args.tag or "default"
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

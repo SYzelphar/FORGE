@@ -89,7 +89,9 @@ The same table without the code-first rule (the default until 2026-12-08; reprod
 | rerank fusion (RRF of first-stage and reranker order), code-first off | hybrid + rerank | 0.615 | 0.419 | 0.881 | 0.591 |
 
 Files: `docs/eval/retrieval_results_requests_code_first.*` (current defaults), `…_requests_off.*` and
-`…_baseline.*` (code-first off), `…_query_aware.*`, `…_query_aware_rerank_fusion.*`.
+`…_baseline.*` (code-first off), `…_query_aware.*`, `…_query_aware_rerank_fusion.*`. The 2026-12-08 files
+predate the script recording `retrieval_code_first` in their `environment` block. Their setting is the
+one in the tag, and the per-question results confirm it (the `_off` files reproduce `baseline` exactly).
 
 ## 3b. Held-out results on `httpx` (34 questions, never used for design)
 
