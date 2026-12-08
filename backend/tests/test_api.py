@@ -139,7 +139,7 @@ def test_investigation_runs_and_streams_events(client: TestClient, uploaded_repo
     assert history[0]["id"] == inv_id and history[0]["confidence"] == "high"
 
 
-def test_generated_test_edit_and_run_without_docker(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+def test_generated_test_edit_and_run_without_docker(client: TestClient, uploaded_repo: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
     from app.core.utils import new_id
     from app.models import investigation_store as inv_store
     from app.models.database import transaction
@@ -153,8 +153,21 @@ def test_generated_test_edit_and_run_without_docker(client: TestClient, uploaded
     blocked = client.post(f"/api/generated-tests/{test_id}/run")
     assert blocked.status_code == 422, "invalid tests are never executed"
     client.put(f"/api/generated-tests/{test_id}", json={"code": "from shopapp.cart import Cart\n\ndef test_y():\n    assert Cart\n"})
-    run = client.post(f"/api/generated-tests/{test_id}/run")
-    if run.status_code == 503:  # no Docker on this machine: FORGE refuses instead of running unsandboxed
-        assert "Docker" in run.json()["error"]["message"] or "sandbox image" in run.json()["error"]["message"]
-    else:
-        assert run.status_code == 202
+
+    # WHY: both branches are forced. Letting the real Docker status decide made this test launch an actual
+    # container on machines with Docker, from a thread that outlived the test database. Live sandbox runs
+    # are checked by scripts/verify_sandbox.py, not by unit tests.
+    from app.services import execution_service
+
+    status = {"available": False, "error": "Docker CLI not found on PATH.", "runner_image": "forge-runner:py312",
+              "runner_image_present": False, "build_command": "docker build ..."}
+    monkeypatch.setattr(execution_service, "sandbox_status", lambda: dict(status))
+    refused = client.post(f"/api/generated-tests/{test_id}/run")
+    assert refused.status_code == 503 and "Docker" in refused.json()["error"]["message"], "no unsandboxed fallback"
+
+    submitted: list[tuple] = []
+    monkeypatch.setattr(execution_service, "sandbox_status", lambda: {**status, "available": True, "error": None, "runner_image_present": True})
+    monkeypatch.setattr(execution_service.jobs, "submit", lambda *args: submitted.append(args))
+    accepted = client.post(f"/api/generated-tests/{test_id}/run")
+    assert accepted.status_code == 202 and accepted.json()["status"] == "queued"
+    assert len(submitted) == 1 and submitted[0][0] == "execution", "queued for the sandbox worker, nothing run inline"
