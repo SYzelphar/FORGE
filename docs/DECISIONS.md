@@ -441,6 +441,12 @@ identifier is routed to rerank.
 **Revisit if.** A held-out or second-repository evaluation disagrees, or a code-specialised reranker
 removes the prose penalty.
 
+**Update 2026-12-08 (held-out check).** On the held-out httpx set the router's overall edge did not
+hold. Without code-first it scored 0.721 against 0.730 for plain semantic search; with code-first it
+leads by 0.013, within noise. It still clearly wins on pasted error messages (0.781 vs 0.667), which is
+the case it was built for, so it stays the default. The "best on every metric" claim above holds for
+`requests` only (EVALUATION §4.4).
+
 ---
 
 ## ADR-020 — Exclude changelogs from indexing
@@ -522,3 +528,45 @@ shows the failure mode and the fix, not a rate.
 
 **Revisit if.** Users want characterisation tests for legacy code (offer option 1 as an explicit mode), or
 the runner image gains Hypothesis (option 3 for pure functions).
+
+---
+
+## ADR-024 — Rank implementation code before tests and docs ("code first")
+
+*Dated 2026-12-08.*
+
+**Problem.** In code search, tests and docs restate the behaviour they cover, often in plainer English than
+the implementation (`test_http_303_changes_post_to_get` vs `rebuild_method`). Before this change they took
+48% of auto's top-5 on both evaluation repositories, while every question asked where behaviour is
+implemented (`scripts/analyze_retrieval_results.py`). 7 of the 8 weakest `requests` questions failed that
+way.
+
+**Options.**
+1. Leave ranking alone and count tests and docs as partly relevant. That changes the labels after seeing
+   results, which moves the goalposts.
+2. A tuned score penalty or rank offset for tests and docs. It works in any mode, but its weight would be
+   fitted to 40 questions.
+3. **A parameter-free stable partition**: implementation code first, then tests and docs, each group in
+   its original order, applied to the whole candidate list before the top-k cut. Skipped when the query
+   asks for tests, docs or examples.
+4. Separate indexes per role, with the agent choosing which to search. More flexible, but it adds a
+   decision the model can get wrong on every call.
+
+**Choice.** Option 3: `retrieval/source_roles.py::code_first`, on by default
+(`FORGE_RETRIEVAL_CODE_FIRST`).
+
+**Why.** It follows the measured mechanism, has nothing to fit, and is explainable in one sentence.
+Auto's MRR@10 went from 0.755 to 0.883 on `requests`, and from 0.721 to 0.865 on the held-out httpx
+set, whose labels were committed before FORGE first indexed it. Every mode improved on both sets.
+
+**Trade-offs.** The labels mark implementation code only, so the rule *cannot* lower these metrics, and
+its zero regressions are guaranteed rather than observed. The held-out result shows the effect's *size*
+generalises. It does not show the rule is free. Tests almost vanish from the top-5 (98% code). When a test
+is the most useful context (usage examples, expected behaviour), the agent sees it later or not at all,
+unless the query mentions tests, docs or examples. Test generation's "tests for X" search is exempt for
+that reason. The rule is also path-based, so a repository with unusual layout conventions gets partial
+benefit.
+
+**Revisit if.** The answer evaluation shows lower grounded or supported rates with the rule on; users
+asking behaviour questions say they miss tests or examples; or a repository uses test or doc
+conventions the path rules miss.

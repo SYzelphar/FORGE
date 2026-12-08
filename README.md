@@ -8,7 +8,7 @@ automatically), reviews code (confirmed problems vs potential risks), and genera
 only inside a Docker sandbox and only when you approve.
 
 * **Engineering handbook (PDF):** [`docs/FORGE_Engineering_Handbook.pdf`](docs/FORGE_Engineering_Handbook.pdf)
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (23 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (24 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## Status (what is verified, honestly)
@@ -16,7 +16,7 @@ only inside a Docker sandbox and only when you approve.
 | Capability | Status |
 |---|---|
 | Ingestion (ZIP / Git), filtering, Tree-sitter parsing, chunking, FAISS + BM25 indexing | ✅ verified (psf/requests: 88 files → 694 chunks in 37.5 s on CPU) |
-| Retrieval: semantic / keyword / hybrid / hybrid+rerank / auto | ✅ verified and measured on 40 labelled questions (auto: MRR@10 0.755) |
+| Retrieval: semantic / keyword / hybrid / hybrid+rerank / auto | ✅ measured on 40 labelled questions plus a 34-question held-out set on a second repository (auto: MRR@10 0.883 / 0.865 held-out; EVALUATION §3–4b) |
 | LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 113 automated tests (scripted LLM double) and in the UI |
 | Live Gemini answers | ✅ verified with one real investigation (`gemini-3.7-flash`: high confidence, 6/6 claims supported) — a smoke test, not an evaluation |
 | Docker sandbox execution | ✅ verified live (Docker Desktop 29.10.1): 10/10 escape attempts blocked, timeout kill, generated and existing tests run end to end (`scripts/verify_sandbox.py`, EVALUATION §8) |
@@ -87,7 +87,7 @@ backend\.venv\Scripts\python.exe -m pytest backend -q                           
 cd frontend; npm run build; cd ..                                                       # type-check + production build
 backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --reindex --tag baseline # retrieval evaluation
 backend\.venv\Scripts\python.exe scripts\check_gemini.py                                # verify the API key
-backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10                 # answer evaluation (needs key)
+backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10                 # answer evaluation (needs key; resumable)
 backend\.venv\Scripts\python.exe scripts\generate_handbook.py                           # rebuild the PDF
 backend\.venv\Scripts\python.exe scripts\index_repository.py --zip path\to\repo.zip --name myrepo
 ```
@@ -105,7 +105,7 @@ backend/app/   api · core · models (SQLite) · schemas · services · ingestio
                agents (LangGraph + tasks) · tools · llm · execution · evaluation
 backend/tests/ 113 tests + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
 frontend/src/  components · views · hooks · services · types · lib
-scripts/       index_repository · evaluate_retrieval · evaluate_answers · check_gemini · verify_sandbox · generate_handbook
+scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · check_gemini · verify_sandbox · generate_handbook
 docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · handbook/ · eval/ · PDF
 docker/        runner.Dockerfile (sandbox image)
 data/          runtime data (git-ignored): forge.db, repositories, indexes, sandbox

@@ -11,8 +11,8 @@
 | Chunking | Embedding reads 512 tokens | Long functions are represented by their first window in the vector index |
 | Indexing | Full rebuild only | Re-indexing a large repository repeats all embedding work |
 | Jobs | Thread pools inside the API process | Restarting the backend fails in-flight jobs (they are marked failed) |
-| Evaluation | One repository, 40 questions, router designed on the same set | Margins are optimistic until a held-out set exists |
-| Answer quality | Not measured (free-tier quota: 20 requests/day/model vs ~100 needed) | Script and scoring are ready; one live smoke test passed |
+| Evaluation | Two Python repositories, 74 questions, one author; labels mark implementation code only | The router's overall edge did not hold on the held-out set; code-first's cost (fewer tests in evidence) is invisible to these metrics |
+| Answer quality | Not measured yet (free tier: 20 requests/day and 5/minute per model vs ~100 needed; Google capacity errors on 2026-12-08) | The harness resumes across days and keeps API failures out of the scores; one live smoke test passed |
 | Execution | Docker required; containers share the host kernel; verified live on Docker Desktop (WSL2) only | No gVisor/microVM layer; memory and fork bombs were not run deliberately (limits read from the cgroup) |
 | Test oracles | Expected values are the model's reading of the docstring and callers | A vague or wrong contract yields wrong expectations; the `suspected_bugs` explanation can be wrong (seen live, ADR-023) |
 | Tests | Generation and execution for Python targets only | JS/TS tests are not generated |
@@ -21,10 +21,10 @@
 
 1. **Run the answer evaluation** with a Gemini key and publish baseline-vs-workflow numbers (grounding,
    citation precision, unanswerable acknowledgement, cost). This is the biggest open claim.
-2. **Held-out retrieval set** on a second repository (a TypeScript project, to exercise the JS/TS
-   extractor) to validate the `auto` router honestly.
-3. **Relevance floor and result-type priors**: stop padding with low-similarity hits; let the planner ask
-   for `scope=code|tests|docs`.
+2. **A TypeScript held-out set.** The Python held-out set (httpx) is done. A TypeScript repository would
+   also exercise the JS/TS extractor, which no retrieval evaluation covers yet.
+3. **Relevance floor and explicit scope**: stop padding with low-similarity hits; let the planner ask
+   for `scope=code|tests|docs` instead of relying on code-first plus keyword exemptions.
 4. **Code-specialised models** behind the existing `Embedder` / `Reranker` protocols (e.g. a code
    embedding model and a code-trained reranker), measured with the same script.
 5. **Incremental indexing**: hash files (`files.sha256` is already stored) and re-embed only changed

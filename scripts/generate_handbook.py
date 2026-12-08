@@ -3,7 +3,7 @@
 Sources: docs/handbook/NN-*.md in order. Directives inside them:
     <!-- include:../DECISIONS.md -->   inline another Markdown file (its H1 title is dropped)
     <!-- diagram:system -->            vector diagram drawn below (system, workflow)
-    <!-- chart:retrieval -->           bar chart built from docs/eval/retrieval_results_baseline.json
+    <!-- chart:retrieval -->           bar chart built from docs/eval/retrieval_results_requests_code_first.json
 Re-run after editing any source:
     backend\\.venv\\Scripts\\python.exe scripts\\generate_handbook.py
 """
@@ -269,9 +269,9 @@ def diagram_workflow(width: float) -> list:
 
 
 def chart_retrieval(width: float) -> list:
-    path = DOCS / "eval" / "retrieval_results_baseline.json"
+    path = DOCS / "eval" / "retrieval_results_requests_code_first.json"  # current defaults (ADR-024)
     if not path.is_file():
-        return [Paragraph("(Retrieval results not found — run scripts/evaluate_retrieval.py --tag baseline.)", S["caption"])]
+        return [Paragraph("(Retrieval results not found — run scripts/evaluate_retrieval.py --tag requests_code_first.)", S["caption"])]
     results = json.loads(path.read_text(encoding="utf-8"))
     modes = [m["mode"] for m in results["modes"]]
     categories = sorted(results["modes"][0]["by_category"])
@@ -298,8 +298,8 @@ def chart_retrieval(width: float) -> list:
     legend.alignment = "right"
     d.add(legend)
     d.add(String(40, 180, "MRR@10 by question type (higher is better)", fontName=BOLD, fontSize=8, fillColor=INK))
-    return [d, Paragraph(f"Figure 10.1 — Generated from docs/eval/retrieval_results_baseline.json ({results['generated_at'][:10]}, "
-                         f"{results['questions']} questions).", S["caption"])]
+    return [d, Paragraph(f"Figure 10.1 — Generated from docs/eval/retrieval_results_requests_code_first.json "
+                         f"({results['generated_at'][:10]}, {results['questions']} questions, current defaults).", S["caption"])]
 
 
 # --- block rendering ------------------------------------------------------------------------------

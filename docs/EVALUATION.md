@@ -9,7 +9,7 @@ Nothing is estimated or illustrative unless it says so. Raw outputs live in `doc
 | Embedding model | `BAAI/bge-small-en-v1.5` (384-dim) |
 | Reranker | `BAAI/bge-reranker-base` (cross-encoder), top-30 candidates reranked |
 | First-stage pool | 50 candidates per retriever, RRF k = 60 |
-| Run | `scripts/evaluate_retrieval.py --reindex --tag baseline`, 2026-12-06, 304 s |
+| Runs | development set: `--tag baseline` (2026-12-06), reproduced as `requests_off` and measured with the code-first rule as `requests_code_first` (2026-12-08); held-out set: `httpx_off` and `httpx_code_first` (2026-12-08) |
 
 ## 1. Dataset
 
@@ -30,6 +30,11 @@ Nothing is estimated or illustrative unless it says so. Raw outputs live in `doc
   behaviour is *implemented*. This rule is strict on purpose (see §5).
 * **Unanswerable questions** (3, used by the answer evaluation only): HTTP/3 over QUIC, password storage in
   a database, an on-disk response cache. None of these exists in `requests`.
+* **Held-out set** (§3b): 34 more questions on a second repository, `encode/httpx` 0.29.0 (SHA-256
+  `9d2908b8…4623`; 96 files → 1,241 symbols → 1,334 chunks), in
+  `backend/app/evaluation/datasets/httpx_0_29_0.json`. Same categories (16 semantic, 10 keyword, 8
+  error_message, plus 3 unanswerable) and the same relevance rule. They were written from the source and
+  **committed (`f647b81`) before FORGE indexed or searched httpx**, so no result could shape them.
 
 ## 2. Metrics
 
@@ -45,36 +50,64 @@ For cut-off K, with "relevant" as defined above:
 
 Implementation: `backend/app/evaluation/metrics.py` (unit-tested in `tests/test_retrieval_units.py`).
 
-## 3. Retrieval results (final code, all 40 questions)
+## 3. Retrieval results on `requests` (development set, 40 questions)
+
+Current defaults: the code-first rule is on (§4.6, ADR-024).
 
 | Mode | Hit@1 | Hit@3 | Hit@5 | Recall@5 | Recall@10 | Precision@5 | MRR@10 | Mean latency | p95 latency |
 |---|---|---|---|---|---|---|---|---|---|
-| semantic (FAISS) | 0.550 | 0.775 | 0.875 | 0.829 | 0.892 | 0.215 | 0.679 | 14 ms | 17 ms |
-| keyword (BM25) | 0.425 | 0.625 | 0.650 | 0.592 | 0.767 | 0.150 | 0.534 | 3 ms | 4 ms |
-| hybrid (RRF) | 0.400 | 0.725 | 0.800 | 0.742 | 0.929 | 0.195 | 0.593 | 15 ms | 18 ms |
-| hybrid + rerank | 0.500 | 0.750 | 0.800 | 0.733 | 0.842 | 0.185 | 0.630 | 4,789 ms | 5,788 ms |
-| **auto** (router, default) | **0.625** | **0.900** | **0.900** | **0.867** | **0.942** | **0.225** | **0.755** | 2,597 ms | 5,256 ms |
+| semantic (FAISS) | 0.675 | 0.850 | 0.925 | 0.904 | 0.950 | 0.240 | 0.776 | 12 ms | 15 ms |
+| keyword (BM25) | 0.525 | 0.725 | 0.825 | 0.804 | 0.963 | 0.205 | 0.651 | 3 ms | 3 ms |
+| hybrid (RRF) | 0.625 | 0.850 | 0.900 | 0.879 | 0.975 | 0.230 | 0.752 | 13 ms | 16 ms |
+| hybrid + rerank | 0.750 | 0.850 | 0.900 | 0.867 | 0.942 | 0.225 | 0.812 | 4,918 ms | 6,004 ms |
+| **auto** (router, default) | **0.800** | **0.975** | **0.975** | **0.954** | **1.000** | **0.250** | **0.883** | 2,652 ms | 5,357 ms |
 
-### By question type (MRR@10 / Hit@5)
+The same table without the code-first rule (the default until 2026-12-08; reproduced exactly on
+2026-12-08 as `requests_off`): semantic 0.679, keyword 0.534, hybrid 0.593, hybrid + rerank 0.630,
+**auto 0.755** MRR@10 (auto: Hit@1 0.625, Hit@5 0.900).
+
+### By question type (MRR@10 / Hit@5), code-first on — and off in brackets
 
 | Mode | semantic (18) | keyword (14) | error_message (8) |
 |---|---|---|---|
-| semantic | **0.662** / 0.833 | **0.952** / 1.000 | 0.237 / 0.750 |
-| keyword | 0.332 / 0.444 | 0.783 / 0.857 | 0.554 / 0.750 |
-| hybrid | 0.483 / 0.722 | 0.865 / 0.929 | 0.365 / 0.750 |
-| hybrid + rerank | 0.384 / 0.611 | 0.869 / 1.000 | **0.768** / 0.875 |
-| auto | **0.662** / 0.833 | 0.869 / 1.000 | **0.768** / 0.875 |
+| semantic | **0.832** / 0.944 (0.662) | **0.952** / 1.000 (0.952) | 0.344 / 0.750 (0.237) |
+| keyword | 0.570 / 0.667 (0.332) | 0.798 / 0.929 (0.783) | 0.577 / 1.000 (0.554) |
+| hybrid | 0.767 / 0.944 (0.483) | 0.866 / 0.929 (0.865) | 0.521 / 0.750 (0.365) |
+| hybrid + rerank | 0.675 / 0.778 (0.384) | 0.917 / 1.000 (0.869) | **0.938** / 1.000 (0.768) |
+| auto | **0.832** / 0.944 (0.662) | 0.917 / 1.000 (0.869) | **0.938** / 1.000 (0.768) |
 
 ### Ablations (same index, same questions)
 
 | Variant | Mode | MRR@10 overall | semantic | keyword | error_message |
 |---|---|---|---|---|---|
-| baseline | hybrid | 0.593 | 0.483 | 0.865 | 0.365 |
-| query-aware fusion (BM25 weight 0.5 on prose questions) | hybrid | 0.635 | 0.577 | 0.865 | 0.365 |
-| baseline | hybrid + rerank | 0.630 | 0.384 | 0.869 | 0.768 |
-| rerank fusion (RRF of first-stage and reranker order) | hybrid + rerank | 0.615 | 0.419 | 0.881 | 0.591 |
+| code-first off | auto | 0.755 | 0.662 | 0.869 | 0.768 |
+| **code-first on (default)** | auto | **0.883** | 0.832 | 0.917 | 0.938 |
+| code-first off | hybrid | 0.593 | 0.483 | 0.865 | 0.365 |
+| query-aware fusion (BM25 weight 0.5 on prose), code-first off | hybrid | 0.635 | 0.577 | 0.865 | 0.365 |
+| code-first on | hybrid | 0.752 | 0.767 | 0.866 | 0.521 |
+| code-first off | hybrid + rerank | 0.630 | 0.384 | 0.869 | 0.768 |
+| rerank fusion (RRF of first-stage and reranker order), code-first off | hybrid + rerank | 0.615 | 0.419 | 0.881 | 0.591 |
 
-Files: `docs/eval/retrieval_results_baseline.{json,md}`, `…_query_aware.*`, `…_query_aware_rerank_fusion.*`.
+Files: `docs/eval/retrieval_results_requests_code_first.*` (current defaults), `…_requests_off.*` and
+`…_baseline.*` (code-first off), `…_query_aware.*`, `…_query_aware_rerank_fusion.*`.
+
+## 3b. Held-out results on `httpx` (34 questions, never used for design)
+
+| Mode | Hit@1 | Hit@3 | Hit@5 | Recall@10 | MRR@10 off | **MRR@10 on** | semantic | keyword | error_message |
+|---|---|---|---|---|---|---|---|---|---|
+| semantic (FAISS) | 0.765 | 0.912 | 0.971 | 0.961 | 0.730 | **0.852** | 0.853 | 1.000 | 0.667 |
+| keyword (BM25) | 0.588 | 0.824 | 0.912 | 0.877 | 0.574 | **0.722** | 0.630 | 0.900 | 0.681 |
+| hybrid (RRF) | 0.794 | 0.882 | 0.912 | 0.926 | 0.713 | **0.853** | 0.749 | 1.000 | 0.875 |
+| hybrid + rerank | 0.676 | 0.853 | 0.912 | 0.858 | 0.695 | **0.779** | 0.672 | 0.950 | 0.781 |
+| **auto** (router, default) | 0.765 | 0.941 | 0.971 | 0.946 | 0.721 | **0.865** | 0.853 | 0.950 | 0.781 |
+
+Hit, recall and per-category columns are with the code-first rule on (the default). Without it, auto
+scored Hit@1 0.529 and Hit@5 0.912. Latency matched the development set (auto: mean 2,355 ms). Files:
+`docs/eval/retrieval_results_httpx_off.*`, `…_httpx_code_first.*`.
+
+Paired, per question (auto): code-first improved 11 of 40 `requests` questions and 12 of 34 `httpx`
+questions, and made none worse. Across all four modes and both sets it made **no** question worse. That
+is guaranteed, not observed luck (§4.6).
 
 ## 4. What the numbers say
 
@@ -91,33 +124,79 @@ Files: `docs/eval/retrieval_results_baseline.{json,md}`, `…_query_aware.*`, `�
    per query on this CPU.
 4. **Hence `auto`:** a deterministic router (`retrieval/hybrid.py::resolve_mode`) sends queries containing
    identifiers, quoted strings or error/exception text to hybrid + rerank, and everything else to dense
-   retrieval. It is the best configuration on every overall metric (MRR 0.755, Hit@5 0.900) and pays the
-   reranking cost only on exact-term queries (mean 2.6 s).
+   retrieval. On `requests`, where it was designed, it is the best configuration on every overall metric
+   and pays the reranking cost only on exact-term queries (mean 2.6 s). **On the held-out set its edge
+   mostly disappears:** without code-first it scored slightly *below* plain semantic search (0.721 vs
+   0.730); with code-first it leads by 0.013 (0.865 vs 0.852), which is within noise for 34 questions.
+   It still wins clearly on pasted error messages (0.781 vs 0.667), and loses a little on identifier
+   questions (0.950 vs 1.000). It stays the default for its error-message strength. Its overall advantage
+   is a development-set result.
 5. **Query-aware fusion** (a softer fix: BM25 at half weight for prose) improves plain hybrid (0.593 →
    0.635) but stays below `auto`. It is kept as an off-by-default setting (`FORGE_FUSION_QUERY_AWARE`) to
    reproduce this ablation. **Rerank fusion** did not help (0.630 → 0.615) and is also off by default.
+6. **Tests and docs crowd out the implementation, and the code-first rule fixes that.** Without the rule, tests
+   and docs took **48%** of auto's top-5 on `requests` (36% tests, 12% docs) and **48%** on httpx (34%,
+   14%), though no labelled answer is a test or doc (`scripts/analyze_retrieval_results.py`). They describe
+   the same behaviour in plainer words (`test_http_303_changes_post_to_get` vs `rebuild_method`).
+   The rule (`retrieval/source_roles.py`, ADR-024) ranks implementation code before tests and docs, unless
+   the query asks for tests, docs or examples. It has no tunable weight. It raised auto's MRR@10 from 0.755
+   to 0.883 on `requests` and from **0.721 to 0.865 on the held-out set**, and improved every mode on
+   both. **Read this correctly.** The labels mark implementation code only, so moving non-code down can
+   never lower a relevant item's rank: these metrics *cannot* show the rule's cost. The held-out set shows
+   that the size of the effect generalises (+0.128 on the set it was designed on, +0.144 on unseen
+   code). The crowding is a property of code repositories, not of `requests`. The cost is real: with the
+   rule on, tests almost vanish from the top-5 (98% code), so when a test is the most useful context, the
+   agent sees it later or not at all. Queries that mention tests, docs or examples are exempt, which keeps
+   test generation's "tests for X" search intact. Whether answers get better or worse end to end is for the
+   answer evaluation (§7) to measure.
+
+## 4b. Why code retrieval scores lower than document retrieval
+
+These MRR figures should not be compared with document-QA retrieval numbers. The tasks differ:
+
+* **Vocabulary gap.** Questions are English ("follow redirects"); answers are identifiers and control flow
+  (`resolve_redirects`, `get_redirect_target`). Docstrings are sparse or absent, so the embedding has
+  little English to match.
+* **Strict answer = one location.** A document-QA hit is any passage that contains the answer. Here the
+  hit must overlap the specific function that implements it. A test or doc that explains the behaviour
+  perfectly scores zero by design.
+* **Paraphrasing competitors.** Every behaviour has tests and docs restating it in friendlier words
+  (measured above: 48% of the top-5 without the rule). Document collections rarely contain a second,
+  plainer copy of every passage.
+* **Answers spread across code.** Many questions need two or three functions (where an error is raised
+  *and* the class definition; sync *and* async clients). Recall requires all of them.
+* **Near-duplicates.** Sync/async twins, getter/setter pairs and overloaded names compete for the same
+  query.
+* **Pasted error text.** It is mostly values and noise to an embedding (semantic MRR 0.24 on `requests`
+  error messages without the rule). It needs exact matching and reranking.
+* **General-purpose models.** bge-small and bge-reranker-base are trained on English passages, not code.
 
 ## 5. Limitations of this evaluation (read before quoting the numbers)
 
-* **The router was designed after looking at these results**, and is evaluated on the same 40 questions.
-  Its advantage is therefore optimistic. The categories correlate with the router's feature by
-  construction: prose questions contain no identifiers. A held-out question set, ideally on a second
-  repository, is the next step before claiming the advantage generalises.
-* **One repository, one language, 40 questions.** One question changes MRR by up to 0.025, so differences
-  under about 0.05 are not meaningful.
+* **The router and the code-first rule were designed after looking at the `requests` results.** The
+  held-out httpx set checks both: the code-first gain held up (+0.144), and the router's overall edge did
+  not (§4.4).
+* **The metrics cannot show code-first's cost** (§4.6): tests and docs are never relevant by
+  construction. Its effect on answers is left to the answer evaluation.
+* **Two repositories, one language, 74 questions, one author.** On 34 to 40 questions, one question moves
+  MRR by up to 0.03, so differences under about 0.05 are not meaningful. Both repositories are Python HTTP
+  clients. A TypeScript repository would also exercise the JS/TS extractor, which no retrieval
+  evaluation covers yet.
 * **Strict labels.** Tests and docs never count, and each question has one to three labels. For example,
   for `TooManyRedirects: Exceeded 30 redirects.` the router ranks the exception class first. That is a
   reasonable answer, but only `resolve_redirects` (where it is raised) is labelled, so it scores as a miss.
   The labels were not changed after seeing results.
 * **CPU only.** Reranking latency would be far lower on a GPU (the machine has an RTX 4060, but the CPU
   build of PyTorch was installed for portability).
-* The labels were written by the same author who built the system.
+* The labels were written by the same author who built the system. The held-out labels were committed
+  before measuring (`f647b81`), and neither set was changed after seeing results.
 
 ## 6. Indexing performance (actual)
 
 | Repository | Files | Chunks | Total | of which embedding |
 |---|---|---|---|---|
 | psf/requests v2.32.3 | 88 | 694 | 37.5 s | 37.1 s (CPU) |
+| encode/httpx 0.29.0 | 96 | 1,334 | 69.8 s | 69.2 s (CPU) |
 | ShopApp fixture (tests) | 9 | 23 | well under 1 s with the test embedder | — |
 
 Everything except embedding (extraction, scanning, Tree-sitter parsing, SQLite writes, call and import
@@ -131,12 +210,28 @@ with the number of chunks.
 citation precision, judge-supported claims, deterministic check errors, acknowledgement of unanswerable
 questions, tool-call validity, research rounds, LLM calls, tokens and latency.
 
-**Status: attempted, stopped, no numbers.** A run started on 2026-12-06 with `gemini-3.7-flash` was stopped
-deliberately. The API key is on Gemini's **free tier: 20 generate requests per day per model**. One full
-run needs about 90–100 calls (baseline 2 per question, workflow 3–7 per question), so it would have hit the
-cap partway through and mixed real answers with quota failures. Nothing was written to `docs/eval/`. Running
-it needs a billed project, or about five days of free quota on one model (mixing models would confound the
-comparison). The scoring logic is tested with a scripted LLM (`backend/tests/test_answer_eval.py`).
+**Status: not completed; no numbers.** The API key is on Gemini's free tier: **20 requests per day and 5
+per minute per model** (the per-minute value was reported by the API itself in a 429). One full run needs
+about 80–100 calls (baseline 2 per question, workflow 3–9), so it cannot finish in a day.
+
+**Protocol (since 2026-12-08), built so that quota limits and outages cannot bias the result:**
+
+* **Resumable.** Each finished unit (one system answering one question) is appended to
+  `docs/eval/answer_progress_<model>.jsonl` at once. A rerun skips finished units, so the run can be
+  spread over several days, one file per model. Only questions answered by *both* systems are scored.
+* **API failures are never scored.** The workflow degrades gracefully when an LLM call fails (fallback
+  plan, unjudged claims). That is right in production, but it would score a quota hit as a worse answer.
+  Every `LLMError` now carries a `failure_kind`. A unit in which any call failed for quota, unavailability
+  or API reasons is discarded and retried later. Off-schema answers are model behaviour, and are scored as
+  failures for both systems (`tests/test_answer_eval.py` covers each case).
+* **Auditable.** Each stored answer keeps its text, claims, verdicts and evidence locations next to its
+  scores, so results can be checked or re-scored without new API calls.
+
+**Attempts.** On 2026-12-06 a run was stopped deliberately because the old script could not resume. On
+2026-12-08 the resumable run on `gemini-3.7-flash` was stopped after Google's capacity errors: of 16 calls,
+13 returned 503 ("high demand") or 504 and 2 succeeded. The harness marked the affected unit interrupted,
+and nothing was scored or saved, as designed. It can finish with billing enabled, or over several days on
+one model.
 
 ### One live investigation (a smoke test, not an evaluation)
 
@@ -160,7 +255,8 @@ failure path).
 
 ```powershell
 backend\.venv\Scripts\python.exe scripts\check_gemini.py
-backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --workers 3   # needs ~100 requests of quota
+backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10            # run or resume (~100 requests in total)
+backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --report   # rebuild the tables, no API calls
 ```
 
 Known bias to report alongside future results: the claim judge is the same model family as the writer.
@@ -228,6 +324,13 @@ backend\.venv\Scripts\python.exe scripts\verify_sandbox.py --control   # needs D
 backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --reindex --tag baseline
 $env:FORGE_FUSION_QUERY_AWARE="true"; backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --tag query_aware --modes hybrid hybrid_rerank
 $env:FORGE_RERANK_FUSION="true"; backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --tag query_aware_rerank_fusion --modes hybrid_rerank
+# current defaults (code-first on) and the held-out set, with and without the rule
+backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --tag requests_code_first
+backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --dataset backend\app\evaluation\datasets\httpx_0_29_0.json --tag httpx_code_first
+$env:FORGE_RETRIEVAL_CODE_FIRST="false"; backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --dataset backend\app\evaluation\datasets\httpx_0_29_0.json --tag httpx_off
+backend\.venv\Scripts\python.exe scripts\analyze_retrieval_results.py --tag httpx_off --dataset httpx_0_29_0 --weak 0.5
 ```
 
-The script downloads the pinned archive if it is missing and verifies its SHA-256.
+The script downloads the pinned archive if it is missing and verifies its SHA-256. Each `$env:` line sets
+the variable for the rest of the PowerShell session, so open a new session (or remove the variable) before
+running the next configuration.

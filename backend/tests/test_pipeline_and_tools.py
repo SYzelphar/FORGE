@@ -77,10 +77,13 @@ def test_code_first_setting_ranks_implementation_above_tests_and_docs(sample_rep
     from app.retrieval.source_roles import source_role
 
     query = "how is the cart subtotal and discount computed"
-    off = search_repository(sample_repo_id, query, RetrievalMode.SEMANTIC, 10)
-    monkeypatch.setenv("FORGE_RETRIEVAL_CODE_FIRST", "true")
-    get_settings.cache_clear()
+    assert get_settings().retrieval_code_first is True, "on by default (ADR-024)"
     try:
+        monkeypatch.setenv("FORGE_RETRIEVAL_CODE_FIRST", "false")
+        get_settings.cache_clear()
+        off = search_repository(sample_repo_id, query, RetrievalMode.SEMANTIC, 10)
+        monkeypatch.setenv("FORGE_RETRIEVAL_CODE_FIRST", "true")
+        get_settings.cache_clear()
         on = search_repository(sample_repo_id, query, RetrievalMode.SEMANTIC, 10)
     finally:
         monkeypatch.delenv("FORGE_RETRIEVAL_CODE_FIRST")

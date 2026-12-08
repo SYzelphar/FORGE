@@ -1,0 +1,5223 @@
+{
+  "dataset": "httpx-0.29.0",
+  "repo_id": "repo_34831bf4ef14",
+  "questions": 34,
+  "ks": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "modes": [
+    {
+      "mode": "semantic",
+      "warmup_ms": 5129.7,
+      "overall": {
+        "questions": 34,
+        "hit@1": 0.7647,
+        "recall@1": 0.6422,
+        "precision@1": 0.7647,
+        "hit@3": 0.9118,
+        "recall@3": 0.8333,
+        "precision@3": 0.3725,
+        "hit@5": 0.9706,
+        "recall@5": 0.9167,
+        "precision@5": 0.2471,
+        "hit@10": 1.0,
+        "recall@10": 0.9608,
+        "precision@10": 0.1294,
+        "mrr@10": 0.8522,
+        "latency_ms_mean": 12.2,
+        "latency_ms_p50": 11.8,
+        "latency_ms_p95": 14.5
+      },
+      "by_category": {
+        "error_message": {
+          "questions": 8,
+          "hit@1": 0.5,
+          "recall@1": 0.375,
+          "precision@1": 0.5,
+          "hit@3": 0.75,
+          "recall@3": 0.6875,
+          "precision@3": 0.375,
+          "hit@5": 1.0,
+          "recall@5": 0.9375,
+          "precision@5": 0.275,
+          "hit@10": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.15,
+          "mrr@10": 0.6667,
+          "latency_ms_mean": 12.8,
+          "latency_ms_p50": 12.9,
+          "latency_ms_p95": 16.3
+        },
+        "keyword": {
+          "questions": 10,
+          "hit@1": 1.0,
+          "recall@1": 0.9333,
+          "precision@1": 1.0,
+          "hit@3": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.4,
+          "hit@5": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.24,
+          "hit@10": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.12,
+          "mrr@10": 1.0,
+          "latency_ms_mean": 11.4,
+          "latency_ms_p50": 11.1,
+          "latency_ms_p95": 14.5
+        },
+        "semantic": {
+          "questions": 16,
+          "hit@1": 0.75,
+          "recall@1": 0.5938,
+          "precision@1": 0.75,
+          "hit@3": 0.9375,
+          "recall@3": 0.8021,
+          "precision@3": 0.3542,
+          "hit@5": 0.9375,
+          "recall@5": 0.8542,
+          "precision@5": 0.2375,
+          "hit@10": 1.0,
+          "recall@10": 0.9167,
+          "precision@10": 0.125,
+          "mrr@10": 0.8527,
+          "latency_ms_mean": 12.4,
+          "latency_ms_p50": 12.2,
+          "latency_ms_p95": 14.5
+        }
+      },
+      "per_question": [
+        {
+          "id": "hs01",
+          "category": "semantic",
+          "query": "How does the client decide which HTTP method to use for the request that follows a redirect response?",
+          "latency_ms": 13.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:494-515 BaseClient._redirect_method",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects"
+          ]
+        },
+        {
+          "id": "hs02",
+          "category": "semantic",
+          "query": "When a redirect points to a different host, what happens to the Authorization header?",
+          "latency_ms": 13.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.3333333333333333,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.3333333333333333,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:494-515 BaseClient._redirect_method"
+          ]
+        },
+        {
+          "id": "hs03",
+          "category": "semantic",
+          "query": "How are proxy settings and no-proxy exclusions read from environment variables?",
+          "latency_ms": 10.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:30-76 get_environment_proxies",
+            "httpx/_client.py:239-251 BaseClient._get_proxy_map",
+            "httpx/_config.py:1-13 module",
+            "httpx/_utils.py:1-12 module",
+            "httpx/_config.py:201-243 Proxy"
+          ]
+        },
+        {
+          "id": "hs04",
+          "category": "semantic",
+          "query": "How does a response choose the character encoding used to decode its body into text?",
+          "latency_ms": 12.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:652-672 Response.encoding",
+            "httpx/_models.py:674-686 Response.encoding",
+            "httpx/_models.py:641-650 Response.text",
+            "httpx/_models.py:688-697 Response.charset_encoding",
+            "httpx/_content.py:221-240 encode_response"
+          ]
+        },
+        {
+          "id": "hs05",
+          "category": "semantic",
+          "query": "How is a compressed response body decompressed according to the content encoding the server declared?",
+          "latency_ms": 12.3,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.14285714285714285
+          },
+          "top5": [
+            "httpx/_decoders.py:56-82 DeflateDecoder",
+            "httpx/_decoders.py:85-105 GZipDecoder",
+            "httpx/_content.py:221-240 encode_response",
+            "httpx/_models.py:652-672 Response.encoding",
+            "httpx/_decoders.py:44-53 IdentityDecoder"
+          ]
+        },
+        {
+          "id": "hs06",
+          "category": "semantic",
+          "query": "Where are login credentials for the request's host looked up in a netrc file?",
+          "latency_ms": 14.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_auth.py:145-172 NetRCAuth",
+            "httpx/_client.py:457-473 BaseClient._build_request_auth",
+            "httpx/_main.py:373-452 main",
+            "tests/client/test_auth.py:237-253 test_netrc_auth_credentials_exist",
+            "tests/client/test_auth.py:256-270 test_netrc_auth_credentials_do_not_exist"
+          ]
+        },
+        {
+          "id": "hs07",
+          "category": "semantic",
+          "query": "How is the digest authentication response hash computed from the server's challenge?",
+          "latency_ms": 12.2,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_auth.py:224-253 DigestAuth._parse_challenge",
+            "httpx/_auth.py:255-301 DigestAuth._build_auth_header",
+            "httpx/_auth.py:175-185 DigestAuth",
+            "httpx/_auth.py:193-222 DigestAuth.auth_flow",
+            "httpx/_auth.py:187-191 DigestAuth.__init__"
+          ]
+        },
+        {
+          "id": "hs08",
+          "category": "semantic",
+          "query": "How are sensitive header values hidden when headers are printed?",
+          "latency_ms": 12.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:130-136 _obfuscate_sensitive_headers",
+            "httpx/_main.py:147-153 print_request_headers",
+            "httpx/_main.py:156-167 print_response_headers",
+            "httpx/_auth.py:311-327 DigestAuth._get_header_value",
+            "httpx/_models.py:346-348 Headers.__contains__"
+          ]
+        },
+        {
+          "id": "hs09",
+          "category": "semantic",
+          "query": "How does the client pick which transport or proxy to use for a given request URL?",
+          "latency_ms": 11.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.6666666666666666,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:760-769 Client._transport_for_url",
+            "httpx/_client.py:1474-1483 AsyncClient._transport_for_url",
+            "httpx/_client.py:740-758 Client._init_proxy_transport",
+            "httpx/_transports/wsgi.py:44-149 WSGITransport",
+            "httpx/_client.py:239-251 BaseClient._get_proxy_map"
+          ]
+        },
+        {
+          "id": "hs10",
+          "category": "semantic",
+          "query": "How is the size of an uploaded file determined without reading the whole file into memory?",
+          "latency_ms": 11.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:95-117 peek_filelike_length",
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_content.py:42-64 IteratorByteStream",
+            "httpx/_models.py:884-905 Response.iter_bytes"
+          ]
+        },
+        {
+          "id": "hs11",
+          "category": "semantic",
+          "query": "How is the content type of an uploaded file guessed from its filename?",
+          "latency_ms": 11.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_multipart.py:45-53 _guess_content_type",
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_models.py:85-90 _parse_content_type_charset",
+            "httpx/_utils.py:95-117 peek_filelike_length",
+            "httpx/_multipart.py:56-67 get_multipart_boundary_from_content_type"
+          ]
+        },
+        {
+          "id": "hs12",
+          "category": "semantic",
+          "query": "How is streamed text split into lines when a line ending arrives split across two chunks?",
+          "latency_ms": 13.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_decoders.py:321-378 LineDecoder",
+            "httpx/_decoders.py:267-303 TextChunker",
+            "httpx/_models.py:1007-1026 Response.aiter_text",
+            "httpx/_models.py:907-924 Response.iter_text",
+            "httpx/_models.py:1028-1035 Response.aiter_lines"
+          ]
+        },
+        {
+          "id": "hs13",
+          "category": "semantic",
+          "query": "How is a relative request path combined with the client's base URL?",
+          "latency_ms": 14.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_client.py:287-292 BaseClient.base_url",
+            "httpx/_client.py:391-411 BaseClient._merge_url",
+            "httpx/_client.py:340-389 BaseClient.build_request",
+            "httpx/_urls.py:319-325 URL.is_relative_url",
+            "httpx/_client.py:517-544 BaseClient._redirect_url"
+          ]
+        },
+        {
+          "id": "hs14",
+          "category": "semantic",
+          "query": "How does the client send a follow-up request when an authentication scheme needs a second round trip?",
+          "latency_ms": 12.2,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:930-962 Client._send_handling_auth",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:1645-1677 AsyncClient._send_handling_auth",
+            "httpx/_client.py:771-825 Client.request"
+          ]
+        },
+        {
+          "id": "hs15",
+          "category": "semantic",
+          "query": "How is the request body encoded when the caller passes form data, files or a JSON object?",
+          "latency_ms": 11.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_content.py:186-218 encode_request",
+            "httpx/_content.py:176-183 encode_json",
+            "httpx/_api.py:39-120 request",
+            "httpx/_models.py:462-466 Request.content",
+            "httpx/_models.py:652-672 Response.encoding"
+          ]
+        },
+        {
+          "id": "hs16",
+          "category": "semantic",
+          "query": "How are proxy URL patterns ordered so that the most specific pattern is matched first?",
+          "latency_ms": 10.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:120-226 URLPattern",
+            "httpx/_config.py:201-243 Proxy",
+            "httpx/_client.py:83-91 _same_origin",
+            "httpx/_urlparse.py:1-80 module",
+            "httpx/_client.py:760-769 Client._transport_for_url"
+          ]
+        },
+        {
+          "id": "hk01",
+          "category": "keyword",
+          "query": "where is TooManyRedirects raised",
+          "latency_ms": 10.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_models.py:794-829 Response.raise_for_status",
+            "httpx/_decoders.py:381-393 module"
+          ]
+        },
+        {
+          "id": "hk02",
+          "category": "keyword",
+          "query": "create_ssl_context SSL_CERT_FILE certifi",
+          "latency_ms": 11.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:23-69 create_ssl_context",
+            "httpx/_config.py:1-13 module",
+            "httpx/_main.py:194-209 format_certificate",
+            "httpx/_transports/default.py:280-359 AsyncHTTPTransport.__init__",
+            "httpx/_transports/default.py:136-215 HTTPTransport.__init__"
+          ]
+        },
+        {
+          "id": "hk03",
+          "category": "keyword",
+          "query": "Headers __getitem__ lowercase key lookup",
+          "latency_ms": 11.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:284-302 Headers.__getitem__",
+            "httpx/_models.py:328-344 Headers.__delitem__",
+            "httpx/_models.py:346-348 Headers.__contains__",
+            "httpx/_urls.py:600-601 QueryParams.__getitem__",
+            "httpx/_models.py:304-326 Headers.__setitem__"
+          ]
+        },
+        {
+          "id": "hk04",
+          "category": "keyword",
+          "query": "map_httpcore_exceptions",
+          "latency_ms": 11.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_transports/default.py:95-118 map_httpcore_exceptions",
+            "httpx/_transports/default.py:74-92 _load_httpcore_exceptions",
+            "httpx/_exceptions.py:164-164 module",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_transports/default.py:121-132 ResponseStream"
+          ]
+        },
+        {
+          "id": "hk05",
+          "category": "keyword",
+          "query": "Response.raise_for_status HTTPStatusError",
+          "latency_ms": 14.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:794-829 Response.raise_for_status",
+            "httpx/_exceptions.py:258-268 HTTPStatusError",
+            "httpx/_models.py:859-860 Response.__repr__",
+            "httpx/_status_codes.py:87-162 module",
+            "httpx/_status_codes.py:35-36 codes.__str__"
+          ]
+        },
+        {
+          "id": "hk06",
+          "category": "keyword",
+          "query": "MultipartStream get_content_length",
+          "latency_ms": 11.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_multipart.py:56-67 get_multipart_boundary_from_content_type",
+            "httpx/_content.py:152-157 encode_multipart_data",
+            "httpx/_content.py:107-133 encode_content",
+            "httpx/_decoders.py:267-303 TextChunker"
+          ]
+        },
+        {
+          "id": "hk07",
+          "category": "keyword",
+          "query": "Timeout connect read write pool",
+          "latency_ms": 11.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/_exceptions.py:158-161 PoolTimeout",
+            "httpx/_exceptions.py:146-149 ReadTimeout",
+            "httpx/_exceptions.py:152-155 WriteTimeout",
+            "httpx/_exceptions.py:140-143 ConnectTimeout"
+          ]
+        },
+        {
+          "id": "hk08",
+          "category": "keyword",
+          "query": "_redirect_url relative Location header",
+          "latency_ms": 11.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_models.py:771-792 Response.has_redirect_location",
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_urls.py:319-325 URL.is_relative_url"
+          ]
+        },
+        {
+          "id": "hk09",
+          "category": "keyword",
+          "query": "Cookies.extract_cookies",
+          "latency_ms": 9.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:1101-1108 Cookies.extract_cookies",
+            "httpx/_models.py:834-839 Response.cookies",
+            "httpx/_models.py:1143-1166 Cookies.get",
+            "httpx/_models.py:1233-1241 Cookies.__repr__",
+            "httpx/_client.py:413-422 BaseClient._merge_cookies"
+          ]
+        },
+        {
+          "id": "hk10",
+          "category": "keyword",
+          "query": "normalize_port default port for scheme",
+          "latency_ms": 11.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:395-419 normalize_port",
+            "httpx/_client.py:77-80 _port_or_default",
+            "httpx/_client.py:94-111 UseClientDefault",
+            "httpx/_urls.py:217-231 URL.port",
+            "httpx/_models.py:67-71 _normalize_header_key"
+          ]
+        },
+        {
+          "id": "he01",
+          "category": "error_message",
+          "query": "httpx.TooManyRedirects: Exceeded maximum allowed redirects.",
+          "latency_ms": 13.1,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_config.py:246-248 module",
+            "httpx/_status_codes.py:87-162 module"
+          ]
+        },
+        {
+          "id": "he02",
+          "category": "error_message",
+          "query": "ValueError: httpx.Timeout must either include a default, or set all four parameters explicitly.",
+          "latency_ms": 11.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "httpx/_config.py:246-248 module",
+            "httpx/_exceptions.py:129-129 module",
+            "httpx/_client.py:584-591 BaseClient._set_timeout",
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/_client.py:257-259 BaseClient.timeout"
+          ]
+        },
+        {
+          "id": "he03",
+          "category": "error_message",
+          "query": "RuntimeError: Cannot send a request, as the client has been closed.",
+          "latency_ms": 10.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1485-1540 AsyncClient.request",
+            "httpx/_client.py:1001-1034 Client._send_single_request",
+            "httpx/_client.py:771-825 Client.request"
+          ]
+        },
+        {
+          "id": "he04",
+          "category": "error_message",
+          "query": "httpx.RemoteProtocolError: Invalid URL in location header: Invalid port: '99999x'.",
+          "latency_ms": 12.1,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.3333333333333333
+          },
+          "top5": [
+            "httpx/_exceptions.py:232-237 RemoteProtocolError",
+            "httpx/_exceptions.py:222-229 LocalProtocolError",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/__init__.py:29-106 module",
+            "httpx/_exceptions.py:208-213 UnsupportedProtocol"
+          ]
+        },
+        {
+          "id": "he05",
+          "category": "error_message",
+          "query": "RuntimeError: '.elapsed' may only be accessed after the response has been read or closed.",
+          "latency_ms": 12.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:578-589 Response.elapsed",
+            "httpx/_models.py:591-593 Response.elapsed",
+            "httpx/_exceptions.py:327-335 StreamClosed",
+            "httpx/_models.py:1065-1076 Response.aclose",
+            "httpx/_client.py:139-159 BoundSyncStream"
+          ]
+        },
+        {
+          "id": "he06",
+          "category": "error_message",
+          "query": "ImportError: Using http2=True, but the 'h2' package is not installed. Make sure to install httpx using `pip install httpx[http2]`.",
+          "latency_ms": 16.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:639-716 Client.__init__",
+            "httpx/_client.py:1353-1430 AsyncClient.__init__",
+            "httpx/__init__.py:18-26 main",
+            "httpx/_auth.py:1-19 module",
+            "httpx/__init__.py:1-16 module"
+          ]
+        },
+        {
+          "id": "he07",
+          "category": "error_message",
+          "query": "httpx.InvalidURL: Invalid IPv6 address: '[::1::2]'",
+          "latency_ms": 12.9,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "httpx/_utils.py:237-242 is_ipv6_hostname",
+            "httpx/_exceptions.py:271-277 InvalidURL",
+            "httpx/_urlparse.py:121-155 module",
+            "httpx/_urlparse.py:348-392 encode_host",
+            "httpx/_client.py:517-544 BaseClient._redirect_url"
+          ]
+        },
+        {
+          "id": "he08",
+          "category": "error_message",
+          "query": "RuntimeError: Attempted to send an async request with a sync Client instance.",
+          "latency_ms": 12.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:1001-1034 Client._send_single_request",
+            "httpx/_client.py:1717-1749 AsyncClient._send_single_request",
+            "httpx/_client.py:1485-1540 AsyncClient.request",
+            "httpx/_transports/base.py:65-86 AsyncBaseTransport",
+            "httpx/_transports/mock.py:15-43 MockTransport"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "keyword",
+      "warmup_ms": 2.9,
+      "overall": {
+        "questions": 34,
+        "hit@1": 0.5882,
+        "recall@1": 0.5294,
+        "precision@1": 0.5882,
+        "hit@3": 0.8235,
+        "recall@3": 0.7941,
+        "precision@3": 0.3333,
+        "hit@5": 0.9118,
+        "recall@5": 0.8382,
+        "precision@5": 0.2176,
+        "hit@10": 0.9118,
+        "recall@10": 0.8775,
+        "precision@10": 0.1176,
+        "mrr@10": 0.7216,
+        "latency_ms_mean": 2.9,
+        "latency_ms_p50": 2.8,
+        "latency_ms_p95": 3.7
+      },
+      "by_category": {
+        "error_message": {
+          "questions": 8,
+          "hit@1": 0.5,
+          "recall@1": 0.5,
+          "precision@1": 0.5,
+          "hit@3": 0.75,
+          "recall@3": 0.75,
+          "precision@3": 0.3333,
+          "hit@5": 1.0,
+          "recall@5": 0.875,
+          "precision@5": 0.25,
+          "hit@10": 1.0,
+          "recall@10": 0.9375,
+          "precision@10": 0.1375,
+          "mrr@10": 0.6813,
+          "latency_ms_mean": 3.3,
+          "latency_ms_p50": 3.4,
+          "latency_ms_p95": 4.1
+        },
+        "keyword": {
+          "questions": 10,
+          "hit@1": 0.8,
+          "recall@1": 0.7333,
+          "precision@1": 0.8,
+          "hit@3": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.4,
+          "hit@5": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.24,
+          "hit@10": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.12,
+          "mrr@10": 0.9,
+          "latency_ms_mean": 2.6,
+          "latency_ms_p50": 2.6,
+          "latency_ms_p95": 3.1
+        },
+        "semantic": {
+          "questions": 16,
+          "hit@1": 0.5,
+          "recall@1": 0.4167,
+          "precision@1": 0.5,
+          "hit@3": 0.75,
+          "recall@3": 0.6875,
+          "precision@3": 0.2917,
+          "hit@5": 0.8125,
+          "recall@5": 0.7188,
+          "precision@5": 0.1875,
+          "hit@10": 0.8125,
+          "recall@10": 0.7708,
+          "precision@10": 0.1063,
+          "mrr@10": 0.6302,
+          "latency_ms_mean": 3.0,
+          "latency_ms_p50": 2.8,
+          "latency_ms_p95": 3.5
+        }
+      },
+      "per_question": [
+        {
+          "id": "hs01",
+          "category": "semantic",
+          "query": "How does the client decide which HTTP method to use for the request that follows a redirect response?",
+          "latency_ms": 4.1,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:827-877 Client.stream",
+            "httpx/_client.py:1065-1092 Client.options",
+            "httpx/_client.py:1094-1121 Client.head"
+          ]
+        },
+        {
+          "id": "hs02",
+          "category": "semantic",
+          "query": "When a redirect points to a different host, what happens to the Authorization header?",
+          "latency_ms": 3.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.3333333333333333,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_auth.py:145-172 NetRCAuth",
+            "httpx/_auth.py:193-222 DigestAuth.auth_flow"
+          ]
+        },
+        {
+          "id": "hs03",
+          "category": "semantic",
+          "query": "How are proxy settings and no-proxy exclusions read from environment variables?",
+          "latency_ms": 2.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "mkdocs.yml:1-61 text",
+            "httpx/_utils.py:30-76 get_environment_proxies",
+            "httpx/_client.py:239-251 BaseClient._get_proxy_map",
+            "httpx/_client.py:594-637 Client",
+            "httpx/_client.py:1307-1351 AsyncClient"
+          ]
+        },
+        {
+          "id": "hs04",
+          "category": "semantic",
+          "query": "How does a response choose the character encoding used to decode its body into text?",
+          "latency_ms": 3.3,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "httpx/_models.py:907-924 Response.iter_text",
+            "httpx/_models.py:1007-1026 Response.aiter_text",
+            "httpx/_decoders.py:306-318 TextDecoder",
+            "httpx/_models.py:641-650 Response.text",
+            "httpx/_models.py:699-722 Response._get_content_decoder"
+          ]
+        },
+        {
+          "id": "hs05",
+          "category": "semantic",
+          "query": "How is a compressed response body decompressed according to the content encoding the server declared?",
+          "latency_ms": 3.2,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "httpx/_multipart.py:56-67 get_multipart_boundary_from_content_type",
+            "httpx/_content.py:107-133 encode_content",
+            "httpx/_models.py:516-569 Response.__init__",
+            "tests/test_decoders.py:164-182 test_multi_with_identity",
+            "tests/test_decoders.py:78-88 test_zstd"
+          ]
+        },
+        {
+          "id": "hs06",
+          "category": "semantic",
+          "query": "Where are login credentials for the request's host looked up in a netrc file?",
+          "latency_ms": 2.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_auth.py:145-172 NetRCAuth",
+            "httpx/_models.py:1243-1277 Cookies",
+            "tests/client/test_auth.py:256-270 test_netrc_auth_credentials_do_not_exist",
+            "docs/advanced/authentication.md:1-80 text",
+            "tests/client/test_auth.py:237-253 test_netrc_auth_credentials_exist"
+          ]
+        },
+        {
+          "id": "hs07",
+          "category": "semantic",
+          "query": "How is the digest authentication response hash computed from the server's challenge?",
+          "latency_ms": 2.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_auth.py:255-301 DigestAuth._build_auth_header",
+            "httpx/_auth.py:224-253 DigestAuth._parse_challenge",
+            "httpx/_auth.py:193-222 DigestAuth.auth_flow",
+            "httpx/_auth.py:343-348 _DigestAuthChallenge",
+            "httpx/_auth.py:187-191 DigestAuth.__init__"
+          ]
+        },
+        {
+          "id": "hs08",
+          "category": "semantic",
+          "query": "How are sensitive header values hidden when headers are printed?",
+          "latency_ms": 2.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:130-136 _obfuscate_sensitive_headers",
+            "httpx/_models.py:366-379 Headers.__repr__",
+            "httpx/_models.py:74-82 _normalize_header_value",
+            "httpx/_auth.py:311-327 DigestAuth._get_header_value",
+            "httpx/_models.py:252-272 Headers.get_list"
+          ]
+        },
+        {
+          "id": "hs09",
+          "category": "semantic",
+          "query": "How does the client pick which transport or proxy to use for a given request URL?",
+          "latency_ms": 3.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.6666666666666666,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:760-769 Client._transport_for_url",
+            "httpx/_client.py:1474-1483 AsyncClient._transport_for_url",
+            "httpx/_client.py:594-637 Client",
+            "httpx/_client.py:1307-1351 AsyncClient",
+            "httpx/_client.py:1-59 module"
+          ]
+        },
+        {
+          "id": "hs10",
+          "category": "semantic",
+          "query": "How is the size of an uploaded file determined without reading the whole file into memory?",
+          "latency_ms": 2.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:95-117 peek_filelike_length",
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_content.py:42-64 IteratorByteStream",
+            "httpx/_content.py:67-89 AsyncIteratorByteStream",
+            "httpx/_decoders.py:228-264 ByteChunker"
+          ]
+        },
+        {
+          "id": "hs11",
+          "category": "semantic",
+          "query": "How is the content type of an uploaded file guessed from its filename?",
+          "latency_ms": 2.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_multipart.py:45-53 _guess_content_type",
+            "httpx/_types.py:1-89 module",
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_api.py:282-320 post"
+          ]
+        },
+        {
+          "id": "hs12",
+          "category": "semantic",
+          "query": "How is streamed text split into lines when a line ending arrives split across two chunks?",
+          "latency_ms": 2.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.3333333333333333
+          },
+          "top5": [
+            "httpx/_models.py:926-933 Response.iter_lines",
+            "httpx/_models.py:1028-1035 Response.aiter_lines",
+            "httpx/_decoders.py:321-378 LineDecoder",
+            "httpx/_models.py:907-924 Response.iter_text",
+            "httpx/_models.py:1007-1026 Response.aiter_text"
+          ]
+        },
+        {
+          "id": "hs13",
+          "category": "semantic",
+          "query": "How is a relative request path combined with the client's base URL?",
+          "latency_ms": 3.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:391-411 BaseClient._merge_url",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_client.py:287-292 BaseClient.base_url",
+            "httpx/_urls.py:319-325 URL.is_relative_url",
+            "httpx/_urlparse.py:422-444 validate_path"
+          ]
+        },
+        {
+          "id": "hs14",
+          "category": "semantic",
+          "query": "How does the client send a follow-up request when an authentication scheme needs a second round trip?",
+          "latency_ms": 2.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "httpx/_auth.py:22-110 Auth",
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:930-962 Client._send_handling_auth",
+            "httpx/_client.py:771-825 Client.request"
+          ]
+        },
+        {
+          "id": "hs15",
+          "category": "semantic",
+          "query": "How is the request body encoded when the caller passes form data, files or a JSON object?",
+          "latency_ms": 2.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_api.py:39-120 request",
+            "httpx/_content.py:186-218 encode_request",
+            "httpx/_main.py:313-392 main",
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_main.py:26-100 print_help"
+          ]
+        },
+        {
+          "id": "hs16",
+          "category": "semantic",
+          "query": "How are proxy URL patterns ordered so that the most specific pattern is matched first?",
+          "latency_ms": 2.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:120-226 URLPattern",
+            "httpx/_client.py:760-769 Client._transport_for_url",
+            "httpx/_client.py:1474-1483 AsyncClient._transport_for_url",
+            "httpx/_client.py:639-716 Client.__init__",
+            "httpx/_client.py:1353-1430 AsyncClient.__init__"
+          ]
+        },
+        {
+          "id": "hk01",
+          "category": "keyword",
+          "query": "where is TooManyRedirects raised",
+          "latency_ms": 2.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_status_codes.py:87-162 module"
+          ]
+        },
+        {
+          "id": "hk02",
+          "category": "keyword",
+          "query": "create_ssl_context SSL_CERT_FILE certifi",
+          "latency_ms": 2.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:23-69 create_ssl_context",
+            "httpx/_config.py:1-13 module",
+            "httpx/_transports/default.py:136-215 HTTPTransport.__init__",
+            "httpx/_transports/default.py:280-359 AsyncHTTPTransport.__init__",
+            "httpx/_client.py:740-758 Client._init_proxy_transport"
+          ]
+        },
+        {
+          "id": "hk03",
+          "category": "keyword",
+          "query": "Headers __getitem__ lowercase key lookup",
+          "latency_ms": 2.6,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_urls.py:600-601 QueryParams.__getitem__",
+            "httpx/_models.py:284-302 Headers.__getitem__",
+            "httpx/_models.py:1213-1217 Cookies.__getitem__",
+            "httpx/_models.py:304-326 Headers.__setitem__",
+            "httpx/_models.py:56-64 _is_known_encoding"
+          ]
+        },
+        {
+          "id": "hk04",
+          "category": "keyword",
+          "query": "map_httpcore_exceptions",
+          "latency_ms": 2.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_transports/default.py:95-118 map_httpcore_exceptions",
+            "httpx/_transports/default.py:221-228 HTTPTransport.__exit__",
+            "httpx/_transports/default.py:121-132 ResponseStream",
+            "httpx/_transports/default.py:365-372 AsyncHTTPTransport.__aexit__",
+            "httpx/_transports/default.py:265-276 AsyncResponseStream"
+          ]
+        },
+        {
+          "id": "hk05",
+          "category": "keyword",
+          "query": "Response.raise_for_status HTTPStatusError",
+          "latency_ms": 3.1,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_exceptions.py:258-268 HTTPStatusError",
+            "httpx/_models.py:794-829 Response.raise_for_status",
+            "httpx/_exceptions.py:74-104 HTTPError",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "hk06",
+          "category": "keyword",
+          "query": "MultipartStream get_content_length",
+          "latency_ms": 2.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_content.py:152-157 encode_multipart_data",
+            "httpx/_content.py:1-28 module",
+            "httpx/_models.py:383-439 Request.__init__",
+            "httpx/_content.py:107-133 encode_content"
+          ]
+        },
+        {
+          "id": "hk07",
+          "category": "keyword",
+          "query": "Timeout connect read write pool",
+          "latency_ms": 2.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/_transports/default.py:74-92 _load_httpcore_exceptions",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/__init__.py:29-106 module",
+            "httpx/_transports/default.py:1-71 module"
+          ]
+        },
+        {
+          "id": "hk08",
+          "category": "keyword",
+          "query": "_redirect_url relative Location header",
+          "latency_ms": 2.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:62-74 _is_https_redirect",
+            "httpx/_models.py:771-792 Response.has_redirect_location",
+            "httpx/_models.py:738-748 Response.is_redirect"
+          ]
+        },
+        {
+          "id": "hk09",
+          "category": "keyword",
+          "query": "Cookies.extract_cookies",
+          "latency_ms": 2.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:1101-1108 Cookies.extract_cookies",
+            "httpx/_models.py:834-839 Response.cookies",
+            "httpx/_client.py:1001-1034 Client._send_single_request",
+            "httpx/_client.py:1717-1749 AsyncClient._send_single_request",
+            "httpx/_client.py:413-422 BaseClient._merge_cookies"
+          ]
+        },
+        {
+          "id": "hk10",
+          "category": "keyword",
+          "query": "normalize_port default port for scheme",
+          "latency_ms": 2.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:395-419 normalize_port",
+            "httpx/_urlparse.py:273-345 urlparse",
+            "httpx/_models.py:144-164 Headers.__init__",
+            "httpx/_models.py:67-71 _normalize_header_key",
+            "httpx/_urlparse.py:447-475 normalize_path"
+          ]
+        },
+        {
+          "id": "he01",
+          "category": "error_message",
+          "query": "httpx.TooManyRedirects: Exceeded maximum allowed redirects.",
+          "latency_ms": 2.9,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_status_codes.py:87-162 module"
+          ]
+        },
+        {
+          "id": "he02",
+          "category": "error_message",
+          "query": "ValueError: httpx.Timeout must either include a default, or set all four parameters explicitly.",
+          "latency_ms": 3.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/_models.py:674-686 Response.encoding",
+            "httpx/_client.py:94-111 UseClientDefault",
+            "httpx/_status_codes.py:38-43 codes.get_reason_phrase",
+            "httpx/_client.py:594-637 Client"
+          ]
+        },
+        {
+          "id": "he03",
+          "category": "error_message",
+          "query": "RuntimeError: Cannot send a request, as the client has been closed.",
+          "latency_ms": 2.9,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.2
+          },
+          "top5": [
+            "httpx/_client.py:1275-1291 Client.__enter__",
+            "httpx/_client.py:1990-2006 AsyncClient.__aenter__",
+            "httpx/_models.py:578-589 Response.elapsed",
+            "httpx/_models.py:595-604 Response.request",
+            "httpx/_client.py:879-928 Client.send"
+          ]
+        },
+        {
+          "id": "he04",
+          "category": "error_message",
+          "query": "httpx.RemoteProtocolError: Invalid URL in location header: Invalid port: '99999x'.",
+          "latency_ms": 4.1,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "httpx/_exceptions.py:232-237 RemoteProtocolError",
+            "httpx/_transports/default.py:74-92 _load_httpcore_exceptions",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "he05",
+          "category": "error_message",
+          "query": "RuntimeError: '.elapsed' may only be accessed after the response has been read or closed.",
+          "latency_ms": 2.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:578-589 Response.elapsed",
+            "httpx/_models.py:595-604 Response.request",
+            "httpx/_models.py:961-972 Response.close",
+            "httpx/_models.py:1065-1076 Response.aclose",
+            "httpx/_client.py:1275-1291 Client.__enter__"
+          ]
+        },
+        {
+          "id": "he06",
+          "category": "error_message",
+          "query": "ImportError: Using http2=True, but the 'h2' package is not installed. Make sure to install httpx using `pip install httpx[http2]`.",
+          "latency_ms": 3.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_decoders.py:108-158 BrotliDecoder",
+            "httpx/_client.py:639-716 Client.__init__",
+            "httpx/_client.py:1353-1430 AsyncClient.__init__",
+            "httpx/_decoders.py:161-200 ZStandardDecoder",
+            "httpx/__init__.py:18-26 main"
+          ]
+        },
+        {
+          "id": "he07",
+          "category": "error_message",
+          "query": "httpx.InvalidURL: Invalid IPv6 address: '[::1::2]'",
+          "latency_ms": 3.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:348-392 encode_host",
+            "httpx/_urlparse.py:213-292 urlparse",
+            "httpx/_exceptions.py:271-277 InvalidURL",
+            "httpx/_urlparse.py:121-155 module",
+            "httpx/_urlparse.py:422-444 validate_path"
+          ]
+        },
+        {
+          "id": "he08",
+          "category": "error_message",
+          "query": "RuntimeError: Attempted to send an async request with a sync Client instance.",
+          "latency_ms": 3.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:1001-1034 Client._send_single_request",
+            "httpx/_models.py:961-972 Response.close",
+            "httpx/_models.py:1065-1076 Response.aclose",
+            "httpx/_client.py:1717-1749 AsyncClient._send_single_request",
+            "httpx/_models.py:595-604 Response.request"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid",
+      "warmup_ms": 14.0,
+      "overall": {
+        "questions": 34,
+        "hit@1": 0.7941,
+        "recall@1": 0.6912,
+        "precision@1": 0.7941,
+        "hit@3": 0.8824,
+        "recall@3": 0.8382,
+        "precision@3": 0.3627,
+        "hit@5": 0.9118,
+        "recall@5": 0.8529,
+        "precision@5": 0.2235,
+        "hit@10": 0.9706,
+        "recall@10": 0.9265,
+        "precision@10": 0.1265,
+        "mrr@10": 0.8525,
+        "latency_ms_mean": 13.8,
+        "latency_ms_p50": 13.4,
+        "latency_ms_p95": 15.5
+      },
+      "by_category": {
+        "error_message": {
+          "questions": 8,
+          "hit@1": 0.75,
+          "recall@1": 0.625,
+          "precision@1": 0.75,
+          "hit@3": 1.0,
+          "recall@3": 0.9375,
+          "precision@3": 0.4583,
+          "hit@5": 1.0,
+          "recall@5": 0.9375,
+          "precision@5": 0.275,
+          "hit@10": 1.0,
+          "recall@10": 0.9375,
+          "precision@10": 0.1375,
+          "mrr@10": 0.875,
+          "latency_ms_mean": 15.6,
+          "latency_ms_p50": 15.1,
+          "latency_ms_p95": 24.7
+        },
+        "keyword": {
+          "questions": 10,
+          "hit@1": 1.0,
+          "recall@1": 0.9333,
+          "precision@1": 1.0,
+          "hit@3": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.4,
+          "hit@5": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.24,
+          "hit@10": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.12,
+          "mrr@10": 1.0,
+          "latency_ms_mean": 13.2,
+          "latency_ms_p50": 13.2,
+          "latency_ms_p95": 15.3
+        },
+        "semantic": {
+          "questions": 16,
+          "hit@1": 0.6875,
+          "recall@1": 0.5729,
+          "precision@1": 0.6875,
+          "hit@3": 0.75,
+          "recall@3": 0.6875,
+          "precision@3": 0.2917,
+          "hit@5": 0.8125,
+          "recall@5": 0.7188,
+          "precision@5": 0.1875,
+          "hit@10": 0.9375,
+          "recall@10": 0.875,
+          "precision@10": 0.125,
+          "mrr@10": 0.7491,
+          "latency_ms_mean": 13.3,
+          "latency_ms_p50": 13.5,
+          "latency_ms_p95": 15.4
+        }
+      },
+      "per_question": [
+        {
+          "id": "hs01",
+          "category": "semantic",
+          "query": "How does the client decide which HTTP method to use for the request that follows a redirect response?",
+          "latency_ms": 13.3,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:1065-1092 Client.options",
+            "httpx/_client.py:771-825 Client.request"
+          ]
+        },
+        {
+          "id": "hs02",
+          "category": "semantic",
+          "query": "When a redirect points to a different host, what happens to the Authorization header?",
+          "latency_ms": 11.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.3333333333333333,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:189-221 BaseClient.__init__",
+            "httpx/_auth.py:193-222 DigestAuth.auth_flow"
+          ]
+        },
+        {
+          "id": "hs03",
+          "category": "semantic",
+          "query": "How are proxy settings and no-proxy exclusions read from environment variables?",
+          "latency_ms": 15.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:30-76 get_environment_proxies",
+            "httpx/_client.py:239-251 BaseClient._get_proxy_map",
+            "httpx/_client.py:1978-1988 AsyncClient.aclose",
+            "mkdocs.yml:1-61 text",
+            "httpx/_config.py:1-13 module"
+          ]
+        },
+        {
+          "id": "hs04",
+          "category": "semantic",
+          "query": "How does a response choose the character encoding used to decode its body into text?",
+          "latency_ms": 13.5,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 0.125
+          },
+          "top5": [
+            "httpx/_models.py:641-650 Response.text",
+            "httpx/_models.py:907-924 Response.iter_text",
+            "httpx/_models.py:1007-1026 Response.aiter_text",
+            "httpx/_models.py:674-686 Response.encoding",
+            "httpx/_decoders.py:306-318 TextDecoder"
+          ]
+        },
+        {
+          "id": "hs05",
+          "category": "semantic",
+          "query": "How is a compressed response body decompressed according to the content encoding the server declared?",
+          "latency_ms": 14.2,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.1111111111111111
+          },
+          "top5": [
+            "httpx/_content.py:107-133 encode_content",
+            "httpx/_decoders.py:56-82 DeflateDecoder",
+            "httpx/_decoders.py:85-105 GZipDecoder",
+            "httpx/_content.py:221-240 encode_response",
+            "httpx/_models.py:652-672 Response.encoding"
+          ]
+        },
+        {
+          "id": "hs06",
+          "category": "semantic",
+          "query": "Where are login credentials for the request's host looked up in a netrc file?",
+          "latency_ms": 13.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_auth.py:145-172 NetRCAuth",
+            "httpx/_client.py:457-473 BaseClient._build_request_auth",
+            "httpx/_main.py:373-452 main",
+            "httpx/_models.py:1243-1277 Cookies",
+            "tests/client/test_auth.py:237-253 test_netrc_auth_credentials_exist"
+          ]
+        },
+        {
+          "id": "hs07",
+          "category": "semantic",
+          "query": "How is the digest authentication response hash computed from the server's challenge?",
+          "latency_ms": 12.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_auth.py:255-301 DigestAuth._build_auth_header",
+            "httpx/_auth.py:224-253 DigestAuth._parse_challenge",
+            "httpx/_auth.py:193-222 DigestAuth.auth_flow",
+            "httpx/_auth.py:187-191 DigestAuth.__init__",
+            "httpx/_auth.py:343-348 _DigestAuthChallenge"
+          ]
+        },
+        {
+          "id": "hs08",
+          "category": "semantic",
+          "query": "How are sensitive header values hidden when headers are printed?",
+          "latency_ms": 11.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:130-136 _obfuscate_sensitive_headers",
+            "httpx/_auth.py:311-327 DigestAuth._get_header_value",
+            "httpx/_models.py:366-379 Headers.__repr__",
+            "httpx/_models.py:74-82 _normalize_header_value",
+            "httpx/_models.py:144-164 Headers.__init__"
+          ]
+        },
+        {
+          "id": "hs09",
+          "category": "semantic",
+          "query": "How does the client pick which transport or proxy to use for a given request URL?",
+          "latency_ms": 15.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.6666666666666666,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:760-769 Client._transport_for_url",
+            "httpx/_client.py:1474-1483 AsyncClient._transport_for_url",
+            "httpx/_client.py:594-637 Client",
+            "httpx/_client.py:740-758 Client._init_proxy_transport",
+            "httpx/_client.py:1307-1351 AsyncClient"
+          ]
+        },
+        {
+          "id": "hs10",
+          "category": "semantic",
+          "query": "How is the size of an uploaded file determined without reading the whole file into memory?",
+          "latency_ms": 13.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:95-117 peek_filelike_length",
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_content.py:42-64 IteratorByteStream",
+            "httpx/_content.py:67-89 AsyncIteratorByteStream",
+            "httpx/_models.py:884-905 Response.iter_bytes"
+          ]
+        },
+        {
+          "id": "hs11",
+          "category": "semantic",
+          "query": "How is the content type of an uploaded file guessed from its filename?",
+          "latency_ms": 11.4,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_multipart.py:45-53 _guess_content_type",
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_models.py:85-90 _parse_content_type_charset",
+            "httpx/_types.py:1-89 module"
+          ]
+        },
+        {
+          "id": "hs12",
+          "category": "semantic",
+          "query": "How is streamed text split into lines when a line ending arrives split across two chunks?",
+          "latency_ms": 12.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_decoders.py:321-378 LineDecoder",
+            "httpx/_models.py:1028-1035 Response.aiter_lines",
+            "httpx/_decoders.py:267-303 TextChunker",
+            "httpx/_models.py:1007-1026 Response.aiter_text",
+            "httpx/_models.py:907-924 Response.iter_text"
+          ]
+        },
+        {
+          "id": "hs13",
+          "category": "semantic",
+          "query": "How is a relative request path combined with the client's base URL?",
+          "latency_ms": 13.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:391-411 BaseClient._merge_url",
+            "httpx/_client.py:287-292 BaseClient.base_url",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_urls.py:319-325 URL.is_relative_url",
+            "httpx/_urlparse.py:422-444 validate_path"
+          ]
+        },
+        {
+          "id": "hs14",
+          "category": "semantic",
+          "query": "How does the client send a follow-up request when an authentication scheme needs a second round trip?",
+          "latency_ms": 13.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "httpx/_auth.py:22-110 Auth",
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:930-962 Client._send_handling_auth",
+            "httpx/_client.py:771-825 Client.request"
+          ]
+        },
+        {
+          "id": "hs15",
+          "category": "semantic",
+          "query": "How is the request body encoded when the caller passes form data, files or a JSON object?",
+          "latency_ms": 15.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_content.py:186-218 encode_request",
+            "httpx/_api.py:39-120 request",
+            "httpx/_content.py:136-149 encode_urlencoded_data",
+            "httpx/_models.py:383-439 Request.__init__",
+            "httpx/_multipart.py:224-300 MultipartStream"
+          ]
+        },
+        {
+          "id": "hs16",
+          "category": "semantic",
+          "query": "How are proxy URL patterns ordered so that the most specific pattern is matched first?",
+          "latency_ms": 12.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:120-226 URLPattern",
+            "httpx/_client.py:760-769 Client._transport_for_url",
+            "httpx/_client.py:239-251 BaseClient._get_proxy_map",
+            "httpx/_config.py:201-243 Proxy",
+            "httpx/_client.py:1474-1483 AsyncClient._transport_for_url"
+          ]
+        },
+        {
+          "id": "hk01",
+          "category": "keyword",
+          "query": "where is TooManyRedirects raised",
+          "latency_ms": 12.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_models.py:794-829 Response.raise_for_status",
+            "httpx/_exceptions.py:1-71 module"
+          ]
+        },
+        {
+          "id": "hk02",
+          "category": "keyword",
+          "query": "create_ssl_context SSL_CERT_FILE certifi",
+          "latency_ms": 13.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:23-69 create_ssl_context",
+            "httpx/_config.py:1-13 module",
+            "httpx/_transports/default.py:280-359 AsyncHTTPTransport.__init__",
+            "httpx/_transports/default.py:136-215 HTTPTransport.__init__",
+            "httpx/_client.py:718-738 Client._init_transport"
+          ]
+        },
+        {
+          "id": "hk03",
+          "category": "keyword",
+          "query": "Headers __getitem__ lowercase key lookup",
+          "latency_ms": 14.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:284-302 Headers.__getitem__",
+            "httpx/_urls.py:600-601 QueryParams.__getitem__",
+            "httpx/_models.py:304-326 Headers.__setitem__",
+            "httpx/_models.py:346-348 Headers.__contains__",
+            "httpx/_models.py:328-344 Headers.__delitem__"
+          ]
+        },
+        {
+          "id": "hk04",
+          "category": "keyword",
+          "query": "map_httpcore_exceptions",
+          "latency_ms": 12.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_transports/default.py:95-118 map_httpcore_exceptions",
+            "httpx/_transports/default.py:121-132 ResponseStream",
+            "httpx/_transports/default.py:74-92 _load_httpcore_exceptions",
+            "httpx/_transports/default.py:365-372 AsyncHTTPTransport.__aexit__",
+            "httpx/_transports/default.py:230-259 HTTPTransport.handle_request"
+          ]
+        },
+        {
+          "id": "hk05",
+          "category": "keyword",
+          "query": "Response.raise_for_status HTTPStatusError",
+          "latency_ms": 15.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:794-829 Response.raise_for_status",
+            "httpx/_exceptions.py:258-268 HTTPStatusError",
+            "httpx/_exceptions.py:74-104 HTTPError",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_models.py:859-860 Response.__repr__"
+          ]
+        },
+        {
+          "id": "hk06",
+          "category": "keyword",
+          "query": "MultipartStream get_content_length",
+          "latency_ms": 13.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_content.py:152-157 encode_multipart_data",
+            "httpx/_multipart.py:56-67 get_multipart_boundary_from_content_type",
+            "httpx/_content.py:107-133 encode_content",
+            "httpx/_content.py:1-28 module"
+          ]
+        },
+        {
+          "id": "hk07",
+          "category": "keyword",
+          "query": "Timeout connect read write pool",
+          "latency_ms": 12.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/_exceptions.py:158-161 PoolTimeout",
+            "httpx/_exceptions.py:152-155 WriteTimeout",
+            "httpx/_exceptions.py:146-149 ReadTimeout",
+            "httpx/_exceptions.py:140-143 ConnectTimeout"
+          ]
+        },
+        {
+          "id": "hk08",
+          "category": "keyword",
+          "query": "_redirect_url relative Location header",
+          "latency_ms": 13.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_models.py:771-792 Response.has_redirect_location",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:62-74 _is_https_redirect"
+          ]
+        },
+        {
+          "id": "hk09",
+          "category": "keyword",
+          "query": "Cookies.extract_cookies",
+          "latency_ms": 13.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:1101-1108 Cookies.extract_cookies",
+            "httpx/_models.py:834-839 Response.cookies",
+            "httpx/_client.py:413-422 BaseClient._merge_cookies",
+            "httpx/_models.py:1084-1099 Cookies.__init__",
+            "httpx/_models.py:1233-1241 Cookies.__repr__"
+          ]
+        },
+        {
+          "id": "hk10",
+          "category": "keyword",
+          "query": "normalize_port default port for scheme",
+          "latency_ms": 13.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:395-419 normalize_port",
+            "httpx/_models.py:67-71 _normalize_header_key",
+            "httpx/_client.py:77-80 _port_or_default",
+            "httpx/_urls.py:217-231 URL.port",
+            "httpx/_models.py:74-82 _normalize_header_value"
+          ]
+        },
+        {
+          "id": "he01",
+          "category": "error_message",
+          "query": "httpx.TooManyRedirects: Exceeded maximum allowed redirects.",
+          "latency_ms": 15.3,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_status_codes.py:87-162 module"
+          ]
+        },
+        {
+          "id": "he02",
+          "category": "error_message",
+          "query": "ValueError: httpx.Timeout must either include a default, or set all four parameters explicitly.",
+          "latency_ms": 15.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/_client.py:94-111 UseClientDefault",
+            "httpx/_client.py:584-591 BaseClient._set_timeout",
+            "httpx/_transports/default.py:74-92 _load_httpcore_exceptions",
+            "httpx/_exceptions.py:132-137 TimeoutException"
+          ]
+        },
+        {
+          "id": "he03",
+          "category": "error_message",
+          "query": "RuntimeError: Cannot send a request, as the client has been closed.",
+          "latency_ms": 12.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:1275-1291 Client.__enter__",
+            "httpx/_models.py:961-972 Response.close",
+            "httpx/_client.py:1990-2006 AsyncClient.__aenter__"
+          ]
+        },
+        {
+          "id": "he04",
+          "category": "error_message",
+          "query": "httpx.RemoteProtocolError: Invalid URL in location header: Invalid port: '99999x'.",
+          "latency_ms": 13.3,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_exceptions.py:232-237 RemoteProtocolError",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/__init__.py:29-106 module",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_exceptions.py:222-229 LocalProtocolError"
+          ]
+        },
+        {
+          "id": "he05",
+          "category": "error_message",
+          "query": "RuntimeError: '.elapsed' may only be accessed after the response has been read or closed.",
+          "latency_ms": 14.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:578-589 Response.elapsed",
+            "httpx/_models.py:1065-1076 Response.aclose",
+            "httpx/_models.py:961-972 Response.close",
+            "httpx/_exceptions.py:327-335 StreamClosed",
+            "httpx/_client.py:1990-2006 AsyncClient.__aenter__"
+          ]
+        },
+        {
+          "id": "he06",
+          "category": "error_message",
+          "query": "ImportError: Using http2=True, but the 'h2' package is not installed. Make sure to install httpx using `pip install httpx[http2]`.",
+          "latency_ms": 24.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:639-716 Client.__init__",
+            "httpx/_client.py:1353-1430 AsyncClient.__init__",
+            "httpx/_decoders.py:108-158 BrotliDecoder",
+            "httpx/__init__.py:18-26 main",
+            "httpx/__init__.py:1-16 module"
+          ]
+        },
+        {
+          "id": "he07",
+          "category": "error_message",
+          "query": "httpx.InvalidURL: Invalid IPv6 address: '[::1::2]'",
+          "latency_ms": 16.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:348-392 encode_host",
+            "httpx/_exceptions.py:271-277 InvalidURL",
+            "httpx/_urlparse.py:213-292 urlparse",
+            "httpx/_urlparse.py:121-155 module",
+            "httpx/_utils.py:237-242 is_ipv6_hostname"
+          ]
+        },
+        {
+          "id": "he08",
+          "category": "error_message",
+          "query": "RuntimeError: Attempted to send an async request with a sync Client instance.",
+          "latency_ms": 14.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:1001-1034 Client._send_single_request",
+            "httpx/_client.py:1717-1749 AsyncClient._send_single_request",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_models.py:1065-1076 Response.aclose",
+            "httpx/_models.py:961-972 Response.close"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "hybrid_rerank",
+      "warmup_ms": 7648.1,
+      "overall": {
+        "questions": 34,
+        "hit@1": 0.6765,
+        "recall@1": 0.5539,
+        "precision@1": 0.6765,
+        "hit@3": 0.8529,
+        "recall@3": 0.7745,
+        "precision@3": 0.3431,
+        "hit@5": 0.9118,
+        "recall@5": 0.8578,
+        "precision@5": 0.2294,
+        "hit@10": 0.9118,
+        "recall@10": 0.8578,
+        "precision@10": 0.1147,
+        "mrr@10": 0.7794,
+        "latency_ms_mean": 4974.5,
+        "latency_ms_p50": 4705.9,
+        "latency_ms_p95": 6359.3
+      },
+      "by_category": {
+        "error_message": {
+          "questions": 8,
+          "hit@1": 0.625,
+          "recall@1": 0.5,
+          "precision@1": 0.625,
+          "hit@3": 0.875,
+          "recall@3": 0.8125,
+          "precision@3": 0.4167,
+          "hit@5": 1.0,
+          "recall@5": 0.9375,
+          "precision@5": 0.275,
+          "hit@10": 1.0,
+          "recall@10": 0.9375,
+          "precision@10": 0.1375,
+          "mrr@10": 0.7812,
+          "latency_ms_mean": 4750.6,
+          "latency_ms_p50": 4570.3,
+          "latency_ms_p95": 6359.3
+        },
+        "keyword": {
+          "questions": 10,
+          "hit@1": 0.9,
+          "recall@1": 0.8333,
+          "precision@1": 0.9,
+          "hit@3": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.4,
+          "hit@5": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.24,
+          "hit@10": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.12,
+          "mrr@10": 0.95,
+          "latency_ms_mean": 4561.9,
+          "latency_ms_p50": 4380.9,
+          "latency_ms_p95": 5613.4
+        },
+        "semantic": {
+          "questions": 16,
+          "hit@1": 0.5625,
+          "recall@1": 0.4062,
+          "precision@1": 0.5625,
+          "hit@3": 0.75,
+          "recall@3": 0.6146,
+          "precision@3": 0.2708,
+          "hit@5": 0.8125,
+          "recall@5": 0.7292,
+          "precision@5": 0.2,
+          "hit@10": 0.8125,
+          "recall@10": 0.7292,
+          "precision@10": 0.1,
+          "mrr@10": 0.6719,
+          "latency_ms_mean": 5344.3,
+          "latency_ms_p50": 5430.6,
+          "latency_ms_p95": 6395.5
+        }
+      },
+      "per_question": [
+        {
+          "id": "hs01",
+          "category": "semantic",
+          "query": "How does the client decide which HTTP method to use for the request that follows a redirect response?",
+          "latency_ms": 4852.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send"
+          ]
+        },
+        {
+          "id": "hs02",
+          "category": "semantic",
+          "query": "When a redirect points to a different host, what happens to the Authorization header?",
+          "latency_ms": 4648.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:189-221 BaseClient.__init__",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_auth.py:193-222 DigestAuth.auth_flow",
+            "httpx/_client.py:62-74 _is_https_redirect"
+          ]
+        },
+        {
+          "id": "hs03",
+          "category": "semantic",
+          "query": "How are proxy settings and no-proxy exclusions read from environment variables?",
+          "latency_ms": 6395.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:30-76 get_environment_proxies",
+            "mkdocs.yml:1-61 text",
+            "httpx/_client.py:594-637 Client",
+            "httpx/_client.py:239-251 BaseClient._get_proxy_map",
+            "httpx/_client.py:1978-1988 AsyncClient.aclose"
+          ]
+        },
+        {
+          "id": "hs04",
+          "category": "semantic",
+          "query": "How does a response choose the character encoding used to decode its body into text?",
+          "latency_ms": 4761.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.3333333333333333,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.3333333333333333,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:652-672 Response.encoding",
+            "httpx/_models.py:674-686 Response.encoding",
+            "httpx/_models.py:641-650 Response.text",
+            "httpx/_models.py:907-924 Response.iter_text",
+            "httpx/_models.py:1007-1026 Response.aiter_text"
+          ]
+        },
+        {
+          "id": "hs05",
+          "category": "semantic",
+          "query": "How is a compressed response body decompressed according to the content encoding the server declared?",
+          "latency_ms": 4542.5,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "httpx/_decoders.py:56-82 DeflateDecoder",
+            "httpx/_content.py:107-133 encode_content",
+            "httpx/_decoders.py:85-105 GZipDecoder",
+            "tests/test_decoders.py:33-48 test_zlib",
+            "tests/test_decoders.py:14-30 test_deflate"
+          ]
+        },
+        {
+          "id": "hs06",
+          "category": "semantic",
+          "query": "Where are login credentials for the request's host looked up in a netrc file?",
+          "latency_ms": 6540.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_auth.py:145-172 NetRCAuth",
+            "httpx/_client.py:457-473 BaseClient._build_request_auth",
+            "tests/client/test_auth.py:237-253 test_netrc_auth_credentials_exist",
+            "tests/client/test_auth.py:256-270 test_netrc_auth_credentials_do_not_exist",
+            "docs/advanced/authentication.md:61-140 text"
+          ]
+        },
+        {
+          "id": "hs07",
+          "category": "semantic",
+          "query": "How is the digest authentication response hash computed from the server's challenge?",
+          "latency_ms": 5152.4,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_auth.py:224-253 DigestAuth._parse_challenge",
+            "httpx/_auth.py:255-301 DigestAuth._build_auth_header",
+            "httpx/_auth.py:187-191 DigestAuth.__init__",
+            "httpx/_auth.py:193-222 DigestAuth.auth_flow",
+            "httpx/_auth.py:175-185 DigestAuth"
+          ]
+        },
+        {
+          "id": "hs08",
+          "category": "semantic",
+          "query": "How are sensitive header values hidden when headers are printed?",
+          "latency_ms": 3277.0,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_models.py:366-379 Headers.__repr__",
+            "httpx/_models.py:130-136 _obfuscate_sensitive_headers",
+            "httpx/_models.py:242-250 Headers.get",
+            "httpx/_models.py:284-302 Headers.__getitem__",
+            "httpx/_models.py:216-229 Headers.items"
+          ]
+        },
+        {
+          "id": "hs09",
+          "category": "semantic",
+          "query": "How does the client pick which transport or proxy to use for a given request URL?",
+          "latency_ms": 6199.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.6666666666666666,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:760-769 Client._transport_for_url",
+            "httpx/_client.py:1474-1483 AsyncClient._transport_for_url",
+            "httpx/_client.py:1307-1351 AsyncClient",
+            "httpx/_client.py:594-637 Client",
+            "httpx/_transports/default.py:1-71 module"
+          ]
+        },
+        {
+          "id": "hs10",
+          "category": "semantic",
+          "query": "How is the size of an uploaded file determined without reading the whole file into memory?",
+          "latency_ms": 5430.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:95-117 peek_filelike_length",
+            "httpx/_models.py:468-480 Request.read",
+            "httpx/_models.py:482-494 Request.aread",
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_multipart.py:115-221 FileField"
+          ]
+        },
+        {
+          "id": "hs11",
+          "category": "semantic",
+          "query": "How is the content type of an uploaded file guessed from its filename?",
+          "latency_ms": 6052.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_multipart.py:45-53 _guess_content_type",
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_models.py:85-90 _parse_content_type_charset",
+            "httpx/_multipart.py:56-67 get_multipart_boundary_from_content_type"
+          ]
+        },
+        {
+          "id": "hs12",
+          "category": "semantic",
+          "query": "How is streamed text split into lines when a line ending arrives split across two chunks?",
+          "latency_ms": 5598.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_decoders.py:321-378 LineDecoder",
+            "httpx/_models.py:935-959 Response.iter_raw",
+            "httpx/_models.py:1037-1063 Response.aiter_raw",
+            "httpx/_content.py:42-64 IteratorByteStream",
+            "httpx/_decoders.py:267-303 TextChunker"
+          ]
+        },
+        {
+          "id": "hs13",
+          "category": "semantic",
+          "query": "How is a relative request path combined with the client's base URL?",
+          "latency_ms": 4735.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:391-411 BaseClient._merge_url",
+            "httpx/_client.py:287-292 BaseClient.base_url",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_client.py:340-389 BaseClient.build_request",
+            "httpx/_client.py:294-296 BaseClient.base_url"
+          ]
+        },
+        {
+          "id": "hs14",
+          "category": "semantic",
+          "query": "How does the client send a follow-up request when an authentication scheme needs a second round trip?",
+          "latency_ms": 5723.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 0.0,
+            "recall@10": 0.0,
+            "precision@10": 0.0,
+            "mrr@10": 0.0
+          },
+          "top5": [
+            "httpx/_auth.py:22-110 Auth",
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:1036-1063 Client.get",
+            "httpx/_client.py:1094-1121 Client.head"
+          ]
+        },
+        {
+          "id": "hs15",
+          "category": "semantic",
+          "query": "How is the request body encoded when the caller passes form data, files or a JSON object?",
+          "latency_ms": 6232.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "httpx/_api.py:39-120 request",
+            "httpx/_models.py:383-439 Request.__init__",
+            "httpx/_main.py:313-392 main",
+            "httpx/_content.py:186-218 encode_request",
+            "httpx/_multipart.py:224-300 MultipartStream"
+          ]
+        },
+        {
+          "id": "hs16",
+          "category": "semantic",
+          "query": "How are proxy URL patterns ordered so that the most specific pattern is matched first?",
+          "latency_ms": 5365.0,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_client.py:1474-1483 AsyncClient._transport_for_url",
+            "httpx/_utils.py:120-226 URLPattern",
+            "httpx/_client.py:760-769 Client._transport_for_url",
+            "httpx/_client.py:1353-1430 AsyncClient.__init__",
+            "httpx/_transports/default.py:136-215 HTTPTransport.__init__"
+          ]
+        },
+        {
+          "id": "hk01",
+          "category": "keyword",
+          "query": "where is TooManyRedirects raised",
+          "latency_ms": 4551.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_client.py:1-59 module",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "hk02",
+          "category": "keyword",
+          "query": "create_ssl_context SSL_CERT_FILE certifi",
+          "latency_ms": 4380.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:23-69 create_ssl_context",
+            "httpx/_transports/default.py:280-359 AsyncHTTPTransport.__init__",
+            "httpx/_transports/default.py:136-215 HTTPTransport.__init__",
+            "httpx/_config.py:1-13 module",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "hk03",
+          "category": "keyword",
+          "query": "Headers __getitem__ lowercase key lookup",
+          "latency_ms": 4263.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:284-302 Headers.__getitem__",
+            "httpx/_models.py:304-326 Headers.__setitem__",
+            "httpx/_models.py:346-348 Headers.__contains__",
+            "httpx/_models.py:1213-1217 Cookies.__getitem__",
+            "httpx/_models.py:328-344 Headers.__delitem__"
+          ]
+        },
+        {
+          "id": "hk04",
+          "category": "keyword",
+          "query": "map_httpcore_exceptions",
+          "latency_ms": 3972.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_transports/default.py:95-118 map_httpcore_exceptions",
+            "httpx/_transports/default.py:230-259 HTTPTransport.handle_request",
+            "httpx/_transports/default.py:374-403 AsyncHTTPTransport.handle_async_request",
+            "httpx/_transports/default.py:221-228 HTTPTransport.__exit__",
+            "httpx/_transports/default.py:121-132 ResponseStream"
+          ]
+        },
+        {
+          "id": "hk05",
+          "category": "keyword",
+          "query": "Response.raise_for_status HTTPStatusError",
+          "latency_ms": 4625.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:794-829 Response.raise_for_status",
+            "httpx/_exceptions.py:258-268 HTTPStatusError",
+            "httpx/_exceptions.py:74-104 HTTPError",
+            "httpx/_models.py:859-860 Response.__repr__",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "hk06",
+          "category": "keyword",
+          "query": "MultipartStream get_content_length",
+          "latency_ms": 5613.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_models.py:383-439 Request.__init__",
+            "httpx/_content.py:1-28 module",
+            "httpx/_content.py:160-165 encode_text",
+            "httpx/_content.py:152-157 encode_multipart_data"
+          ]
+        },
+        {
+          "id": "hk07",
+          "category": "keyword",
+          "query": "Timeout connect read write pool",
+          "latency_ms": 4060.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/_exceptions.py:158-161 PoolTimeout",
+            "httpx/_config.py:246-248 module",
+            "httpx/_exceptions.py:140-143 ConnectTimeout",
+            "httpx/_client.py:584-591 BaseClient._set_timeout"
+          ]
+        },
+        {
+          "id": "hk08",
+          "category": "keyword",
+          "query": "_redirect_url relative Location header",
+          "latency_ms": 4617.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_models.py:771-792 Response.has_redirect_location",
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:62-74 _is_https_redirect"
+          ]
+        },
+        {
+          "id": "hk09",
+          "category": "keyword",
+          "query": "Cookies.extract_cookies",
+          "latency_ms": 4378.9,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_models.py:834-839 Response.cookies",
+            "httpx/_models.py:1101-1108 Cookies.extract_cookies",
+            "httpx/_client.py:325-327 BaseClient.cookies",
+            "httpx/_client.py:318-323 BaseClient.cookies",
+            "httpx/_models.py:1233-1241 Cookies.__repr__"
+          ]
+        },
+        {
+          "id": "hk10",
+          "category": "keyword",
+          "query": "normalize_port default port for scheme",
+          "latency_ms": 5156.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:395-419 normalize_port",
+            "httpx/_urls.py:217-231 URL.port",
+            "httpx/_client.py:83-91 _same_origin",
+            "httpx/_client.py:62-74 _is_https_redirect",
+            "httpx/_client.py:77-80 _port_or_default"
+          ]
+        },
+        {
+          "id": "he01",
+          "category": "error_message",
+          "query": "httpx.TooManyRedirects: Exceeded maximum allowed redirects.",
+          "latency_ms": 4502.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_status_codes.py:87-162 module"
+          ]
+        },
+        {
+          "id": "he02",
+          "category": "error_message",
+          "query": "ValueError: httpx.Timeout must either include a default, or set all four parameters explicitly.",
+          "latency_ms": 4570.3,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "httpx/_client.py:94-111 UseClientDefault",
+            "httpx/_client.py:594-637 Client",
+            "httpx/_config.py:246-248 module",
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "he03",
+          "category": "error_message",
+          "query": "RuntimeError: Cannot send a request, as the client has been closed.",
+          "latency_ms": 4556.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:1990-2006 AsyncClient.__aenter__",
+            "httpx/_client.py:1275-1291 Client.__enter__",
+            "httpx/_client.py:125-136 ClientState"
+          ]
+        },
+        {
+          "id": "he04",
+          "category": "error_message",
+          "query": "httpx.RemoteProtocolError: Invalid URL in location header: Invalid port: '99999x'.",
+          "latency_ms": 4705.9,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/__init__.py:29-106 module",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_exceptions.py:232-237 RemoteProtocolError",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_exceptions.py:271-277 InvalidURL"
+          ]
+        },
+        {
+          "id": "he05",
+          "category": "error_message",
+          "query": "RuntimeError: '.elapsed' may only be accessed after the response has been read or closed.",
+          "latency_ms": 4418.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:578-589 Response.elapsed",
+            "httpx/_client.py:139-159 BoundSyncStream",
+            "httpx/_client.py:162-182 BoundAsyncStream",
+            "httpx/_models.py:961-972 Response.close",
+            "httpx/_models.py:1065-1076 Response.aclose"
+          ]
+        },
+        {
+          "id": "he06",
+          "category": "error_message",
+          "query": "ImportError: Using http2=True, but the 'h2' package is not installed. Make sure to install httpx using `pip install httpx[http2]`.",
+          "latency_ms": 6359.3,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_decoders.py:161-200 ZStandardDecoder",
+            "httpx/_client.py:639-716 Client.__init__",
+            "httpx/_client.py:1353-1430 AsyncClient.__init__",
+            "httpx/_transports/default.py:1-71 module",
+            "httpx/__init__.py:18-26 main"
+          ]
+        },
+        {
+          "id": "he07",
+          "category": "error_message",
+          "query": "httpx.InvalidURL: Invalid IPv6 address: '[::1::2]'",
+          "latency_ms": 4141.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:348-392 encode_host",
+            "httpx/_utils.py:237-242 is_ipv6_hostname",
+            "httpx/_urlparse.py:213-292 urlparse",
+            "httpx/_exceptions.py:271-277 InvalidURL",
+            "httpx/_urlparse.py:273-345 urlparse"
+          ]
+        },
+        {
+          "id": "he08",
+          "category": "error_message",
+          "query": "RuntimeError: Attempted to send an async request with a sync Client instance.",
+          "latency_ms": 4752.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:1001-1034 Client._send_single_request",
+            "httpx/_client.py:1717-1749 AsyncClient._send_single_request",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:1485-1540 AsyncClient.request",
+            "httpx/_models.py:961-972 Response.close"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "auto",
+      "warmup_ms": 12.8,
+      "overall": {
+        "questions": 34,
+        "hit@1": 0.7647,
+        "recall@1": 0.6422,
+        "precision@1": 0.7647,
+        "hit@3": 0.9412,
+        "recall@3": 0.8627,
+        "precision@3": 0.3824,
+        "hit@5": 0.9706,
+        "recall@5": 0.9167,
+        "precision@5": 0.2471,
+        "hit@10": 1.0,
+        "recall@10": 0.9461,
+        "precision@10": 0.1265,
+        "mrr@10": 0.8645,
+        "latency_ms_mean": 2354.6,
+        "latency_ms_p50": 22.2,
+        "latency_ms_p95": 5304.2
+      },
+      "by_category": {
+        "error_message": {
+          "questions": 8,
+          "hit@1": 0.625,
+          "recall@1": 0.5,
+          "precision@1": 0.625,
+          "hit@3": 0.875,
+          "recall@3": 0.8125,
+          "precision@3": 0.4167,
+          "hit@5": 1.0,
+          "recall@5": 0.9375,
+          "precision@5": 0.275,
+          "hit@10": 1.0,
+          "recall@10": 0.9375,
+          "precision@10": 0.1375,
+          "mrr@10": 0.7812,
+          "latency_ms_mean": 4774.2,
+          "latency_ms_p50": 4679.9,
+          "latency_ms_p95": 6272.6
+        },
+        "keyword": {
+          "questions": 10,
+          "hit@1": 0.9,
+          "recall@1": 0.8333,
+          "precision@1": 0.9,
+          "hit@3": 1.0,
+          "recall@3": 1.0,
+          "precision@3": 0.4,
+          "hit@5": 1.0,
+          "recall@5": 1.0,
+          "precision@5": 0.24,
+          "hit@10": 1.0,
+          "recall@10": 1.0,
+          "precision@10": 0.12,
+          "mrr@10": 0.95,
+          "latency_ms_mean": 4164.7,
+          "latency_ms_p50": 4397.2,
+          "latency_ms_p95": 5596.2
+        },
+        "semantic": {
+          "questions": 16,
+          "hit@1": 0.75,
+          "recall@1": 0.5938,
+          "precision@1": 0.75,
+          "hit@3": 0.9375,
+          "recall@3": 0.8021,
+          "precision@3": 0.3542,
+          "hit@5": 0.9375,
+          "recall@5": 0.8542,
+          "precision@5": 0.2375,
+          "hit@10": 1.0,
+          "recall@10": 0.9167,
+          "precision@10": 0.125,
+          "mrr@10": 0.8527,
+          "latency_ms_mean": 13.4,
+          "latency_ms_p50": 12.8,
+          "latency_ms_p95": 14.4
+        }
+      },
+      "per_question": [
+        {
+          "id": "hs01",
+          "category": "semantic",
+          "query": "How does the client decide which HTTP method to use for the request that follows a redirect response?",
+          "latency_ms": 13.1,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:494-515 BaseClient._redirect_method",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects"
+          ]
+        },
+        {
+          "id": "hs02",
+          "category": "semantic",
+          "query": "When a redirect points to a different host, what happens to the Authorization header?",
+          "latency_ms": 12.0,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.3333333333333333,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.3333333333333333,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:494-515 BaseClient._redirect_method"
+          ]
+        },
+        {
+          "id": "hs03",
+          "category": "semantic",
+          "query": "How are proxy settings and no-proxy exclusions read from environment variables?",
+          "latency_ms": 12.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:30-76 get_environment_proxies",
+            "httpx/_client.py:239-251 BaseClient._get_proxy_map",
+            "httpx/_config.py:1-13 module",
+            "httpx/_utils.py:1-12 module",
+            "httpx/_config.py:201-243 Proxy"
+          ]
+        },
+        {
+          "id": "hs04",
+          "category": "semantic",
+          "query": "How does a response choose the character encoding used to decode its body into text?",
+          "latency_ms": 12.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.3333333333333333,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:652-672 Response.encoding",
+            "httpx/_models.py:674-686 Response.encoding",
+            "httpx/_models.py:641-650 Response.text",
+            "httpx/_models.py:688-697 Response.charset_encoding",
+            "httpx/_content.py:221-240 encode_response"
+          ]
+        },
+        {
+          "id": "hs05",
+          "category": "semantic",
+          "query": "How is a compressed response body decompressed according to the content encoding the server declared?",
+          "latency_ms": 11.8,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 0.0,
+            "recall@5": 0.0,
+            "precision@5": 0.0,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.14285714285714285
+          },
+          "top5": [
+            "httpx/_decoders.py:56-82 DeflateDecoder",
+            "httpx/_decoders.py:85-105 GZipDecoder",
+            "httpx/_content.py:221-240 encode_response",
+            "httpx/_models.py:652-672 Response.encoding",
+            "httpx/_decoders.py:44-53 IdentityDecoder"
+          ]
+        },
+        {
+          "id": "hs06",
+          "category": "semantic",
+          "query": "Where are login credentials for the request's host looked up in a netrc file?",
+          "latency_ms": 11.3,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_auth.py:145-172 NetRCAuth",
+            "httpx/_client.py:457-473 BaseClient._build_request_auth",
+            "httpx/_main.py:373-452 main",
+            "tests/client/test_auth.py:237-253 test_netrc_auth_credentials_exist",
+            "tests/client/test_auth.py:256-270 test_netrc_auth_credentials_do_not_exist"
+          ]
+        },
+        {
+          "id": "hs07",
+          "category": "semantic",
+          "query": "How is the digest authentication response hash computed from the server's challenge?",
+          "latency_ms": 12.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_auth.py:224-253 DigestAuth._parse_challenge",
+            "httpx/_auth.py:255-301 DigestAuth._build_auth_header",
+            "httpx/_auth.py:175-185 DigestAuth",
+            "httpx/_auth.py:193-222 DigestAuth.auth_flow",
+            "httpx/_auth.py:187-191 DigestAuth.__init__"
+          ]
+        },
+        {
+          "id": "hs08",
+          "category": "semantic",
+          "query": "How are sensitive header values hidden when headers are printed?",
+          "latency_ms": 11.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:130-136 _obfuscate_sensitive_headers",
+            "httpx/_main.py:147-153 print_request_headers",
+            "httpx/_main.py:156-167 print_response_headers",
+            "httpx/_auth.py:311-327 DigestAuth._get_header_value",
+            "httpx/_models.py:346-348 Headers.__contains__"
+          ]
+        },
+        {
+          "id": "hs09",
+          "category": "semantic",
+          "query": "How does the client pick which transport or proxy to use for a given request URL?",
+          "latency_ms": 13.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 0.6666666666666666,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 0.6666666666666666,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 0.6666666666666666,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:760-769 Client._transport_for_url",
+            "httpx/_client.py:1474-1483 AsyncClient._transport_for_url",
+            "httpx/_client.py:740-758 Client._init_proxy_transport",
+            "httpx/_transports/wsgi.py:44-149 WSGITransport",
+            "httpx/_client.py:239-251 BaseClient._get_proxy_map"
+          ]
+        },
+        {
+          "id": "hs10",
+          "category": "semantic",
+          "query": "How is the size of an uploaded file determined without reading the whole file into memory?",
+          "latency_ms": 12.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:95-117 peek_filelike_length",
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_content.py:42-64 IteratorByteStream",
+            "httpx/_models.py:884-905 Response.iter_bytes"
+          ]
+        },
+        {
+          "id": "hs11",
+          "category": "semantic",
+          "query": "How is the content type of an uploaded file guessed from its filename?",
+          "latency_ms": 14.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_multipart.py:45-53 _guess_content_type",
+            "httpx/_multipart.py:115-221 FileField",
+            "httpx/_models.py:85-90 _parse_content_type_charset",
+            "httpx/_utils.py:95-117 peek_filelike_length",
+            "httpx/_multipart.py:56-67 get_multipart_boundary_from_content_type"
+          ]
+        },
+        {
+          "id": "hs12",
+          "category": "semantic",
+          "query": "How is streamed text split into lines when a line ending arrives split across two chunks?",
+          "latency_ms": 12.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_decoders.py:321-378 LineDecoder",
+            "httpx/_decoders.py:267-303 TextChunker",
+            "httpx/_models.py:1007-1026 Response.aiter_text",
+            "httpx/_models.py:907-924 Response.iter_text",
+            "httpx/_models.py:1028-1035 Response.aiter_lines"
+          ]
+        },
+        {
+          "id": "hs13",
+          "category": "semantic",
+          "query": "How is a relative request path combined with the client's base URL?",
+          "latency_ms": 12.1,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_client.py:287-292 BaseClient.base_url",
+            "httpx/_client.py:391-411 BaseClient._merge_url",
+            "httpx/_client.py:340-389 BaseClient.build_request",
+            "httpx/_urls.py:319-325 URL.is_relative_url",
+            "httpx/_client.py:517-544 BaseClient._redirect_url"
+          ]
+        },
+        {
+          "id": "hs14",
+          "category": "semantic",
+          "query": "How does the client send a follow-up request when an authentication scheme needs a second round trip?",
+          "latency_ms": 14.2,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:930-962 Client._send_handling_auth",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:1645-1677 AsyncClient._send_handling_auth",
+            "httpx/_client.py:771-825 Client.request"
+          ]
+        },
+        {
+          "id": "hs15",
+          "category": "semantic",
+          "query": "How is the request body encoded when the caller passes form data, files or a JSON object?",
+          "latency_ms": 14.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_content.py:186-218 encode_request",
+            "httpx/_content.py:176-183 encode_json",
+            "httpx/_api.py:39-120 request",
+            "httpx/_models.py:462-466 Request.content",
+            "httpx/_models.py:652-672 Response.encoding"
+          ]
+        },
+        {
+          "id": "hs16",
+          "category": "semantic",
+          "query": "How are proxy URL patterns ordered so that the most specific pattern is matched first?",
+          "latency_ms": 22.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_utils.py:120-226 URLPattern",
+            "httpx/_config.py:201-243 Proxy",
+            "httpx/_client.py:83-91 _same_origin",
+            "httpx/_urlparse.py:1-80 module",
+            "httpx/_client.py:760-769 Client._transport_for_url"
+          ]
+        },
+        {
+          "id": "hk01",
+          "category": "keyword",
+          "query": "where is TooManyRedirects raised",
+          "latency_ms": 4512.6,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.3333333333333333,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 1.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.6,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.3,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_client.py:1-59 module",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "hk02",
+          "category": "keyword",
+          "query": "create_ssl_context SSL_CERT_FILE certifi",
+          "latency_ms": 4397.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:23-69 create_ssl_context",
+            "httpx/_transports/default.py:280-359 AsyncHTTPTransport.__init__",
+            "httpx/_transports/default.py:136-215 HTTPTransport.__init__",
+            "httpx/_config.py:1-13 module",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "hk03",
+          "category": "keyword",
+          "query": "Headers __getitem__ lowercase key lookup",
+          "latency_ms": 4320.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:284-302 Headers.__getitem__",
+            "httpx/_models.py:304-326 Headers.__setitem__",
+            "httpx/_models.py:346-348 Headers.__contains__",
+            "httpx/_models.py:1213-1217 Cookies.__getitem__",
+            "httpx/_models.py:328-344 Headers.__delitem__"
+          ]
+        },
+        {
+          "id": "hk04",
+          "category": "keyword",
+          "query": "map_httpcore_exceptions",
+          "latency_ms": 4029.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_transports/default.py:95-118 map_httpcore_exceptions",
+            "httpx/_transports/default.py:230-259 HTTPTransport.handle_request",
+            "httpx/_transports/default.py:374-403 AsyncHTTPTransport.handle_async_request",
+            "httpx/_transports/default.py:221-228 HTTPTransport.__exit__",
+            "httpx/_transports/default.py:121-132 ResponseStream"
+          ]
+        },
+        {
+          "id": "hk05",
+          "category": "keyword",
+          "query": "Response.raise_for_status HTTPStatusError",
+          "latency_ms": 4603.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:794-829 Response.raise_for_status",
+            "httpx/_exceptions.py:258-268 HTTPStatusError",
+            "httpx/_exceptions.py:74-104 HTTPError",
+            "httpx/_models.py:859-860 Response.__repr__",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "hk06",
+          "category": "keyword",
+          "query": "MultipartStream get_content_length",
+          "latency_ms": 5596.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_multipart.py:224-300 MultipartStream",
+            "httpx/_models.py:383-439 Request.__init__",
+            "httpx/_content.py:1-28 module",
+            "httpx/_content.py:160-165 encode_text",
+            "httpx/_content.py:152-157 encode_multipart_data"
+          ]
+        },
+        {
+          "id": "hk07",
+          "category": "keyword",
+          "query": "Timeout connect read write pool",
+          "latency_ms": 13.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/_exceptions.py:158-161 PoolTimeout",
+            "httpx/_exceptions.py:146-149 ReadTimeout",
+            "httpx/_exceptions.py:152-155 WriteTimeout",
+            "httpx/_exceptions.py:140-143 ConnectTimeout"
+          ]
+        },
+        {
+          "id": "hk08",
+          "category": "keyword",
+          "query": "_redirect_url relative Location header",
+          "latency_ms": 4513.8,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_models.py:771-792 Response.has_redirect_location",
+            "httpx/_client.py:546-571 BaseClient._redirect_headers",
+            "httpx/_client.py:475-492 BaseClient._build_redirect_request",
+            "httpx/_client.py:62-74 _is_https_redirect"
+          ]
+        },
+        {
+          "id": "hk09",
+          "category": "keyword",
+          "query": "Cookies.extract_cookies",
+          "latency_ms": 4356.1,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_models.py:834-839 Response.cookies",
+            "httpx/_models.py:1101-1108 Cookies.extract_cookies",
+            "httpx/_client.py:325-327 BaseClient.cookies",
+            "httpx/_client.py:318-323 BaseClient.cookies",
+            "httpx/_models.py:1233-1241 Cookies.__repr__"
+          ]
+        },
+        {
+          "id": "hk10",
+          "category": "keyword",
+          "query": "normalize_port default port for scheme",
+          "latency_ms": 5304.2,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:395-419 normalize_port",
+            "httpx/_urls.py:217-231 URL.port",
+            "httpx/_client.py:83-91 _same_origin",
+            "httpx/_client.py:62-74 _is_https_redirect",
+            "httpx/_client.py:77-80 _port_or_default"
+          ]
+        },
+        {
+          "id": "he01",
+          "category": "error_message",
+          "query": "httpx.TooManyRedirects: Exceeded maximum allowed redirects.",
+          "latency_ms": 4679.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:964-999 Client._send_handling_redirects",
+            "httpx/_client.py:1679-1715 AsyncClient._send_handling_redirects",
+            "httpx/_exceptions.py:249-252 TooManyRedirects",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_status_codes.py:87-162 module"
+          ]
+        },
+        {
+          "id": "he02",
+          "category": "error_message",
+          "query": "ValueError: httpx.Timeout must either include a default, or set all four parameters explicitly.",
+          "latency_ms": 4587.2,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 0.0,
+            "recall@3": 0.0,
+            "precision@3": 0.0,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 0.25
+          },
+          "top5": [
+            "httpx/_client.py:94-111 UseClientDefault",
+            "httpx/_client.py:594-637 Client",
+            "httpx/_config.py:246-248 module",
+            "httpx/_config.py:72-156 Timeout",
+            "httpx/__init__.py:29-106 module"
+          ]
+        },
+        {
+          "id": "he03",
+          "category": "error_message",
+          "query": "RuntimeError: Cannot send a request, as the client has been closed.",
+          "latency_ms": 4490.4,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 0.5,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:879-928 Client.send",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:1990-2006 AsyncClient.__aenter__",
+            "httpx/_client.py:1275-1291 Client.__enter__",
+            "httpx/_client.py:125-136 ClientState"
+          ]
+        },
+        {
+          "id": "he04",
+          "category": "error_message",
+          "query": "httpx.RemoteProtocolError: Invalid URL in location header: Invalid port: '99999x'.",
+          "latency_ms": 4734.7,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 0.5,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 0.5,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 0.5,
+            "precision@10": 0.1,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/__init__.py:29-106 module",
+            "httpx/_client.py:517-544 BaseClient._redirect_url",
+            "httpx/_exceptions.py:232-237 RemoteProtocolError",
+            "httpx/_exceptions.py:1-71 module",
+            "httpx/_exceptions.py:271-277 InvalidURL"
+          ]
+        },
+        {
+          "id": "he05",
+          "category": "error_message",
+          "query": "RuntimeError: '.elapsed' may only be accessed after the response has been read or closed.",
+          "latency_ms": 4467.7,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_models.py:578-589 Response.elapsed",
+            "httpx/_client.py:139-159 BoundSyncStream",
+            "httpx/_client.py:162-182 BoundAsyncStream",
+            "httpx/_models.py:961-972 Response.close",
+            "httpx/_models.py:1065-1076 Response.aclose"
+          ]
+        },
+        {
+          "id": "he06",
+          "category": "error_message",
+          "query": "ImportError: Using http2=True, but the 'h2' package is not installed. Make sure to install httpx using `pip install httpx[http2]`.",
+          "latency_ms": 6272.6,
+          "metrics": {
+            "hit@1": 0.0,
+            "recall@1": 0.0,
+            "precision@1": 0.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.6666666666666666,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.4,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.2,
+            "mrr@10": 0.5
+          },
+          "top5": [
+            "httpx/_decoders.py:161-200 ZStandardDecoder",
+            "httpx/_client.py:639-716 Client.__init__",
+            "httpx/_client.py:1353-1430 AsyncClient.__init__",
+            "httpx/_transports/default.py:1-71 module",
+            "httpx/__init__.py:18-26 main"
+          ]
+        },
+        {
+          "id": "he07",
+          "category": "error_message",
+          "query": "httpx.InvalidURL: Invalid IPv6 address: '[::1::2]'",
+          "latency_ms": 4200.5,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_urlparse.py:348-392 encode_host",
+            "httpx/_utils.py:237-242 is_ipv6_hostname",
+            "httpx/_urlparse.py:213-292 urlparse",
+            "httpx/_exceptions.py:271-277 InvalidURL",
+            "httpx/_urlparse.py:273-345 urlparse"
+          ]
+        },
+        {
+          "id": "he08",
+          "category": "error_message",
+          "query": "RuntimeError: Attempted to send an async request with a sync Client instance.",
+          "latency_ms": 4760.9,
+          "metrics": {
+            "hit@1": 1.0,
+            "recall@1": 1.0,
+            "precision@1": 1.0,
+            "hit@3": 1.0,
+            "recall@3": 1.0,
+            "precision@3": 0.3333333333333333,
+            "hit@5": 1.0,
+            "recall@5": 1.0,
+            "precision@5": 0.2,
+            "hit@10": 1.0,
+            "recall@10": 1.0,
+            "precision@10": 0.1,
+            "mrr@10": 1.0
+          },
+          "top5": [
+            "httpx/_client.py:1001-1034 Client._send_single_request",
+            "httpx/_client.py:1717-1749 AsyncClient._send_single_request",
+            "httpx/_client.py:1594-1643 AsyncClient.send",
+            "httpx/_client.py:1485-1540 AsyncClient.request",
+            "httpx/_models.py:961-972 Response.close"
+          ]
+        }
+      ]
+    }
+  ],
+  "evaluation_seconds": 263.0,
+  "generated_at": "2026-12-08T14:36:31.207+00:00",
+  "index_stats": {
+    "files_indexed": 96,
+    "chunks": 1334,
+    "symbols": 1241,
+    "total_lines": 32051,
+    "timings": {
+      "acquire_s": 0.108,
+      "scan_s": 0.023,
+      "parse_chunk_s": 0.156,
+      "store_resolve_s": 0.071,
+      "embed_s": 69.182,
+      "index_s": 0.252,
+      "total_s": 69.792
+    },
+    "embedding_model": "BAAI/bge-small-en-v1.5"
+  },
+  "environment": {
+    "platform": "Windows 11 / Python 3.14.6",
+    "device": "cpu",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "reranker_model": "BAAI/bge-reranker-base",
+    "rerank_candidates": 30,
+    "retrieval_candidates": 50,
+    "fusion_query_aware": false,
+    "keyword_weight_prose": 0.5,
+    "rerank_fusion": false
+  },
+  "tag": "httpx_code_first"
+}

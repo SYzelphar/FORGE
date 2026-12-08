@@ -15,7 +15,9 @@
 > generated, validated against the real symbols, and run only in a locked-down Docker container when the
 > user approves. I also measured retrieval on 40 labelled questions: dense retrieval won on prose,
 > BM25 plus a cross-encoder won on error messages, so the default is a router that uses each where it
-> wins — MRR went from 0.63 to 0.76, with the caveat that I designed the router on that same set."*
+> wins — MRR went from 0.63 to 0.76. Then I found tests and docs were taking half the top-5, ranked
+> code first, and checked it on a held-out repository I labelled before indexing: 0.72 to 0.87 there,
+> while the router's own edge turned out not to generalise."*
 
 Three things to have ready: the verification idea (deterministic before LLM), the measured retrieval
 trade-off, and the honest limits (no answer-quality numbers yet; retrieval router tuned on its own eval set).
@@ -63,9 +65,12 @@ debugging depends on. The fix was routing, not deleting: the `auto` mode uses de
 and hybrid + rerank when the query has identifiers, quotes or error text.
 
 **Q8. Isn't the router overfitted?**
-Partly, and I say so: I designed it after seeing per-category results and evaluated it on the same 40
-questions, so its margin is optimistic. Mitigations: it has no tuned weights (a rule on query shape), and
-the mechanism is explained by the per-category data. The proper fix is a held-out set on a second repo.
+Yes, partly, and the held-out set showed it. On httpx, which I labelled before indexing, its overall edge
+over plain semantic search vanished (0.721 vs 0.730 without code-first). It still won clearly on error
+messages, the case it was built for, which is why it stays the default. Its "best everywhere" result
+only holds on the set it was designed on. *Follow-up: and code-first?* Its gain held up (+0.144 on unseen
+code). But I say plainly that it can't lose on these labels: code-only labels mean demoting tests never
+hurts the metric. Its real cost has to come from the answer eval.
 
 **Q9. What does the cross-encoder do that the embedding model can't?**
 It reads query and chunk together with full attention between them, so it can judge relevance of this
@@ -201,8 +206,8 @@ plus latency. Relevance is line-overlap with labelled `(path, symbol)` locations
 symbol table, so labels survive chunking changes.
 
 **Q33. What's wrong with your evaluation?**
-One repo, one language, 40 questions written by me, router designed on the same set, strict labels that
-ignore useful tests/docs, CPU-only latency, and no answer-quality numbers yet. Each is listed in
+Two Python repos and 74 questions, all written by me; strict labels that ignore useful tests/docs (which also
+means code-first can't lose on them); CPU-only latency; no answer-quality numbers yet. Each is listed in
 EVALUATION §5 with what would fix it.
 
 **Q34. How will you evaluate answer quality?**
@@ -213,7 +218,7 @@ validity, rounds, tokens, latency. Bias to report: judge and writer share a mode
 ## 12.10 Trade-offs and hard follow-ups
 
 **Q35. What would you change with more time?**
-Run the answer eval; held-out retrieval set; relevance floor; code-specific models behind the existing
+Run the answer eval; a TypeScript held-out set; relevance floor; code-specific models behind the existing
 protocols; incremental indexing via the stored file hashes; LSP/SCIP references; reproduce-then-verify for
 fixes in the sandbox (Chapter 11).
 

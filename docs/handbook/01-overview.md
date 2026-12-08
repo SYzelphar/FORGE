@@ -37,7 +37,7 @@ was retrieved, and then checks the citations mechanically.
 | Code review | AST rules plus LLM findings; confirmed vs potential decided by evidence | `agents/tasks/review.py` |
 | Test generation | pytest files validated against real symbols; Docker execution on approval | `agents/tasks/testgen.py`, `execution/` |
 | Workspace UI | React: repositories, tabs, live agent activity (heat line), evidence panel | `frontend/src` |
-| Evaluation | 40 labelled retrieval questions, 5 configurations, reproducible scripts | `scripts/`, `docs/EVALUATION.md` |
+| Evaluation | 40 labelled retrieval questions plus 34 held-out ones on a second repository, 5 configurations, reproducible scripts | `scripts/`, `docs/EVALUATION.md` |
 
 ## Evidence, inference, hypothesis
 

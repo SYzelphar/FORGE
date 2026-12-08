@@ -77,8 +77,17 @@ The evaluation (Chapter 10) showed that dense retrieval wins on prose questions,
 cross-encoder win on pasted error messages. The prose-trained reranker pushes documentation and tests
 above implementation code for prose questions. So `resolve_mode` routes **exact-term queries**
 (identifiers, quoted strings, `…Error` / `Exception` / tracebacks) to hybrid + rerank and everything else
-to dense retrieval (ADR-019). Measured result: MRR@10 0.755 against 0.630 for hybrid + rerank everywhere,
-with the caveat in §10.5.
+to dense retrieval (ADR-019). Measured result on `requests`: MRR@10 0.755 against 0.630 for hybrid +
+rerank everywhere. On the held-out httpx set the overall edge did not hold. The router still wins
+clearly on error messages, the case it was built for.
+
+**Code first (ADR-024).** The same evaluation showed tests and docs taking 48% of the top-5 on both
+repositories, because they restate behaviour in plainer words than the code. `source_roles.code_first`
+ranks implementation code before tests and docs over the whole candidate list, before the top-k cut,
+unless the query asks for tests, docs or examples. It has no weight to tune. Auto's MRR@10 rose from 0.755
+to 0.883 on `requests` and from 0.721 to 0.865 on the held-out set. Because the labels mark code only,
+this metric cannot show the rule's cost: tests reach the agent later or not at all. The answer
+evaluation has to measure that.
 
 ## 5.7 Context construction for the LLM
 
