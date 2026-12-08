@@ -64,7 +64,10 @@ query → preprocess_query: normalise; extract identifiers / quoted / error text
       → resolve_mode(auto): exact terms → hybrid_rerank, otherwise → semantic
       → FAISS top-50 (cosine)  and/or  BM25 top-50
       → RRF fusion (k=60) → hydrate chunks from SQLite → drop >50%-overlapping duplicates
-      → [rerank top-30 with bge-reranker-base] → top-k SearchHits with every stage's score
+      → [rerank top-30 with bge-reranker-base]
+      → code-first: stable partition, implementation before tests/docs, skipped when the query asks
+        for tests, docs or examples (ADR-024; FORGE_RETRIEVAL_CODE_FIRST, on by default)
+      → top-k SearchHits with every stage's score
 ```
 
 ## 4. Agent workflow (LangGraph)

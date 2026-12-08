@@ -266,7 +266,7 @@ Known bias to report alongside future results: the claim judge is the same model
 ## 8. Software tests (actual)
 
 ```
-backend\.venv\Scripts\python.exe -m pytest backend -q   →   113 passed, 1 skipped (3.6 s)
+backend\.venv\Scripts\python.exe -m pytest backend -q   →   122 passed, 1 skipped (4.1 s, 2026-12-09)
 ```
 
 The skipped test needs symlink creation, which Windows allows only with Developer Mode or admin rights.
