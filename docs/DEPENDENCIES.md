@@ -24,14 +24,12 @@ Installed 2026-12-06 on CPython 3.14.6 / Windows 11 from wheels.
 
 Transitive packages (transformers, huggingface-hub, langchain-core, httpx, …) are pulled in by these.
 
-## Backend development / docs
+## Backend development
 
 | Package | Version | Why |
 |---|---|---|
 | pytest | 9.2.0 | test suite (also pinned in the sandbox image) |
 | httpx | 0.29.0 | FastAPI `TestClient` |
-| reportlab | 5.1.3 | PDF handbook rendering |
-| markdown-it-py | 4.3.0 | Markdown parsing for the handbook |
 
 ## Frontend
 

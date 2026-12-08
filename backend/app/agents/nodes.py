@@ -298,7 +298,8 @@ def verifier(state: InvestigationState, ctx: AgentContext) -> dict[str, Any]:
     rounds_left = state.get("research_round", 1) < ctx.settings.max_research_rounds
     problems = bool(unsupported or errors or task.insufficient(draft))
     # WHY: a follow-up identical to a call already executed cannot add evidence; another round would
-    # only repeat the draft/judge LLM calls (observed in a real trace — see docs/handbook ch. 6).
+    # only repeat the draft/judge LLM calls (observed in a real trace, where a third round re-ran the
+    # same two calls; guarded by test_repeated_follow_ups_stop_the_loop_early).
     already_run = {e["key"] for e in state.get("executed_calls", [])}
     follow_ups = [c for c in _dedupe_calls(follow_ups, ctx.settings.max_tool_calls_per_round)
                   if "|".join(str(part) for part in _call_key(c)) not in already_run]

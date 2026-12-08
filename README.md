@@ -7,7 +7,6 @@ It answers questions, diagnoses bugs from stack traces (with fixes as verified d
 automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
 only inside a Docker sandbox and only when you approve.
 
-* **Engineering handbook (PDF):** [`docs/FORGE_Engineering_Handbook.pdf`](docs/FORGE_Engineering_Handbook.pdf)
 * Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (24 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
@@ -80,7 +79,7 @@ To check the isolation on your machine (escape attempts, timeout kill, and a con
 backend\.venv\Scripts\python.exe scripts\verify_sandbox.py --control
 ```
 
-## Tests, evaluation, handbook
+## Tests and evaluation
 
 ```powershell
 backend\.venv\Scripts\python.exe -m pytest backend -q                                   # backend tests
@@ -88,7 +87,6 @@ cd frontend; npm run build; cd ..                                               
 backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --reindex --tag baseline # retrieval evaluation
 backend\.venv\Scripts\python.exe scripts\check_gemini.py                                # verify the API key
 backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10                 # answer evaluation (needs key; resumable)
-backend\.venv\Scripts\python.exe scripts\generate_handbook.py                           # rebuild the PDF
 backend\.venv\Scripts\python.exe scripts\index_repository.py --zip path\to\repo.zip --name myrepo
 ```
 
@@ -105,8 +103,8 @@ backend/app/   api · core · models (SQLite) · schemas · services · ingestio
                agents (LangGraph + tasks) · tools · llm · execution · evaluation
 backend/tests/ 113 tests + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
 frontend/src/  components · views · hooks · services · types · lib
-scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · check_gemini · verify_sandbox · generate_handbook
-docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · handbook/ · eval/ · PDF
+scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · check_gemini · verify_sandbox
+docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results)
 docker/        runner.Dockerfile (sandbox image)
 data/          runtime data (git-ignored): forge.db, repositories, indexes, sandbox
 ```
@@ -117,4 +115,4 @@ Uploaded archives and URLs, repository text and repository code are all untruste
 zip bombs are rejected; Git URLs are https-only on allowlisted hosts with dangerous transports disabled;
 repository text is fenced as data for the LLM; the LLM can only *request* six read-only tools, each validated
 by the backend; tests run only in Docker with no network, read-only mounts and resource limits. Details and
-remaining limitations: [`docs/ARCHITECTURE.md` §8](docs/ARCHITECTURE.md) and handbook Chapter 9.
+remaining limitations: [`docs/ARCHITECTURE.md` §8](docs/ARCHITECTURE.md).
