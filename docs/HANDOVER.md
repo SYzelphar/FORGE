@@ -1,5 +1,12 @@
 # Handover
 
+## 2026-12-08 (later)
+- **Done:** answer eval made resumable, with API failures (quota, 503/504) discarded instead of scored. Held-out retrieval set on httpx 0.29.0 (34 questions, committed before indexing). Code-first ranking (ADR-024) is now the default: auto MRR@10 0.755 → 0.883 on requests, 0.721 → 0.865 held-out. The router's overall edge did not hold on held-out (ADR-019 update). Fixed an API test that launched real containers. 122 tests pass.
+- **In progress:** answer eval paused, with no units scored. `gemini-3.7-flash` returned 503/504 on 13 of 16 calls. Waiting on the owner's choice: billing, flash-lite, or another provider.
+- **Broken / risky:** code-first cannot lose on code-only labels, so its cost (fewer tests in evidence) is unmeasured until the answer eval runs.
+- **Next:** answer eval → EVALUATION §7; Docker Compose launch; README screenshots; TypeScript held-out set.
+- **Do not touch:** both datasets' labels (`requests_v2_32_3.json`, `httpx_0_29_0.json`); `.env`.
+
 ## 2026-12-08
 - **Done:** Docker sandbox verified live (Docker Desktop 29.10.1). `scripts/verify_sandbox.py`: 10/10 escape attempts blocked, timeout kill, negative control fails as expected. Generated and existing tests ran end to end. Fixed: all-passed runs labelled "unexpected exit code"; generated tests copying the implementation (contract-based oracle, ADR-023); the Tests view losing its run after reload. 113 tests pass.
 - **In progress:** nothing running. Commits since the first push are local only (not pushed).
