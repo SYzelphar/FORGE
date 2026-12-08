@@ -28,6 +28,7 @@ from app.models.database import transaction
 from app.retrieval import vector_index
 from app.retrieval.fusion import deduplicate_overlaps, reciprocal_rank_fusion
 from app.retrieval.index_store import load_repo_index
+from app.retrieval.source_roles import code_first
 from app.retrieval.models_runtime import get_embedder, get_reranker
 from app.retrieval.query import ProcessedQuery, preprocess_query
 
@@ -202,6 +203,12 @@ def search_repository(repo_id: str, query: str, requested_mode: RetrievalMode, t
                 reranked.append(by_id[cid])
         hits = reranked
         timings["rerank"] = _ms(t)
+
+    if settings.retrieval_code_first:
+        # Must run on the full candidate list, before the top-k cut, so code ranked below k can surface.
+        t = time.perf_counter()
+        hits = code_first(hits, processed.text)
+        timings["code_first"] = _ms(t)
 
     timings["total"] = _ms(started)
     return SearchOutcome(processed, requested_mode, mode, hits[:top_k], timings, considered)

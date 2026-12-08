@@ -76,6 +76,9 @@ class Settings(BaseSettings):
     keyword_weight_prose: float = 0.5
     # Rerank fusion: final order = RRF(first-stage order, reranker order) instead of reranker order alone.
     rerank_fusion: bool = False
+    # Code first: rank implementation code above tests and docs unless the query asks for them
+    # (retrieval/source_roles.py). Off until validated on the held-out set; see docs/EVALUATION.md.
+    retrieval_code_first: bool = False
     # Retrieval mode used by the agent's search_code tool (and the default of the search API).
     # "auto" routes exact-term queries to hybrid_rerank and prose questions to semantic (ADR-019).
     agent_search_mode: str = "auto"

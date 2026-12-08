@@ -107,3 +107,41 @@ def test_ranking_metrics() -> None:
     assert recall_at_k(hits, gold, 2) == 0.5 and recall_at_k(hits, gold, 3) == 1.0
     assert precision_at_k(hits, gold, 3) == pytest.approx(2 / 3)
     assert reciprocal_rank(hits, gold, 10) == 0.5
+
+
+# --- source roles and the code_first ranking rule --------------------------------------------------
+
+from app.retrieval.source_roles import code_first, source_role, wants_tests_or_docs  # noqa: E402
+
+
+def test_source_roles_on_real_layouts() -> None:
+    assert [source_role(p) for p in (
+        "src/requests/sessions.py", "httpx/_client.py", "scripts/build.py", "pyproject.toml",
+    )] == ["code"] * 4
+    assert [source_role(p) for p in (
+        "tests/test_requests.py", "tests/client/test_auth.py", "pkg/tests/helpers.py", "test_cli.py",
+        "pkg/io_test.py", "conftest.py", "web/__tests__/x.ts", "src/app.test.tsx",
+    )] == ["test"] * 8
+    assert [source_role(p) for p in ("docs/api.md", "docs/user/quickstart.rst", "README.md", "CHANGELOG.md")] == ["doc"] * 4
+    assert source_role("src/latest/util.py") == "code" and source_role("src/contest.py") == "code", "no substring false positives"
+
+
+class _Hit:
+    def __init__(self, path: str) -> None:
+        self.path = path
+
+
+def test_code_first_is_a_stable_partition() -> None:
+    hits = [_Hit(p) for p in ("tests/test_a.py", "src/a.py", "docs/a.md", "src/b.py", "tests/test_b.py")]
+    ordered = [h.path for h in code_first(hits, "How does the client follow redirects?")]
+    assert ordered == ["src/a.py", "src/b.py", "tests/test_a.py", "docs/a.md", "tests/test_b.py"]
+    assert len(ordered) == len(hits), "nothing is dropped, only reordered"
+
+
+def test_code_first_leaves_queries_about_tests_or_docs_alone() -> None:
+    hits = [_Hit("tests/test_a.py"), _Hit("src/a.py")]
+    for query in ("Where are the tests for redirects?", "pytest fixture for sessions", "usage example of Session",
+                  "documentation for proxies"):
+        assert wants_tests_or_docs(query), query
+        assert [h.path for h in code_first(hits, query)] == ["tests/test_a.py", "src/a.py"], query
+    assert not wants_tests_or_docs("Where is the latest attestation computed?"), "whole words only"

@@ -70,3 +70,22 @@ def test_tools_reject_unsafe_or_invalid_arguments(sample_repo_id: str) -> None:
     assert not bad_symbol.ok
     missing_arg = execute_tool(ctx, PlannedToolCall(tool=ToolName.SEARCH_CODE))
     assert not missing_arg.ok and "query" in missing_arg.error
+
+
+def test_code_first_setting_ranks_implementation_above_tests_and_docs(sample_repo_id: str, monkeypatch) -> None:
+    from app.core.config import get_settings
+    from app.retrieval.source_roles import source_role
+
+    query = "how is the cart subtotal and discount computed"
+    off = search_repository(sample_repo_id, query, RetrievalMode.SEMANTIC, 10)
+    monkeypatch.setenv("FORGE_RETRIEVAL_CODE_FIRST", "true")
+    get_settings.cache_clear()
+    try:
+        on = search_repository(sample_repo_id, query, RetrievalMode.SEMANTIC, 10)
+    finally:
+        monkeypatch.delenv("FORGE_RETRIEVAL_CODE_FIRST")
+        get_settings.cache_clear()
+    roles = [source_role(h.path) for h in on.hits]
+    assert "code_first" in on.timings_ms and "code_first" not in off.timings_ms
+    assert roles == sorted(roles, key=lambda r: r != "code"), "every code hit precedes every test/doc hit"
+    assert {h.chunk_id for h in on.hits} <= {h.chunk_id for h in search_repository(sample_repo_id, query, RetrievalMode.SEMANTIC, 50).hits}

@@ -2,6 +2,7 @@
 
     backend\\.venv\\Scripts\\python.exe scripts\\analyze_retrieval_results.py                       # baseline run
     backend\\.venv\\Scripts\\python.exe scripts\\analyze_retrieval_results.py --tag query_aware --weak 0.5
+    backend\\.venv\\Scripts\\python.exe scripts\\analyze_retrieval_results.py --tag httpx_baseline --dataset httpx_0_29_0
 
 Reads docs/eval/retrieval_results_<tag>.json (written by evaluate_retrieval.py) and reports, per mode:
 * which kind of chunk is ranked first, and the share of the top-5 taken by implementation code, tests and docs;
@@ -18,25 +19,22 @@ from collections import Counter
 
 from _bootstrap import BACKEND_DIR, PROJECT_ROOT
 
-DATASET = BACKEND_DIR / "app" / "evaluation" / "datasets" / "requests_v2_32_3.json"
+from app.retrieval.source_roles import source_role as role  # the same definition the code_first rule uses
 
-
-def role(path: str) -> str:
-    if path.startswith("tests/") or "/tests/" in path or path.rsplit("/", 1)[-1].startswith("test_"):
-        return "test"
-    if path.startswith("docs/") or path.endswith((".rst", ".md", ".txt")):
-        return "doc"
-    return "code"
+DATASETS = BACKEND_DIR / "app" / "evaluation" / "datasets"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tag", default="baseline")
+    parser.add_argument("--dataset", default="requests_v2_32_3", help="dataset file in app/evaluation/datasets, without .json")
     parser.add_argument("--mode", default="auto", help="mode for the --weak listing")
     parser.add_argument("--weak", type=float, default=None, help="list questions with MRR@10 below this")
     args = parser.parse_args()
     results = json.loads((PROJECT_ROOT / "docs" / "eval" / f"retrieval_results_{args.tag}.json").read_text(encoding="utf-8"))
-    dataset = json.loads(DATASET.read_text(encoding="utf-8"))
+    dataset = json.loads((DATASETS / f"{args.dataset}.json").read_text(encoding="utf-8"))
+    if dataset["name"] != results["dataset"]:
+        raise SystemExit(f"Run '{args.tag}' is for {results['dataset']}, not {dataset['name']}: pass the matching --dataset.")
 
     print(f"Run '{args.tag}' ({results['generated_at']}), {len(dataset['questions'])} questions\n")
     print(f"{'mode':14} {'rank 1: code/test/doc':>22}   top-5 share: code  test  doc")
