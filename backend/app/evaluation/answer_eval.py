@@ -13,10 +13,18 @@ Both outputs are then scored identically:
 * unanswerable       for questions whose answer is not in the repository: did the system say so
                      (insufficient_evidence, or low confidence for the workflow)?
 plus tokens, LLM calls, latency, research rounds and tool-call validity for the workflow.
+
+Infrastructure failures are not scored. The workflow degrades gracefully when an LLM call fails (fallback
+plan, unjudged claims), which is right in production but would turn a quota hit or an outage into a
+"worse answer" here. Every system run goes through `RecordingLLM`; if any call failed for an
+infrastructure reason (quota, unavailable, API error), the run raises `EvalInterrupted`, nothing is
+recorded, and the unit is retried on the next run. A schema failure is model behaviour and is scored.
+Each answer's text, claims and evidence locations are kept with its scores, for auditing and rescoring.
 """
 
 from __future__ import annotations
 
+import threading
 import time
 from typing import Any
 
@@ -26,14 +34,59 @@ from app.agents.tasks.ask import AnswerDraft
 from app.agents.tasks.base import JudgeOutput, RepoFacts
 from app.agents.verification import check_claim_citations, check_path_mentions, check_text_references
 from app.core.config import get_settings
+from app.core.errors import LLMError
 from app.evaluation.metrics import Location, overlaps
 from app.ingestion.pipeline import repo_source_dir
-from app.llm.client import LLMClient, UsageTracker
+from app.llm.client import FAILURE_API, FAILURE_QUOTA, INFRASTRUCTURE_FAILURES, LLMClient, UsageTracker
 from app.llm.prompts import DRAFT_TEMPLATE, JUDGE_TEMPLATE, SYSTEM_PROMPT
 from app.retrieval.context import Evidence, build_context, merge_evidence
 from app.retrieval.hybrid import RetrievalMode, search_repository
 from app.tools.registry import describe_tools
 from app.tools.repo_tools import ToolContext
+
+
+SYSTEMS = ("baseline", "workflow")
+
+
+def is_infrastructure_failure(exc: LLMError) -> bool:
+    # An error without a kind is treated as infrastructure: never score what cannot be classified.
+    return exc.details.get("failure_kind", FAILURE_API) in INFRASTRUCTURE_FAILURES
+
+
+class EvalInterrupted(Exception):
+    """An infrastructure failure happened during a system run: nothing about the system was measured."""
+
+    def __init__(self, kind: str, message: str, details: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.kind = kind
+        self.message = message
+        self.details = details
+
+
+class RecordingLLM:
+    """Delegates to the real client and remembers infrastructure failures, including ones the workflow absorbs."""
+
+    _SEVERITY = {FAILURE_QUOTA: 0, FAILURE_API: 1}  # report the most decisive failure first
+
+    def __init__(self, inner: LLMClient) -> None:
+        self.inner = inner
+        self.failures: list[LLMError] = []
+        self._lock = threading.Lock()
+
+    def generate_structured(self, **kwargs: Any) -> Any:
+        try:
+            return self.inner.generate_structured(**kwargs)
+        except LLMError as exc:
+            if is_infrastructure_failure(exc):
+                with self._lock:
+                    self.failures.append(exc)
+            raise
+
+    def raise_if_interrupted(self) -> None:
+        if not self.failures:
+            return
+        first = min(self.failures, key=lambda e: self._SEVERITY.get(e.details.get("failure_kind", FAILURE_API), 2))
+        raise EvalInterrupted(first.details.get("failure_kind", FAILURE_API), first.message, first.details)
 
 
 def _judge(llm: LLMClient, usage: UsageTracker, claims: list[Any], evidence: list[Evidence]) -> list[str]:
@@ -73,10 +126,24 @@ def run_baseline(llm: LLMClient, repo_id: str, question: str) -> dict[str, Any]:
 
     prompt = DRAFT_TEMPLATE.format(task_type="ask", task_instructions=AskTask().draft_instructions(None), request_text=question,
                                    signals="(none)", evidence=block, revision_note="")
-    draft = llm.generate_structured(system=SYSTEM_PROMPT, prompt=prompt, schema=AnswerDraft, step="baseline.draft", usage=usage)
+    draft, error = None, None
+    try:
+        draft = llm.generate_structured(system=SYSTEM_PROMPT, prompt=prompt, schema=AnswerDraft, step="baseline.draft", usage=usage)
+    except LLMError as exc:
+        if is_infrastructure_failure(exc):
+            raise
+        error = exc.message  # a schema failure is a failed answer, scored like a failed workflow run
     answer_latency = (time.perf_counter() - started) * 1000
-    verdicts = _judge(llm, usage, draft.claims, evidence)
-    return {"draft": draft, "evidence": evidence, "verdicts": verdicts, "usage": usage.summary(), "latency_ms": round(answer_latency, 1)}
+    verdicts: list[str] = []
+    if draft is not None:
+        try:
+            verdicts = _judge(llm, usage, draft.claims, evidence)
+        except LLMError as exc:
+            if is_infrastructure_failure(exc):
+                raise
+            # Same as the workflow's verifier: a judge that answers off-schema leaves claims unjudged.
+    return {"draft": draft, "error": error, "evidence": evidence, "verdicts": verdicts, "usage": usage.summary(),
+            "latency_ms": round(answer_latency, 1)}
 
 
 def run_workflow(llm: LLMClient, repo_id: str, repo_name: str, question: str) -> dict[str, Any]:
@@ -97,25 +164,44 @@ def run_workflow(llm: LLMClient, repo_id: str, repo_name: str, question: str) ->
     return {"final": final, "draft": draft, "evidence": evidence, "usage": usage.summary(), "latency_ms": round(latency, 1)}
 
 
-def evaluate_question(llm: LLMClient, repo_id: str, repo_name: str, question: dict[str, Any], gold: list[Location], facts: RepoFacts) -> dict[str, Any]:
-    row: dict[str, Any] = {"id": question["id"], "query": question["query"], "answerable": bool(gold)}
-    base = run_baseline(llm, repo_id, question["query"])
-    b_scores = _score(base["draft"].claims, base["evidence"], gold, base["draft"].answer_markdown, facts)
-    row["baseline"] = {
-        **b_scores,
-        "supported_rate": (base["verdicts"].count("supported") / len(base["verdicts"])) if base["verdicts"] else None,
-        "acknowledged_insufficient": base["draft"].insufficient_evidence,
-        "llm_calls": base["usage"]["llm_calls"], "tokens": base["usage"]["total_tokens"], "latency_ms": base["latency_ms"],
+def _answer_record(draft: AnswerDraft | None, evidence: list[Evidence], verdicts: list[str | None]) -> dict[str, Any]:
+    """What the system actually said, kept next to its scores (evidence content omitted, locations kept)."""
+    claims = draft.claims if draft else []
+    cited = {eid for c in claims for eid in c.evidence_ids}
+    return {
+        "answer_markdown": draft.answer_markdown if draft else None,
+        "claims": [{"statement": c.statement, "kind": c.kind, "evidence_ids": c.evidence_ids,
+                    "verdict": verdicts[i] if i < len(verdicts) else None} for i, c in enumerate(claims)],
+        "evidence": [{"id": e.id, "path": e.file_path, "lines": [e.start_line, e.end_line], "cited": e.id in cited} for e in evidence],
     }
-    flow = run_workflow(llm, repo_id, repo_name, question["query"])
+
+
+def _baseline_result(llm: LLMClient, repo_id: str, question: str, gold: list[Location], facts: RepoFacts) -> dict[str, Any]:
+    base = run_baseline(llm, repo_id, question)
+    draft = base["draft"]
+    scores = _score(draft.claims if draft else [], base["evidence"], gold, draft.answer_markdown if draft else "", facts)
+    return {
+        **scores,
+        "status": "completed" if draft else "failed",
+        "error": base["error"],
+        "supported_rate": (base["verdicts"].count("supported") / len(base["verdicts"])) if base["verdicts"] else None,
+        "acknowledged_insufficient": bool(draft and draft.insufficient_evidence),
+        "llm_calls": base["usage"]["llm_calls"], "tokens": base["usage"]["total_tokens"], "latency_ms": base["latency_ms"],
+        "answer": _answer_record(draft, base["evidence"], list(base["verdicts"])),
+    }
+
+
+def _workflow_result(llm: LLMClient, repo_id: str, repo_name: str, question: str, gold: list[Location], facts: RepoFacts) -> dict[str, Any]:
+    flow = run_workflow(llm, repo_id, repo_name, question)
     final = flow["final"]
     claims = flow["draft"].claims if flow["draft"] else []
-    w_scores = _score(claims, flow["evidence"], gold, flow["draft"].answer_markdown if flow["draft"] else "", facts)
+    scores = _score(claims, flow["evidence"], gold, flow["draft"].answer_markdown if flow["draft"] else "", facts)
     verdicts = [c.get("verdict") for c in final.get("claims", [])]
     calls = final.get("tool_calls", [])
-    row["workflow"] = {
-        **w_scores,
+    return {
+        **scores,
         "status": final.get("status"),
+        "error": final.get("error"),
         "supported_rate": (verdicts.count("supported") / len(verdicts)) if verdicts else None,
         "acknowledged_insufficient": bool(final.get("insufficient_evidence")) or (final.get("confidence", {}).get("level") == "low"),
         "confidence": final.get("confidence", {}).get("level"),
@@ -123,7 +209,32 @@ def evaluate_question(llm: LLMClient, repo_id: str, repo_name: str, question: di
         "tool_calls": len(calls),
         "rejected_tool_calls": sum(1 for c in calls if not c.get("ok")),
         "llm_calls": flow["usage"]["llm_calls"], "tokens": flow["usage"]["total_tokens"], "latency_ms": flow["latency_ms"],
+        "answer": _answer_record(flow["draft"], flow["evidence"], verdicts),
     }
+
+
+def evaluate_system(system: str, llm: LLMClient, repo_id: str, repo_name: str, question: dict[str, Any],
+                    gold: list[Location], facts: RepoFacts) -> dict[str, Any]:
+    """One unit of work: one system answering one question. Raises EvalInterrupted on infrastructure failure."""
+    recorder = RecordingLLM(llm)
+    try:
+        if system == "baseline":
+            result = _baseline_result(recorder, repo_id, question["query"], gold, facts)
+        elif system == "workflow":
+            result = _workflow_result(recorder, repo_id, repo_name, question["query"], gold, facts)
+        else:
+            raise ValueError(f"unknown system {system!r}")
+    except LLMError:
+        recorder.raise_if_interrupted()  # infrastructure: report as interrupted, never as a score
+        raise
+    recorder.raise_if_interrupted()  # catches failures the workflow absorbed (fallback plan, unjudged claims)
+    return result
+
+
+def evaluate_question(llm: LLMClient, repo_id: str, repo_name: str, question: dict[str, Any], gold: list[Location], facts: RepoFacts) -> dict[str, Any]:
+    row: dict[str, Any] = {"id": question["id"], "query": question["query"], "answerable": bool(gold)}
+    for system in SYSTEMS:
+        row[system] = evaluate_system(system, llm, repo_id, repo_name, question, gold, facts)
     return row
 
 
@@ -145,12 +256,12 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "llm_calls_mean": mean([float(r[system]["llm_calls"]) for r in rows]),
             "tokens_mean": mean([float(r[system]["tokens"]) for r in rows]),
             "latency_ms_mean": mean([float(r[system]["latency_ms"]) for r in rows]),
+            "completed_rate": mean([1.0 if r[system].get("status", "completed") == "completed" else 0.0 for r in rows]),
         }
         if system == "workflow":
             s["rounds_mean"] = mean([float(r[system]["rounds"] or 0) for r in rows])
             total_calls = sum(r[system]["tool_calls"] for r in rows)
             s["tool_call_validity"] = round(1 - sum(r[system]["rejected_tool_calls"] for r in rows) / total_calls, 3) if total_calls else None
-            s["completed_rate"] = mean([1.0 if r[system]["status"] == "completed" else 0.0 for r in rows])
         summary[system] = s
     summary["questions"] = {"answerable": len(answerable), "unanswerable": len(unanswerable)}
     return summary

@@ -73,3 +73,29 @@ def test_server_retry_delay_parsing() -> None:
     assert server_retry_delay("... 'retryDelay': '49988s' ...") == 49988
     assert server_retry_delay('"retryDelay": "2.5s"') == 2
     assert server_retry_delay("no hint") is None
+
+
+def _bad_json() -> SimpleNamespace:
+    return SimpleNamespace(parsed=None, text='{"nope": 1}',
+                           usage_metadata=SimpleNamespace(prompt_token_count=10, candidates_token_count=2, thoughts_token_count=0, total_token_count=12))
+
+
+def test_every_failure_is_tagged_with_its_kind() -> None:
+    """The answer evaluation relies on these tags to keep outages out of the scores."""
+    quota_body = {"error": {"code": 429, "message": "quota", "status": "RESOURCE_EXHAUSTED", "details": [
+        {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaMetric": "requests_per_day", "quotaValue": "20"}]},
+        {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": "40000s"}]}}
+    cases = [
+        ([errors.APIError(429, quota_body)], "quota"),
+        ([errors.APIError(503, {"error": {"code": 503, "message": "high demand"}})] * 5, "unavailable"),
+        ([TimeoutError("read timed out")] * 5, "unavailable"),
+        ([errors.APIError(403, {"error": {"code": 403, "message": "bad key"}})], "api"),
+        ([_bad_json(), _bad_json()], "schema"),
+    ]
+    for outcomes, kind in cases:
+        gemini, _ = _client(list(outcomes))
+        with pytest.raises(LLMError) as raised:
+            gemini.generate_structured(system="s", prompt="p", schema=Ping, step="t", usage=UsageTracker())
+        assert raised.value.details["failure_kind"] == kind, (kind, raised.value.message)
+        if kind == "quota":
+            assert raised.value.details["quota_limit"] == 20

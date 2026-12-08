@@ -34,12 +34,28 @@ RETRYABLE_STATUS = frozenset({408, 429, 500, 502, 503, 504})
 MAX_WAIT_SECONDS = 60  # if the server asks us to wait longer than this, fail fast instead of retrying
 
 _RETRY_DELAY_RE = re.compile(r"retryDelay['\"]?\s*:\s*['\"](\d+(?:\.\d+)?)s")
+_QUOTA_VALUE_RE = re.compile(r"quotaValue['\"]?\s*:\s*['\"]?(\d+)")
+
+# Every LLMError raised here carries details["failure_kind"], so callers can tell infrastructure
+# trouble from model behaviour. The answer evaluation depends on this: an outage must not be scored
+# as a worse answer (the workflow degrades gracefully on planner/judge errors).
+FAILURE_QUOTA = "quota"              # daily quota exhausted; retrying today is pointless
+FAILURE_UNAVAILABLE = "unavailable"  # retryable HTTP status or network error, retries used up
+FAILURE_API = "api"                  # non-retryable HTTP error (bad key, unknown model, bad request)
+FAILURE_SCHEMA = "schema"            # the model answered, but not in the required schema (model behaviour)
+INFRASTRUCTURE_FAILURES = frozenset({FAILURE_QUOTA, FAILURE_UNAVAILABLE, FAILURE_API})
 
 
 def server_retry_delay(message: str) -> int | None:
     """Seconds the API asked us to wait (google.rpc.RetryInfo), if it said."""
     match = _RETRY_DELAY_RE.search(message)
     return int(float(match.group(1))) if match else None
+
+
+def quota_limit(message: str) -> int | None:
+    """The quota value a 429 reported (google.rpc.QuotaFailure), e.g. 20 requests/day, if it said."""
+    match = _QUOTA_VALUE_RE.search(message)
+    return int(match.group(1)) if match else None
 
 
 @dataclass
@@ -132,15 +148,19 @@ class GeminiClient:
                             f"Gemini quota exhausted for model {self.model_name} (the API says retry in "
                             f"{delay // 3600}h{(delay % 3600) // 60:02d}m). Set FORGE_GEMINI_MODEL to another model "
                             "or enable billing on the Google AI project.",
-                            details={"http_status": 429, "retry_after_seconds": delay},
+                            details={"http_status": 429, "retry_after_seconds": delay, "failure_kind": FAILURE_QUOTA,
+                                     "quota_limit": quota_limit(str(exc))},
                         ) from exc
                     retryable = exc.code in RETRYABLE_STATUS and attempt < self._max_retries - 1
                     if not retryable:
-                        raise LLMError(f"Gemini API error during {step} (HTTP {exc.code}): {exc}") from exc
+                        kind = FAILURE_UNAVAILABLE if exc.code in RETRYABLE_STATUS else FAILURE_API
+                        raise LLMError(f"Gemini API error during {step} (HTTP {exc.code}): {exc}",
+                                       details={"http_status": exc.code, "failure_kind": kind}) from exc
                     time.sleep(min(30.0, 2.0 * 2**attempt))
                 except Exception as exc:  # network errors, timeouts
                     if attempt >= self._max_retries - 1:
-                        raise LLMError(f"Gemini request failed during {step}: {type(exc).__name__}: {exc}") from exc
+                        raise LLMError(f"Gemini request failed during {step}: {type(exc).__name__}: {exc}",
+                                       details={"failure_kind": FAILURE_UNAVAILABLE}) from exc
                     time.sleep(min(30.0, 2.0 * 2**attempt))
             assert response is not None
             latency = (time.perf_counter() - started) * 1000
@@ -165,7 +185,8 @@ class GeminiClient:
                 return schema.model_validate_json(text)
             except ValidationError as exc:
                 if validation_attempt == 1:
-                    raise LLMError(f"Gemini returned output that does not match the {schema.__name__} schema during {step}.") from exc
+                    raise LLMError(f"Gemini returned output that does not match the {schema.__name__} schema during {step}.",
+                                   details={"failure_kind": FAILURE_SCHEMA}) from exc
                 contents = (
                     f"{prompt}\n\nYour previous response did not match the required JSON schema. "
                     f"Validation errors: {exc.errors()[:5]}. Respond again with valid JSON only."
