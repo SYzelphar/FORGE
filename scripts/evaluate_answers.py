@@ -21,7 +21,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 import threading
 import time
@@ -36,6 +35,7 @@ from app.core.logging import configure_logging
 from app.core.utils import utc_now
 from app.evaluation.answer_eval import SYSTEMS, EvalInterrupted, evaluate_system, summarise
 from app.evaluation.answer_progress import ProgressStore, progress_path, run_slug
+from app.evaluation.run_environment import run_environment
 from app.evaluation.retrieval_eval import load_dataset, resolve_expected
 from app.llm.client import FAILURE_API, FAILURE_QUOTA, get_llm_client
 from app.models import repository_store as store
@@ -65,19 +65,6 @@ def pick_questions(dataset: dict, limit: int) -> list[dict]:
 
 def _fmt(value: object) -> str:
     return "—" if value is None else str(value)
-
-
-def run_environment() -> dict:
-    """Settings that change answers, plus the commit, so every table can be traced to the code that made it."""
-    settings = get_settings()
-    try:
-        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True,
-                                text=True, timeout=10).stdout.strip() or None
-    except (OSError, subprocess.SubprocessError):
-        commit = None
-    keys = ("gemini_model", "agent_search_mode", "retrieval_code_first", "ask_fast_path", "fast_path_top_k",
-            "max_research_rounds", "max_tool_calls_per_round", "max_evidence_items", "context_char_budget")
-    return {"commit": commit, **{key: getattr(settings, key) for key in keys}}
 
 
 def _describe(environments: list[dict | None]) -> str:

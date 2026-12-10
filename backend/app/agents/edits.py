@@ -65,6 +65,15 @@ def _locate(file_text: str, snippet: str) -> tuple[int, int] | str:
 
 def check_edits(path: str, file_text: str, edits: list[tuple[str, str, str]]) -> list[EditCheck]:
     """Apply (original, replacement, explanation) edits to one file in order; one diff per edit."""
+    return apply_edits(path, file_text, edits)[1]
+
+
+def apply_edits(path: str, file_text: str, edits: list[tuple[str, str, str]]) -> tuple[str, list[EditCheck]]:
+    """Like check_edits, but also returns the file text with every applicable edit applied.
+
+    FORGE itself never writes this text anywhere; the debugging evaluation applies it to a throwaway copy
+    to test whether a proposed fix works.
+    """
     results: list[EditCheck] = []
     current = file_text
     for original, replacement, explanation in edits:
@@ -92,4 +101,4 @@ def check_edits(path: str, file_text: str, edits: list[tuple[str, str, str]]) ->
             continue
         results.append(EditCheck(path, True, None, start_line, end_line, diff, explanation))
         current = replaced
-    return results
+    return current, results
