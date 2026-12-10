@@ -9,7 +9,7 @@ Nothing is estimated or illustrative unless it says so. Raw outputs live in `doc
 | Embedding model | `BAAI/bge-small-en-v1.5` (384-dim) |
 | Reranker | `BAAI/bge-reranker-base` (cross-encoder), top-30 candidates reranked |
 | First-stage pool | 50 candidates per retriever, RRF k = 60 |
-| Runs | development set: `--tag baseline` (2026-12-06), reproduced as `requests_off` and measured with the code-first rule as `requests_code_first` (2026-12-08); held-out set: `httpx_off` and `httpx_code_first` (2026-12-08) |
+| Runs | development set: `--tag baseline` (2026-12-06), reproduced as `requests_off` and measured with the code-first rule as `requests_code_first` (2026-12-08); held-out set: `httpx_off` and `httpx_code_first` (2026-12-08); answer evaluation on `gemini-3.7-flash` (2026-12-10, §7) |
 
 ## 1. Dataset
 
@@ -149,8 +149,8 @@ is guaranteed, not observed luck (§4.6).
    code). The crowding is a property of code repositories, not of `requests`. The cost is real: with the
    rule on, tests almost vanish from the top-5 (98% code), so when a test is the most useful context, the
    agent sees it later or not at all. Queries that mention tests, docs or examples are exempt, which keeps
-   test generation's "tests for X" search intact. Whether answers get better or worse end to end is for the
-   answer evaluation (§7) to measure.
+   test generation's "tests for X" search intact. Whether answers get better or worse end to end is still
+   open: the answer evaluation (§7) ran with the rule on only.
 
 ## 4b. Why code retrieval scores lower than document retrieval
 
@@ -179,7 +179,8 @@ These MRR figures should not be compared with document-QA retrieval numbers. The
   held-out httpx set checks both: the code-first gain held up (+0.144), and the router's overall edge did
   not (§4.4).
 * **The metrics cannot show code-first's cost** (§4.6): tests and docs are never relevant by
-  construction. Its effect on answers is left to the answer evaluation.
+  construction, and the answer evaluation (§7) ran with the rule on only, so its effect on answers is
+  unmeasured.
 * **Two repositories, one language, 74 questions, one author.** On 34 to 40 questions, one question moves
   MRR by up to 0.03, so differences under about 0.05 are not meaningful. Both repositories are Python HTTP
   clients. A TypeScript repository would also exercise the JS/TS extractor, which no retrieval
@@ -205,16 +206,64 @@ Everything except embedding (extraction, scanning, Tree-sitter parsing, SQLite w
 resolution, FAISS and BM25 builds) took **0.40 s** for `requests`. Embedding dominates and scales linearly
 with the number of chunks.
 
-## 7. Answer quality and agent workflow (**not completed**)
+## 7. Answer quality and agent workflow (`gemini-3.7-flash`, 2026-12-10)
 
-`scripts/evaluate_answers.py` compares a **direct-RAG baseline** (retrieve top-8 → one answer call) with the
-**LangGraph workflow** on 10 labelled + 3 unanswerable questions. It measures grounded citations,
-citation precision, judge-supported claims, deterministic check errors, acknowledgement of unanswerable
-questions, tool-call validity, research rounds, LLM calls, tokens and latency.
+`scripts/evaluate_answers.py` compares a **direct-RAG baseline** (auto retrieval, top-8 → one answer call →
+one judge call) with the **LangGraph workflow** (planner, tools, drafter, verifier; up to 3 rounds) on the
+`requests` index. Questions: the first 4 semantic, 3 keyword and 3 error-message questions of the
+development set, plus the 3 unanswerable ones (13 in total). Both systems use the same model, the same
+retrieval (code-first on) and the same judge prompt.
 
-**Status: not completed; no numbers.** The API key is on Gemini's free tier: **20 requests per day and 5
-per minute per model** (the per-minute value was reported by the API itself in a 429). One full run needs
-about 80–100 calls (baseline 2 per question, workflow 3–9), so it cannot finish in a day.
+* **grounded**: at least one cited evidence item overlaps a labelled location.
+* **citation precision**: of all evidence items cited by claims, the share that overlap a labelled location.
+  Like the retrieval metrics, tests and docs never count, and a correct citation of a caller or helper
+  counts as a miss.
+* **supported**: the share of claims the LLM judge marks supported.
+* **check errors**: deterministic failures (unknown evidence ids, a fact or inference with no citation,
+  paths or lines that do not exist).
+
+Run: 26 units, 67 LLM calls, **412,289 tokens**, 334 s with 3 workers; no API failures, nothing discarded.
+Raw results, including every answer with its claims and verdicts:
+`docs/eval/answer_results_gemini-3.7-flash.{json,md}`.
+
+| Metric | Direct RAG baseline | LangGraph workflow |
+|---|---|---|
+| Grounded (10 answerable) | **10/10** | **10/10** |
+| Citation precision | 0.722 | 0.636 |
+| Claims supported (judge, all 13) | 0.946 | 0.949 |
+| Check errors per answer | 0.00 | 0.15 (2 answers) |
+| Unanswerable acknowledged | 3/3 | 3/3 |
+| Tool-call validity | — | 1.00 |
+| Research rounds (mean) | — | 1.08 |
+| LLM calls per question | 2.0 | 3.2 |
+| Tokens per question | 13,378 | 18,336 |
+| Latency per question | 21.6 s | 39.9 s |
+
+**What it says.**
+
+1. **On these questions the workflow did not answer better than the baseline.** Both grounded every
+   answerable question, had about 95% of claims supported and declined all three unanswerable ones. The
+   questions are within what one retrieval and one call can answer with this model, so there was little
+   headroom (12 of 13 workflow runs needed one research round).
+2. **The citation-precision gap is not significant.** The workflow was lower on 7 questions, higher on 2,
+   tied on 1 (two-sided sign test p = 0.18). It gathers more evidence (11.2 items per answer vs 8.0) through
+   its tools, and cites about as many items (3.6 vs 3.4), including callers and helpers that the strict
+   labels do not count.
+3. **Both check errors have the same cause, and neither is a hallucination.** On two unanswerable questions
+   the workflow correctly said the feature does not exist, but wrote that as a `fact` claim with no
+   citation. The verifier flags every uncited fact, and the judge marks it unsupported. An absence claim
+   cannot cite evidence; the claim schema has no kind for "searched and not found". That is a gap in the
+   schema, not in the answer.
+4. **The workflow costs more:** 1.6× the LLM calls, 1.4× the tokens and 1.8× the latency. On u01 it did a
+   second round looking for something that is not there (44k tokens vs 12k for the baseline).
+5. **What this does not test.** These are lookup questions. The workflow's distinct features (stack-trace
+   mapping, verified diffs, review classification, test generation, bounded re-research) are not exercised
+   by them. Harder multi-hop questions, a different model or the debug/review tasks could show a different
+   result; none was measured.
+
+**Limits.** 13 questions on the development repository, one model, one run (no repeat to measure variance).
+The judge is the same model as the writer. With the rule always on, this run does not measure code-first's
+cost either (§4.6). Gold labels are implementation code only, as in §1.
 
 **Protocol (since 2026-12-08), built so that quota limits and outages cannot bias the result:**
 
@@ -232,8 +281,9 @@ about 80–100 calls (baseline 2 per question, workflow 3–9), so it cannot fin
 **Attempts.** On 2026-12-06 a run was stopped deliberately because the old script could not resume. On
 2026-12-08 the resumable run on `gemini-3.7-flash` was stopped after Google's capacity errors: of 16 calls,
 13 returned 503 ("high demand") or 504 and 2 succeeded. The harness marked the affected unit interrupted,
-and nothing was scored or saved, as designed. It can finish with billing enabled, or over several days on
-one model.
+and nothing was scored or saved, as designed. The free tier (20 requests per day and 5 per minute per
+model) could not fit a run of about 70–100 calls in one day. On 2026-12-10 billing was enabled on the
+project and the complete run above finished in one go.
 
 ### One live investigation (a smoke test, not an evaluation)
 
@@ -261,7 +311,7 @@ backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10         
 backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --report   # rebuild the tables, no API calls
 ```
 
-Known bias to report alongside future results: the claim judge is the same model family as the writer.
+Known bias, reported with the results above: the claim judge is the same model as the writer.
 
 ## 8. Software tests (actual)
 

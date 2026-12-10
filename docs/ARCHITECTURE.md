@@ -156,4 +156,7 @@ authentication (FORGE is a single-user local tool and binds to 127.0.0.1).
 * No incremental indexing: re-indexing rebuilds everything.
 * Background jobs live in the process and are marked failed after a restart.
 * Test generation and execution support Python targets only.
-* Answer-quality evaluation needs an API key and has not been run (see `EVALUATION.md` §7).
+* Claims have no kind for "searched and not found", so a correct "this does not exist" answer is flagged
+  as an uncited fact (seen twice in `EVALUATION.md` §7).
+* The answer evaluation covers 13 lookup questions on one model; on them the workflow did not beat a
+  direct-RAG baseline (`EVALUATION.md` §7).

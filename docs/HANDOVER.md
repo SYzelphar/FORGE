@@ -1,5 +1,11 @@
 # Handover
 
+## 2026-12-10
+- **Done:** answer evaluation completed on `gemini-3.7-flash` after billing was enabled (13 questions, 67 calls, 412k tokens, no API failures). Baseline and workflow tie on quality (both 10/10 grounded, ~95% supported, 3/3 unanswerable declined); the workflow costs 1.4× the tokens. Written up in EVALUATION §7.
+- **Broken / risky:** the claim schema has no "not found" kind, so correct absence answers count as uncited facts.
+- **Next:** a "not found" claim kind; harder multi-hop or debug questions for a second answer run; Docker Compose launch; README screenshots; TypeScript held-out set.
+- **Do not touch:** both datasets' labels; `.env`; the saved answer results (`docs/eval/answer_*`).
+
 ## 2026-12-09
 - **Done:** removed the engineering handbook (Markdown chapters, PDF, generator script and its two dev dependencies) from the repository. ADR-017 is marked withdrawn; the README links ARCHITECTURE, DECISIONS and EVALUATION instead.
 - **In progress:** answer eval still paused, with no units scored (model/billing choice pending).
