@@ -143,8 +143,12 @@ def planner(state: InvestigationState, ctx: AgentContext) -> dict[str, Any]:
         tools=describe_tools(),
         max_calls=ctx.settings.max_tool_calls_per_round,
     )
+    direct = task.direct_plan(state, ctx)
     try:
-        plan = ctx.llm.generate_structured(system=SYSTEM_PROMPT, prompt=prompt, schema=PlanOutput, step="planner", usage=ctx.usage)
+        if direct is not None:
+            plan = direct  # deterministic plan (fast path, ADR-025): no LLM call
+        else:
+            plan = ctx.llm.generate_structured(system=SYSTEM_PROMPT, prompt=prompt, schema=PlanOutput, step="planner", usage=ctx.usage)
     except LLMError as exc:
         # Degrade gracefully: a keyword+semantic search for the request still gathers useful evidence.
         ctx.events.emit("planner", "warning", f"LLM planning failed ({exc.message}); using a fallback plan", {"phase": "planning"})

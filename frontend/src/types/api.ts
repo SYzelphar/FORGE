@@ -132,7 +132,7 @@ export interface Evidence {
 
 export interface Claim {
   statement: string;
-  kind: "fact" | "inference" | "hypothesis";
+  kind: "fact" | "inference" | "hypothesis" | "absence";
   evidence_ids: string[];
   verdict: "supported" | "partially_supported" | "unsupported" | null;
   verdict_explanation: string | null;

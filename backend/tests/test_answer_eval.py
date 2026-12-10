@@ -15,7 +15,7 @@ from app.evaluation.answer_progress import ProgressStore, progress_path
 from app.evaluation.metrics import Location
 from tests.fakes import ScriptedLLM, evidence_ids_for
 
-CLAIM = re.compile(r"^\d+\. \[(fact|inference|hypothesis)\]", re.M)
+CLAIM = re.compile(r"^\d+\. \[(fact|inference|hypothesis|absence)\]", re.M)
 
 
 def _llm(**overrides) -> ScriptedLLM:
@@ -58,12 +58,13 @@ def test_evaluate_question_scores_both_systems(sample_repo_id: str) -> None:
 
 def test_quota_hit_absorbed_by_the_workflow_is_not_scored(sample_repo_id: str) -> None:
     facts = RepoFacts.load(sample_repo_id)
-    # On its own the workflow survives a planner failure (fallback plan) and still "completes"...
-    absorbed = run_workflow(_llm(PlanOutput=_fails("quota")), sample_repo_id, "sample-shop", QUESTION["query"])
+    # On its own the workflow survives a judge failure (claims left unjudged) and still "completes"...
+    # (the judge, not the planner: with the ask fast path the planner makes no LLM call, ADR-025)
+    absorbed = run_workflow(_llm(JudgeOutput=_fails("quota")), sample_repo_id, "sample-shop", QUESTION["query"])
     assert absorbed["final"]["status"] == "completed"
     # ...so the harness must notice: that answer was produced by a degraded system, not measured.
     with pytest.raises(EvalInterrupted) as raised:
-        evaluate_system("workflow", _llm(PlanOutput=_fails("quota")), sample_repo_id, "sample-shop", QUESTION, GOLD, facts)
+        evaluate_system("workflow", _llm(JudgeOutput=_fails("quota")), sample_repo_id, "sample-shop", QUESTION, GOLD, facts)
     assert raised.value.kind == "quota"
 
 

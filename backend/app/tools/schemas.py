@@ -80,6 +80,7 @@ class PlannedToolCall(BaseModel):
     tool: ToolName
     reason: str = Field(default="", description="Why this call helps the investigation")
     query: str | None = Field(default=None, description="search_code: natural language or keywords")
+    top_k: int | None = Field(default=None, description="search_code: number of results, 1-12 (default 6)")
     name: str | None = Field(default=None, description="find_symbol / find_callers: function, class or method name")
     path: str | None = Field(default=None, description="read_file_range / get_file_outline / get_file_dependencies")
     start_line: int | None = None

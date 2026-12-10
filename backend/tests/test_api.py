@@ -134,7 +134,8 @@ def test_investigation_runs_and_streams_events(client: TestClient, uploaded_repo
     finished = client.get(f"/api/investigations/{inv_id}").json()
     assert finished["status"] == "completed", finished.get("error")
     assert finished["result"]["confidence"]["level"] == "high"
-    assert finished["metrics"]["llm_calls"] == 3 and finished["metrics"]["tool_calls"] >= 1
+    # ask uses the fast path by default (ADR-025): the planner makes no LLM call, so draft + judge = 2.
+    assert finished["metrics"]["llm_calls"] == 2 and finished["metrics"]["tool_calls"] >= 1
     history = client.get(f"/api/repositories/{repo_id}/investigations").json()
     assert history[0]["id"] == inv_id and history[0]["confidence"] == "high"
 

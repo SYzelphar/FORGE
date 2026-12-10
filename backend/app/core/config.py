@@ -86,6 +86,12 @@ class Settings(BaseSettings):
 
     # --- Agent workflow -------------------------------------------------------------------------
     max_research_rounds: int = 3
+    # Fast path for questions (ADR-025): the planner skips its LLM call and plans one direct search
+    # (top 8, like the direct-RAG baseline). Verification and re-research are unchanged, so the loop
+    # still runs when the first draft fails checks. Added after the 2026-12-10 answer evaluation showed
+    # the planned workflow tied the baseline on lookup questions at 1.4x the tokens.
+    ask_fast_path: bool = True
+    fast_path_top_k: int = 8
     max_tool_calls_per_round: int = 8
     max_evidence_items: int = 16
     context_char_budget: int = 28_000

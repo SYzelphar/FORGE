@@ -1,7 +1,7 @@
 """Deterministic verification shared by all tasks (ADR-012), plus the confidence rule.
 
 These checks need no LLM and cannot be argued with:
-* every cited evidence id exists, and every fact/inference cites something;
+* every cited evidence id exists, and every fact/inference cites something (absence claims may not);
 * every file path mentioned in the response exists in the repository, and any line numbers given are
   inside that file;
 * identifiers written in `backticks` appear somewhere in the evidence or the symbol table
@@ -41,6 +41,9 @@ def check_claim_citations(claims: list[Any], evidence_ids: set[str]) -> list[Iss
         unknown = [eid for eid in claim.evidence_ids if eid not in evidence_ids]
         if unknown:
             issues.append(Issue("citation", "error", f"Claim {index} cites unknown evidence {', '.join(unknown)}."))
+        # WHY: "absence" is deliberately exempt: a correct "X is not in the retrieved code" has nothing to
+        # cite. Before the kind existed, such answers were written as uncited facts and flagged here
+        # (EVALUATION §7, 2026-12-10).
         if claim.kind in ("fact", "inference") and not claim.evidence_ids:
             issues.append(Issue("citation", "error", f"Claim {index} is stated as a {claim.kind} but cites no evidence."))
     return issues

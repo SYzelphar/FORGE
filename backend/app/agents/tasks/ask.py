@@ -6,7 +6,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.agents.tasks.base import Claim, TaskProfile
+from app.agents.tasks.base import Claim, PlanOutput, TaskProfile
+from app.tools.schemas import PlannedToolCall, ToolName
 
 
 class AnswerDraft(BaseModel):
@@ -28,6 +29,21 @@ class AskTask(TaskProfile):
 
     def request_text(self, request: dict[str, Any]) -> str:
         return request["question"]
+
+    def direct_plan(self, state: Any, ctx: Any) -> PlanOutput | None:
+        # WHY: on lookup questions an LLM-planned first round added cost but not quality (EVALUATION §7,
+        # ADR-025). One direct search is the first round; the verifier's follow-up calls still drive
+        # further rounds when the draft fails a check, so multi-step questions can still escalate.
+        if not ctx.settings.ask_fast_path:
+            return None
+        question = self.request_text(state["request"])
+        return PlanOutput(
+            understanding="Fast path: search the repository for the question, then draft and verify.",
+            steps=["Search the repository for the question.", "Draft an answer from the results.",
+                   "Verify every claim; research further only if a check fails."],
+            tool_calls=[PlannedToolCall(tool=ToolName.SEARCH_CODE, query=question[:500],
+                                        top_k=ctx.settings.fast_path_top_k, reason="fast path: direct search")],
+        )
 
     def draft_instructions(self, state: Any) -> str:
         return (

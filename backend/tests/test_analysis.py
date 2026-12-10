@@ -108,6 +108,14 @@ def test_citation_and_reference_checks() -> None:
     assert check_text_references("see [E1, E9]", {"E1"})[0].message.endswith("E9.")
 
 
+def test_absence_claims_may_cite_nothing_but_not_unknown_evidence() -> None:
+    # A correct "not in the retrieved code" answer has nothing to point at (EVALUATION §7, ADR-025).
+    assert check_claim_citations([Claim(statement="No retrieved code caches responses on disk.", kind="absence")], {"E1"}) == []
+    assert check_claim_citations([Claim(statement="Closest match is atomic_open.", kind="absence", evidence_ids=["E1"])], {"E1"}) == []
+    issues = check_claim_citations([Claim(statement="x", kind="absence", evidence_ids=["E9"])], {"E1"})
+    assert len(issues) == 1 and "unknown evidence E9" in issues[0].message
+
+
 def test_path_and_identifier_checks() -> None:
     paths = {"shopapp/cart.py", "shopapp/api.py"}
     issues, unknown = check_path_mentions("In cart.py:21 and shopapp/api.py:999 and auth/missing.py", paths, {"shopapp/cart.py": 31, "shopapp/api.py": 23})

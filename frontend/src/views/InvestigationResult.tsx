@@ -10,6 +10,9 @@ import { GeneratedTestPanel } from "./GeneratedTestPanel";
 
 type Open = (id: string) => void;
 
+// "absence" reads better to a user as what it means: the thing asked about was not in the searched code.
+const CLAIM_KIND_LABEL: Record<Claim["kind"], string> = { fact: "fact", inference: "inference", hypothesis: "hypothesis", absence: "not found" };
+
 function Citations({ ids, onEvidence, known }: { ids: string[]; onEvidence: Open; known: Set<string> }) {
   return (
     <>
@@ -59,7 +62,7 @@ function ClaimsList({ claims, onEvidence, known }: { claims: Claim[]; onEvidence
                   {claim.statement} <Citations ids={claim.evidence_ids} onEvidence={onEvidence} known={known} />
                 </p>
                 <p className="mt-0.5 text-2xs text-ash-500">
-                  <span className="font-semibold tracking-wide uppercase">{claim.kind}</span>
+                  <span className="font-semibold tracking-wide uppercase">{CLAIM_KIND_LABEL[claim.kind] ?? claim.kind}</span>
                   {" · "}
                   <span className={temperText[state]}>{verdictLabel(claim.verdict)}</span>
                   {claim.verdict_explanation && <span> — {claim.verdict_explanation}</span>}

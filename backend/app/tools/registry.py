@@ -44,8 +44,8 @@ class ToolSpec:
 TOOLS: dict[ToolName, ToolSpec] = {
     ToolName.SEARCH_CODE: ToolSpec(
         SearchCodeArgs, repo_tools.search_code,
-        "Hybrid semantic + keyword search over code chunks. Args: query.",
-        lambda c: {"query": c.query},
+        "Hybrid semantic + keyword search over code chunks. Args: query, optional top_k (1-12).",
+        lambda c: {"query": c.query, **({"top_k": c.top_k} if c.top_k is not None else {})},
     ),
     ToolName.FIND_SYMBOL: ToolSpec(
         FindSymbolArgs, repo_tools.find_symbol,

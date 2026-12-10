@@ -30,7 +30,10 @@ if TYPE_CHECKING:
 
 class Claim(BaseModel):
     statement: str
-    kind: Literal["fact", "inference", "hypothesis"]
+    # "absence" = something asked about is not in the retrieved evidence. It is the one kind that may cite
+    # nothing: absence has no line to point at (ADR-025). It is scoped to what was searched, never to
+    # the whole repository.
+    kind: Literal["fact", "inference", "hypothesis", "absence"]
     evidence_ids: list[str] = Field(default_factory=list, description="Evidence ids such as E1 that support it")
 
 
@@ -91,6 +94,10 @@ class TaskProfile:
 
     def intake(self, state: InvestigationState, ctx: AgentContext) -> IntakeResult:
         return IntakeResult()
+
+    def direct_plan(self, state: InvestigationState, ctx: AgentContext) -> PlanOutput | None:
+        """A deterministic plan that replaces the LLM planner, or None to plan with the LLM (default)."""
+        return None
 
     def draft_instructions(self, state: InvestigationState) -> str:
         raise NotImplementedError

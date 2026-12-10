@@ -22,14 +22,16 @@ from app.tools.repo_tools import ToolContext
 from tests.fakes import ScriptedLLM, all_evidence_ids, evidence_ids_for
 
 
-def _run(repo_id: str, request: dict[str, Any], llm: ScriptedLLM) -> tuple[dict[str, Any], MemoryEventSink, UsageTracker]:
+def _run(repo_id: str, request: dict[str, Any], llm: ScriptedLLM, *, fast_path: bool = False) -> tuple[dict[str, Any], MemoryEventSink, UsageTracker]:
+    # Most tests here exercise the LLM-planned workflow, so the ask fast path (ADR-025) is off unless a
+    # test turns it on.
     events, usage = MemoryEventSink(), UsageTracker()
     context = AgentContext(
         llm=llm,
         tools=ToolContext(repo_id=repo_id, source_root=repo_source_dir(repo_id), search_mode=RetrievalMode.HYBRID),
         events=events,
         usage=usage,
-        settings=get_settings(),
+        settings=get_settings().model_copy(update={"ask_fast_path": fast_path}),
     )
     state = run_graph({"investigation_id": "inv_test", "repo_id": repo_id, "repo_name": "sample-shop",
                        "task_type": request["task_type"], "request": request}, context)
@@ -40,7 +42,7 @@ def _plan(*calls: dict[str, Any]) -> PlanOutput:
     return PlanOutput(understanding="test plan", steps=["look"], tool_calls=list(calls))
 
 
-_CLAIM_LINE = re.compile(r"^\d+\. \[(fact|inference|hypothesis)\]", re.MULTILINE)
+_CLAIM_LINE = re.compile(r"^\d+\. \[(fact|inference|hypothesis|absence)\]", re.MULTILINE)
 
 
 def _all_supported(prompt: str) -> JudgeOutput:
@@ -77,6 +79,46 @@ def test_ask_happy_path_produces_grounded_answer(sample_repo_id: str) -> None:
     assert usage.summary()["llm_calls"] == 3
     # The system prompt tells the model repository content is untrusted data.
     assert "untrusted" in llm.calls[0]["system"]
+
+
+def _cart_draft(prompt: str) -> dict[str, Any]:
+    cart = evidence_ids_for(prompt, "shopapp/cart.py")
+    assert cart, "the direct search must have retrieved cart.py"
+    return {"answer_markdown": f"Discounts are applied in shopapp/cart.py [{cart[0]}].",
+            "claims": [{"statement": "Cart.apply_discount applies the discount", "kind": "fact", "evidence_ids": [cart[0]]}],
+            "insufficient_evidence": False, "missing_information": []}
+
+
+def test_ask_fast_path_skips_the_llm_planner(sample_repo_id: str) -> None:
+    # No PlanOutput script: if the planner called the LLM, ScriptedLLM would fail the run.
+    llm = ScriptedLLM({"AnswerDraft": _cart_draft, "JudgeOutput": _all_supported})
+    state, events, usage = _run(sample_repo_id, {"task_type": "ask", "question": "Where are discounts applied?"}, llm, fast_path=True)
+    final = state["final"]
+    assert final["status"] == "completed" and final["confidence"]["level"] == "high", final["confidence"]
+    assert [c["schema"] for c in llm.calls] == ["AnswerDraft", "JudgeOutput"] and usage.summary()["llm_calls"] == 2
+    assert final["plan"]["understanding"].startswith("Fast path")
+    first = final["tool_calls"][0]
+    assert first["tool"] == "search_code" and first["args"]["top_k"] == get_settings().fast_path_top_k
+    # The UI's activity line still shows every station.
+    assert [e["node"] for e in events.events if e["event_type"] == "node_start"][:3] == ["intake", "planner", "researcher"]
+
+
+def test_ask_fast_path_still_reinvestigates_when_verification_fails(sample_repo_id: str) -> None:
+    judged = {"n": 0}
+
+    def judge(prompt: str) -> JudgeOutput:
+        judged["n"] += 1
+        if judged["n"] == 1:  # first draft rejected, with a follow-up the direct search did not make
+            return JudgeOutput(verdicts=[{"claim_index": 1, "verdict": "unsupported", "explanation": "not shown"}],
+                               missing_information=["the discount code"],
+                               follow_up_tool_calls=[{"tool": "find_symbol", "name": "apply_discount"}])
+        return _all_supported(prompt)
+
+    llm = ScriptedLLM({"AnswerDraft": _cart_draft, "JudgeOutput": judge})
+    state, _, _ = _run(sample_repo_id, {"task_type": "ask", "question": "Where are discounts applied?"}, llm, fast_path=True)
+    final = state["final"]
+    assert final["rounds"] == 2 and final["confidence"]["level"] == "high"
+    assert [c["tool"] for c in final["tool_calls"]] == ["search_code", "find_symbol"]
 
 
 def test_unsupported_claims_trigger_bounded_reinvestigation(sample_repo_id: str) -> None:
