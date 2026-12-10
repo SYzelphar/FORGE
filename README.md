@@ -7,7 +7,7 @@ It answers questions, diagnoses bugs from stack traces (with fixes as verified d
 automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
 only inside a Docker sandbox and only when you approve.
 
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (24 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (25 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## Status (what is verified, honestly)
@@ -19,7 +19,7 @@ only inside a Docker sandbox and only when you approve.
 | LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 122 automated tests (scripted LLM double) and in the UI |
 | Live Gemini answers | ✅ verified with one real investigation (`gemini-3.7-flash`: high confidence, 6/6 claims supported) — a smoke test, not an evaluation |
 | Docker sandbox execution | ✅ verified live (Docker Desktop 29.10.1): 10/10 escape attempts blocked, timeout kill, generated and existing tests run end to end (`scripts/verify_sandbox.py`, EVALUATION §8) |
-| Answer-quality evaluation | ✅ run on 13 questions (`gemini-3.7-flash`): both the direct-RAG baseline and the workflow grounded 10/10 answers and declined 3/3 unanswerable ones; the workflow did **not** beat the baseline on these lookup questions and cost 1.4× the tokens (EVALUATION §7) |
+| Answer-quality evaluation | ✅ two runs on 13 questions (`gemini-3.7-flash`): the direct-RAG baseline and the workflow both grounded 10/10 answers and declined 3/3 unanswerable ones, so the workflow does **not** beat the baseline on lookup questions. After v1 showed it cost 1.4× the tokens, a fast path brought it to the baseline's cost with its verifier kept (EVALUATION §7, ADR-025) |
 
 ## Requirements
 

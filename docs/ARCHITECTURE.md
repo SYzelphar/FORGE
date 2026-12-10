@@ -82,7 +82,7 @@ any node that sets state["error"] → finalizer
 | Node | Kind | Reads | Writes |
 |---|---|---|---|
 | intake | deterministic | request | signals (stack frames, AST findings, test target), seed evidence, seed calls |
-| planner | LLM → `PlanOutput` | request, signals | plan, pending tool calls (seed + planned, deduplicated, capped) |
+| planner | LLM → `PlanOutput` (ask: deterministic fast path, one direct search, no LLM call; ADR-025) | request, signals | plan, pending tool calls (seed + planned, deduplicated, capped) |
 | researcher | deterministic | pending calls | evidence (E1…En, merged, capped), executed calls (ok/rejected), round + 1 |
 | drafter | LLM → task schema | evidence context, earlier verifier issues | draft |
 | verifier | deterministic + LLM judge | draft, evidence, repository facts | issues, verdicts, follow-up calls, `needs_more_research` |
@@ -156,7 +156,6 @@ authentication (FORGE is a single-user local tool and binds to 127.0.0.1).
 * No incremental indexing: re-indexing rebuilds everything.
 * Background jobs live in the process and are marked failed after a restart.
 * Test generation and execution support Python targets only.
-* Claims have no kind for "searched and not found", so a correct "this does not exist" answer is flagged
-  as an uncited fact (seen twice in `EVALUATION.md` §7).
-* The answer evaluation covers 13 lookup questions on one model; on them the workflow did not beat a
-  direct-RAG baseline (`EVALUATION.md` §7).
+* The answer evaluation covers 13 lookup questions on one model; on them the workflow matches a
+  direct-RAG baseline rather than beating it (`EVALUATION.md` §7). With the ask fast path, questions about
+  flow or impact rely on the verifier, not the planner, to request caller and dependency tracing (ADR-025).

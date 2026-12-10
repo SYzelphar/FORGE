@@ -9,7 +9,7 @@ Nothing is estimated or illustrative unless it says so. Raw outputs live in `doc
 | Embedding model | `BAAI/bge-small-en-v1.5` (384-dim) |
 | Reranker | `BAAI/bge-reranker-base` (cross-encoder), top-30 candidates reranked |
 | First-stage pool | 50 candidates per retriever, RRF k = 60 |
-| Runs | development set: `--tag baseline` (2026-12-06), reproduced as `requests_off` and measured with the code-first rule as `requests_code_first` (2026-12-08); held-out set: `httpx_off` and `httpx_code_first` (2026-12-08); answer evaluation on `gemini-3.7-flash` (2026-12-10, §7) |
+| Runs | development set: `--tag baseline` (2026-12-06), reproduced as `requests_off` and measured with the code-first rule as `requests_code_first` (2026-12-08); held-out set: `httpx_off` and `httpx_code_first` (2026-12-08); answer evaluation on `gemini-3.7-flash`: v1 (2026-12-10) and v2 (2026-12-11, §7) |
 
 ## 1. Dataset
 
@@ -206,13 +206,22 @@ Everything except embedding (extraction, scanning, Tree-sitter parsing, SQLite w
 resolution, FAISS and BM25 builds) took **0.40 s** for `requests`. Embedding dominates and scales linearly
 with the number of chunks.
 
-## 7. Answer quality and agent workflow (`gemini-3.7-flash`, 2026-12-10)
+## 7. Answer quality and agent workflow (`gemini-3.7-flash`, two runs)
 
 `scripts/evaluate_answers.py` compares a **direct-RAG baseline** (auto retrieval, top-8 → one answer call →
 one judge call) with the **LangGraph workflow** (planner, tools, drafter, verifier; up to 3 rounds) on the
 `requests` index. Questions: the first 4 semantic, 3 keyword and 3 error-message questions of the
 development set, plus the 3 unanswerable ones (13 in total). Both systems use the same model, the same
 retrieval (code-first on) and the same judge prompt.
+
+Two runs on the same 13 questions:
+
+* **v1 (2026-12-10)**: the workflow as first built, with an LLM planner on every question.
+* **v2 (2026-12-11, `--tag v2`, commit `b3cf772`)**: after two changes made *because of* v1 (ADR-025):
+  an `absence` claim kind for "not in the retrieved code" answers, and a fast path for questions. On the fast
+  path the planner skips its LLM call and plans one direct top-8 search; verification and follow-up
+  research are unchanged. The baseline changed only through the shared prompt text that defines claim
+  kinds.
 
 * **grounded**: at least one cited evidence item overlaps a labelled location.
 * **citation precision**: of all evidence items cited by claims, the share that overlap a labelled location.
@@ -222,48 +231,55 @@ retrieval (code-first on) and the same judge prompt.
 * **check errors**: deterministic failures (unknown evidence ids, a fact or inference with no citation,
   paths or lines that do not exist).
 
-Run: 26 units, 67 LLM calls, **412,289 tokens**, 334 s with 3 workers; no API failures, nothing discarded.
-Raw results, including every answer with its claims and verdicts:
-`docs/eval/answer_results_gemini-3.7-flash.{json,md}`.
+v1: 26 units, 67 LLM calls, **412,289 tokens**, 334 s with 3 workers. v2: 26 units, 52 LLM calls,
+**339,122 tokens**, 280 s. No API failures in either run, nothing discarded. Raw results, including every
+answer with its claims and verdicts: `docs/eval/answer_results_gemini-3.7-flash.{json,md}` (v1) and
+`answer_results_gemini-3.7-flash_v2.{json,md}` (v2, with the settings and commit stored per unit).
 
-| Metric | Direct RAG baseline | LangGraph workflow |
-|---|---|---|
-| Grounded (10 answerable) | **10/10** | **10/10** |
-| Citation precision | 0.722 | 0.636 |
-| Claims supported (judge, all 13) | 0.946 | 0.949 |
-| Check errors per answer | 0.00 | 0.15 (2 answers) |
-| Unanswerable acknowledged | 3/3 | 3/3 |
-| Tool-call validity | — | 1.00 |
-| Research rounds (mean) | — | 1.08 |
-| LLM calls per question | 2.0 | 3.2 |
-| Tokens per question | 13,378 | 18,336 |
-| Latency per question | 21.6 s | 39.9 s |
+| Metric | Baseline v1 | Workflow v1 | Baseline v2 | Workflow v2 |
+|---|---|---|---|---|
+| Grounded (10 answerable) | **10/10** | **10/10** | **10/10** | **10/10** |
+| Citation precision | 0.722 | 0.636 | 0.689 | 0.661 |
+| Claims supported (judge, all 13) | 0.946 | 0.949 | 0.981 | **1.000** |
+| Check errors per answer | 0.00 | 0.15 (2 answers) | 0.00 | 0.08 (1 answer) |
+| Unanswerable acknowledged | 3/3 | 3/3 | 3/3 | 3/3 |
+| Tool-call validity | — | 1.00 | — | 1.00 |
+| Research rounds (mean) | — | 1.08 | — | 1.00 |
+| LLM calls per question | 2.0 | 3.2 | 2.0 | **2.0** |
+| Tokens per question | 13,378 | 18,336 | 12,780 | **13,306** |
+| Latency per question (not comparable, see 5) | 21.6 s | 39.9 s | 18.1 s | 32.6 s |
 
 **What it says.**
 
-1. **On these questions the workflow did not answer better than the baseline.** Both grounded every
-   answerable question, had about 95% of claims supported and declined all three unanswerable ones. The
-   questions are within what one retrieval and one call can answer with this model, so there was little
-   headroom (12 of 13 workflow runs needed one research round).
-2. **The citation-precision gap is not significant.** The workflow was lower on 7 questions, higher on 2,
-   tied on 1 (two-sided sign test p = 0.18). It gathers more evidence (11.2 items per answer vs 8.0) through
-   its tools, and cites about as many items (3.6 vs 3.4), including callers and helpers that the strict
-   labels do not count.
-3. **Both check errors have the same cause, and neither is a hallucination.** On two unanswerable questions
-   the workflow correctly said the feature does not exist, but wrote that as a `fact` claim with no
-   citation. The verifier flags every uncited fact, and the judge marks it unsupported. An absence claim
-   cannot cite evidence; the claim schema has no kind for "searched and not found". That is a gap in the
-   schema, not in the answer.
-4. **The workflow costs more:** 1.6× the LLM calls, 1.4× the tokens and 1.8× the latency. On u01 it did a
-   second round looking for something that is not there (44k tokens vs 12k for the baseline).
-5. **What this does not test.** These are lookup questions. The workflow's distinct features (stack-trace
+1. **On lookup questions the workflow answers no better than the baseline, in either run.** Both grounded
+   every answerable question and declined all three unanswerable ones. The questions are within what one
+   retrieval and one call can answer with this model, so there was little headroom.
+2. **v1's cost gap was the planner, and the fast path removed it.** In v1 the workflow used 1.6× the LLM
+   calls and 1.4× the tokens (on u01 it did a second round looking for something that is not there: 44k
+   tokens vs 12k). In v2 it uses the same 2 calls as the baseline and 1.04× its tokens, while keeping the
+   verifier and the bounded re-research that the baseline does not have. No question needed a second round.
+3. **The `absence` kind fixed v1's two check errors.** In v1, on two unanswerable questions the workflow
+   correctly said the feature does not exist but wrote that as an uncited `fact`, which the verifier flags.
+   In v2 all six unanswerable answers (both systems) used `absence`, and the judge supported all six. v2's
+   one remaining error is different: on u02 the model put three ids in one list entry (`"E1, E4, E6"`),
+   which was read as an unknown id. FORGE already accepted that combined form in answer text; claims now
+   accept it too (fixed after the run, not re-measured).
+4. **Citation precision differences are noise.** v1: workflow lower on 7 questions, higher on 2, tied on 1
+   (two-sided sign test p = 0.18). v2: lower on 7, higher on 3 (p = 0.34). The baseline's own score moved
+   by 0.033 between runs with no change to its retrieval, which is the size of the run-to-run noise. The
+   workflow gathers more evidence through its tools (v1: 11.2 items per answer vs 8.0) and cites callers
+   and helpers that the strict labels do not count.
+5. **Latency is not like-for-like in these two runs.** The baseline's time was measured before its judge
+   call, while the workflow's includes its verifier's judge call. The harness now records both
+   (`latency_ms` including the judge, `answer_latency_ms` without), so later runs compare fairly.
+6. **What this does not test.** These are lookup questions. The workflow's distinct features (stack-trace
    mapping, verified diffs, review classification, test generation, bounded re-research) are not exercised
-   by them. Harder multi-hop questions, a different model or the debug/review tasks could show a different
-   result; none was measured.
+   by them. Debugging from stack traces, the task the loop was built for, needs its own evaluation.
 
-**Limits.** 13 questions on the development repository, one model, one run (no repeat to measure variance).
-The judge is the same model as the writer. With the rule always on, this run does not measure code-first's
-cost either (§4.6). Gold labels are implementation code only, as in §1.
+**Limits.** 13 questions on the development repository, one model, one run per configuration. The judge is
+the same model as the writer. With code-first always on, neither run measures its cost (§4.6). Gold labels
+are implementation code only, as in §1. v2 was designed after seeing v1, on the same questions; its
+improvements are in cost and check errors, which do not depend on the labels.
 
 **Protocol (since 2026-12-08), built so that quota limits and outages cannot bias the result:**
 
@@ -307,8 +323,9 @@ failure path).
 
 ```powershell
 backend\.venv\Scripts\python.exe scripts\check_gemini.py
-backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10            # run or resume (~100 requests in total)
-backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --report   # rebuild the tables, no API calls
+backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10            # v1 layout (untagged); run or resume
+backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --tag v2   # a separate run (own files, settings recorded)
+backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --tag v2 --report   # rebuild its tables, no API calls
 ```
 
 Known bias, reported with the results above: the claim judge is the same model as the writer.

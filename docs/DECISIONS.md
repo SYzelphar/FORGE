@@ -574,3 +574,48 @@ benefit.
 **Revisit if.** The answer evaluation shows lower grounded or supported rates with the rule on; users
 asking behaviour questions say they miss tests or examples; or a repository uses test or doc
 conventions the path rules miss.
+
+---
+
+## ADR-025 — An "absence" claim kind, and a fast path for questions
+
+*Dated 2026-12-11.*
+
+**Problem.** The first answer evaluation (EVALUATION §7, v1) found two things. (a) On unanswerable
+questions the workflow correctly said "this does not exist", but the claim schema had only fact,
+inference and hypothesis, so it wrote that as an uncited `fact`. The verifier flags every uncited fact.
+(b) On lookup questions the workflow tied the direct-RAG baseline on quality but used 1.6× the LLM calls
+and 1.4× the tokens. Most of the gap was the planner call, plus extra evidence it gathered.
+
+**Options for (a).**
+1. Exempt answers that report insufficient evidence from the citation check. Too broad: it would also
+   excuse invented, uncited facts inside such answers.
+2. **A claim kind `absence`**: "what was asked about is not in the retrieved evidence". It is the only
+   kind allowed to cite nothing. The judge rules on it: unsupported if any evidence shows the thing, or if
+   the claim reaches beyond the retrieved code ("the repository never does X").
+
+**Options for (b).**
+1. Keep the LLM planner for every question.
+2. **Fast path for `ask`**: the planner skips its LLM call and plans one direct top-8 search, the same
+   evidence the baseline gets. Drafting, verification and follow-up research are unchanged. A draft that
+   fails a check still escalates to more rounds, driven by the judge's follow-up calls.
+3. Classify each question first (keywords or an extra LLM call) and plan only "hard" ones. Keyword rules
+   are brittle, and an extra call spends what the fast path saves.
+4. Drop the workflow for questions and answer like the baseline. That loses the verifier, the bounded
+   re-research and the computed confidence, which are what FORGE adds.
+
+**Choice.** (a) option 2; (b) option 2, on by default (`FORGE_ASK_FAST_PATH`, `FORGE_FAST_PATH_TOP_K` = 8).
+Debug, review and test generation still plan with the LLM: their intake seeds frame reads and targets,
+and the planner adds tracing calls.
+
+**Why.** Both follow the measured cause. In v2 (same 13 questions), all six unanswerable answers used
+`absence` and were judged supported; the workflow's cost fell to the baseline's 2 calls and 1.04× its
+tokens, with quality unchanged (10/10 grounded, 1.000 of claims supported).
+
+**Trade-offs.** A model could label a wrong statement `absence` to avoid citing; the judge still checks it
+against the evidence, but the judge is the same model. Questions about flow or impact ("what calls X")
+lose the planner's first-round `find_callers` / dependency calls and rely on the verifier to ask for
+them. That is unmeasured: the 13 questions are lookups.
+
+**Revisit if.** Multi-step questions answer worse with the fast path on (measure with `--tag` runs on and
+off); or `absence` claims are judged unsupported often, which would mean the kind is being misused.
