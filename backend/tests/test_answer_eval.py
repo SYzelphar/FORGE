@@ -101,3 +101,20 @@ def test_progress_resumes_and_keeps_models_apart(tmp_path: Path) -> None:
     assert rows[0]["workflow"] == {"llm_calls": 3}
     assert ProgressStore(path, model="another-model", dataset="d").load() == {}
     assert json.loads(path.read_text(encoding="utf-8").splitlines()[0])["model"] == "gemini/x 1"
+
+
+def test_run_tags_keep_configurations_apart(tmp_path: Path) -> None:
+    untagged = progress_path(tmp_path, "m")
+    tagged = progress_path(tmp_path, "m", "v2")
+    assert untagged.name == "answer_progress_m.jsonl" and tagged.name == "answer_progress_m_v2.jsonl"
+    ProgressStore(untagged, model="m", dataset="d").append("q1", "baseline", {"llm_calls": 2})
+    v2 = ProgressStore(tagged, model="m", dataset="d", tag="v2")
+    v2.append("q1", "workflow", {"llm_calls": 2})
+    assert set(v2.load()) == {("q1", "workflow")}
+    # Even in one file, a record is only read back by the run (tag) that wrote it.
+    assert ProgressStore(tagged, model="m", dataset="d").load() == {}
+    assert "tag" not in json.loads(untagged.read_text(encoding="utf-8"))
+    # Settings travel with each unit, so a report describes the run, not today's settings.
+    assert v2.environments() == [None]
+    ProgressStore(tagged, model="m", dataset="d", tag="v2", environment={"ask_fast_path": True}).append("q1", "baseline", {})
+    assert v2.environments() == [None, {"ask_fast_path": True}]

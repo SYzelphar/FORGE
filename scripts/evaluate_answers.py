@@ -11,13 +11,17 @@ the interrupted unit is simply run again later (see app/evaluation/answer_eval.p
 
 Writes docs/eval/answer_results_<model>.json and .md from the questions where BOTH systems finished.
 Without an API key it exits with an explanation and runs nothing; results are never estimated.
+
+--tag NAME keeps a run with a different configuration apart (its own progress and results files), e.g.
+    scripts\\evaluate_answers.py --limit 10 --tag v2
+The report records the settings that shape answers and the git commit, so a table can be traced to code.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
+import subprocess
 import sys
 import threading
 import time
@@ -31,7 +35,7 @@ from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.utils import utc_now
 from app.evaluation.answer_eval import SYSTEMS, EvalInterrupted, evaluate_system, summarise
-from app.evaluation.answer_progress import ProgressStore, progress_path
+from app.evaluation.answer_progress import ProgressStore, progress_path, run_slug
 from app.evaluation.retrieval_eval import load_dataset, resolve_expected
 from app.llm.client import FAILURE_API, FAILURE_QUOTA, get_llm_client
 from app.models import repository_store as store
@@ -63,18 +67,46 @@ def _fmt(value: object) -> str:
     return "—" if value is None else str(value)
 
 
-def write_report(model: str, dataset_name: str, rows: list[dict], pending: list[str], total: int) -> dict:
-    slug = re.sub(r"[^A-Za-z0-9._-]", "_", model)
+def run_environment() -> dict:
+    """Settings that change answers, plus the commit, so every table can be traced to the code that made it."""
+    settings = get_settings()
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True,
+                                text=True, timeout=10).stdout.strip() or None
+    except (OSError, subprocess.SubprocessError):
+        commit = None
+    keys = ("gemini_model", "agent_search_mode", "retrieval_code_first", "ask_fast_path", "fast_path_top_k",
+            "max_research_rounds", "max_tool_calls_per_round", "max_evidence_items", "context_char_budget")
+    return {"commit": commit, **{key: getattr(settings, key) for key in keys}}
+
+
+def _describe(environments: list[dict | None]) -> str:
+    if not environments:
+        return "Settings: no units run yet."
+    if environments == [None]:
+        return "Settings: not recorded (this run predates per-unit settings; see EVALUATION.md §7)."
+    if len(environments) > 1:
+        return "**Warning: units in this table ran under different settings**: " + " | ".join(
+            ", ".join(f"{k}={v}" for k, v in (env or {"recorded": False}).items()) for env in environments) + "."
+    return "Settings the units ran with: " + ", ".join(f"{k}={v}" for k, v in environments[0].items()) + "."
+
+
+def write_report(model: str, tag: str | None, dataset_name: str, rows: list[dict], pending: list[str], total: int,
+                 environments: list[dict | None]) -> dict:
+    slug = run_slug(model, tag)
     summary = summarise(rows) if rows else None
-    results = {"generated_at": utc_now(), "model": model, "dataset": dataset_name, "questions_total": total,
-               "questions_complete": len(rows), "pending_questions": pending, "summary": summary, "rows": rows}
+    results = {"generated_at": utc_now(), "model": model, "tag": tag, "environments": environments, "dataset": dataset_name,
+               "questions_total": total, "questions_complete": len(rows), "pending_questions": pending, "summary": summary,
+               "rows": rows}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"answer_results_{slug}.json").write_text(json.dumps(results, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
 
     status = "complete" if not pending else f"**partial: {len(rows)} of {total} questions complete** (pending: {', '.join(pending)})"
-    lines = [f"# Answer evaluation — {dataset_name} — `{model}`", "", f"Generated {results['generated_at']}; {status}.",
+    title = f"`{model}`" + (f" — run `{tag}`" if tag else "")
+    lines = [f"# Answer evaluation — {dataset_name} — {title}", "", f"Generated {results['generated_at']}; {status}.",
              "Only questions answered by both systems are scored. Units interrupted by API failures (quota, outages) are",
-             "re-run, never scored. The claim judge is the same model as the writer (a known bias).", ""]
+             "re-run, never scored. The claim judge is the same model as the writer (a known bias).", "",
+             _describe(environments), ""]
     if summary:
         q = summary["questions"]
         lines += [f"{q['answerable']} answerable + {q['unanswerable']} unanswerable questions.", "",
@@ -98,6 +130,7 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=1, help="units in parallel (1 wastes the least quota when it runs out)")
     parser.add_argument("--max-units", type=int, default=None, help="stop after this many finished units (to keep some quota)")
     parser.add_argument("--report", action="store_true", help="only rebuild the tables from saved progress; no API calls")
+    parser.add_argument("--tag", default=None, help="name for a run with a different configuration (separate files)")
     args = parser.parse_args()
     configure_logging()
     settings = get_settings()
@@ -116,7 +149,8 @@ def main() -> int:
     questions = pick_questions(dataset, args.limit)
     gold = resolve_expected(repo["id"], [q for q in questions if q["expected"]])
     answerable = {q["id"]: bool(gold.get(q["id"])) for q in questions}
-    progress = ProgressStore(progress_path(OUT, model), model=model, dataset=dataset["name"])
+    progress = ProgressStore(progress_path(OUT, model, args.tag), model=model, dataset=dataset["name"], tag=args.tag,
+                             environment=run_environment())
     done = progress.load()
     todo = [(q, system) for q in questions for system in SYSTEMS if (q["id"], system) not in done]
     print(f"Model {model}: {len(questions)} questions, {len(questions) * len(SYSTEMS) - len(todo)} of "
@@ -173,7 +207,7 @@ def main() -> int:
               f"{round(time.perf_counter() - started)} s.", flush=True)
 
     rows, pending = progress.rows(questions, answerable)
-    results = write_report(model, dataset["name"], rows, pending, len(questions))
+    results = write_report(model, args.tag, dataset["name"], rows, pending, len(questions), progress.environments())
     print(f"Report: {results['questions_complete']} of {len(questions)} questions complete -> docs/eval/answer_results_*.md")
     if stop_reason:
         print(f"Stopped: {stop_reason}")
