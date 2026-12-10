@@ -110,6 +110,23 @@ def test_mutation_location_and_traceback_extraction(tmp_path: Path) -> None:
     assert extract_traceback(output) == ("Traceback (most recent call last):\n  File \"/workspace/repo/src/a.py\", line 3, in f\n"
                                          "    raise ValueError('bad')\nValueError: bad")
     assert extract_traceback("1 passed") is None
+    # pytest's own runner frames are dropped; the test's and the library's frames stay verbatim.
+    noisy = ('Traceback (most recent call last):\n'
+             '  File "/usr/local/lib/python3.12/site-packages/_pytest/runner.py", line 361, in from_call\n'
+             '    result: TResult | None = func()\n                             ^^^^^^\n'
+             '  File "/usr/local/lib/python3.12/site-packages/pluggy/_caller.py", line 197, in __call__\n'
+             '    return self._hookexec(\n'
+             '  File "/workspace/forge_tests/test_b08.py", line 6, in test_x\n'
+             '    assert prepared.headers["Content-Length"] == "6"\n'
+             '  File "/workspace/repo/src/requests/structures.py", line 52, in __getitem__\n'
+             '    return self._store[key.lower()][1]\n'
+             "KeyError: 'content-length'\n=========== short test summary info ===")
+    assert extract_traceback(noisy) == ('Traceback (most recent call last):\n'
+                                        '  File "/workspace/forge_tests/test_b08.py", line 6, in test_x\n'
+                                        '    assert prepared.headers["Content-Length"] == "6"\n'
+                                        '  File "/workspace/repo/src/requests/structures.py", line 52, in __getitem__\n'
+                                        '    return self._store[key.lower()][1]\n'
+                                        "KeyError: 'content-length'")
 
 
 def test_summary_reports_rates_overall_and_by_category() -> None:

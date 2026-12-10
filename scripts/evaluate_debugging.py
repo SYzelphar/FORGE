@@ -159,7 +159,7 @@ def prepare(dataset: dict, cases: list) -> int:
             print(f"   {name}: already indexed", flush=True)
             continue
         started = time.perf_counter()
-        repo = index("dir", str(WORK / case.id / "src"), name, AcquireSpec(kind="existing", archive_path=WORK / case.id / "src"))
+        repo = index("local", str(WORK / case.id / "src"), name, AcquireSpec(kind="existing", archive_path=(WORK / case.id / "src").resolve()))
         print(f"   {name}: {repo.get('status')} in {time.perf_counter() - started:.0f} s", flush=True)
         if repo.get("status") != "ready":
             raise SystemExit(f"Indexing {name} failed: {repo.get('error')}")

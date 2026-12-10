@@ -90,14 +90,40 @@ def apply_mutation(src_root: Path, case: DebugCase) -> Location:
 _SECTION_END = re.compile(r"^(={5,}|_{5,}|-{5,} Captured|FAILED |ERROR )", re.MULTILINE)
 
 
+_FRAME_LINE = re.compile(r'^  File "(?P<file>[^"]+)", line \d+')
+# pytest's own runner frames, which a user running their code directly would never see.
+_RUNNER_FRAMES = ("/_pytest/", "/pluggy/")
+
+
+def _drop_runner_frames(block: str) -> str:
+    """Remove frames from pytest's runner (with their source and caret lines); keep everything else verbatim."""
+    kept: list[str] = []
+    skipping = False
+    for line in block.splitlines():
+        frame = _FRAME_LINE.match(line)
+        if frame:
+            skipping = any(marker in frame.group("file") for marker in _RUNNER_FRAMES)
+        elif not line.startswith("    "):
+            skipping = False  # a header, the exception line, or "During handling..." ends a frame
+        if not skipping:
+            kept.append(line)
+    return "\n".join(kept)
+
+
 def extract_traceback(pytest_output: str) -> str | None:
-    """The traceback block of a failing test (pytest --tb=native), as a user would copy it."""
+    """The traceback of a failing test (pytest --tb=native) as the user's own run would print it.
+
+    WHY the runner frames are dropped: pytest's native traceback starts with ~15 frames of its own machinery
+    (runner, pluggy). A user running their code directly never sees them, and they would fill the
+    baseline's 2,000-character search query with noise. The test's frame, the library's frames and the
+    exception are kept verbatim.
+    """
     start = pytest_output.find("Traceback (most recent call last):")
     if start == -1:
         return None
     match = _SECTION_END.search(pytest_output, start)
     block = pytest_output[start: match.start() if match else len(pytest_output)]
-    return block.strip() or None
+    return _drop_runner_frames(block).strip() or None
 
 
 def _hits(locations: list[Location], gold: Location) -> bool:

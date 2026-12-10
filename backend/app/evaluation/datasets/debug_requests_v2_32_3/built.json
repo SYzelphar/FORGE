@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-12-10T19:28:39.017+00:00",
+  "base_sha256": "ce709c9c71109afc6d0308b3975dab231c03fb414ac572bcbd55e40909f0a2b3",
+  "runner_image": "forge-runner:py312",
+  "dependencies": [
+    "certifi-2026.11.20.dist-info",
+    "charset_normalizer-3.5.3.dist-info",
+    "idna-3.21.dist-info",
+    "urllib3-2.8.0.dist-info"
+  ],
+  "cases": {
+    "b01": {
+      "gold": [
+        "src/requests/utils.py",
+        647,
+        647
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/repo/src/requests/utils.py\", line 647, in unquote_unreserved\n    c = chr(int(h, 10))\n            ^^^^^^^^^^\nValueError: invalid literal for int() with base 10: '7E'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/workspace/forge_tests/test_b01.py\", line 5, in test_tilde_escape_is_decoded\n    assert unquote_unreserved(\"http://example.com/%7Euser/a%2Fb\") == \"http://example.com/~user/a%2Fb\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/repo/src/requests/utils.py\", line 649, in unquote_unreserved\n    raise InvalidURL(f\"Invalid percent-escape sequence: '{h}'\")\nrequests.exceptions.InvalidURL: Invalid percent-escape sequence: '7E'",
+      "buggy_file_sha256": "6fbd984464b597aa8f8e0333eb6dd70abed8213597c682a135c7e6503058c221"
+    },
+    "b02": {
+      "gold": [
+        "src/requests/structures.py",
+        49,
+        49
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b02.py\", line 7, in test_header_lookup_ignores_case\n    assert headers[\"content-type\"] == \"application/json\"\n           ~~~~~~~^^^^^^^^^^^^^^^^\n  File \"/workspace/repo/src/requests/structures.py\", line 52, in __getitem__\n    return self._store[key.lower()][1]\n           ~~~~~~~~~~~^^^^^^^^^^^^^\nKeyError: 'content-type'",
+      "buggy_file_sha256": "035b3380ce3d81dbabb5d93cd35bcce15396473c35343eafc03a3d0d4aeee4b5"
+    },
+    "b03": {
+      "gold": [
+        "src/requests/sessions.py",
+        84,
+        84
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b03.py\", line 7, in test_none_header_removes_the_session_default\n    prepared = session.prepare_request(request)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/repo/src/requests/sessions.py\", line 484, in prepare_request\n    p.prepare(\n  File \"/workspace/repo/src/requests/models.py\", line 368, in prepare\n    self.prepare_headers(headers)\n  File \"/workspace/repo/src/requests/models.py\", line 490, in prepare_headers\n    check_header_validity(header)\n  File \"/workspace/repo/src/requests/utils.py\", line 1042, in check_header_validity\n    _validate_header_part(header, value, 1)\n  File \"/workspace/repo/src/requests/utils.py\", line 1051, in _validate_header_part\n    raise InvalidHeader(\nrequests.exceptions.InvalidHeader: Header part (None) from ('Accept-Encoding', None) must be of type str or bytes, not <class 'NoneType'>",
+      "buggy_file_sha256": "df10f63fb1d0602c8c896a6474bd6cc92fa97c5ca6f810d35e63a51abf0c4f1c"
+    },
+    "b04": {
+      "gold": [
+        "src/requests/auth.py",
+        63,
+        63
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b04.py\", line 6, in test_basic_auth_header_matches_curl\n    assert prepared.headers[\"Authorization\"] == \"Basic dXNlcjpwYXNz\"  # base64(\"user:pass\")\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: assert 'Basic dXNlcjtwYXNz' == 'Basic dXNlcjpwYXNz'\n  \n  - Basic dXNlcjpwYXNz\n  ?             ^\n  + Basic dXNlcjtwYXNz\n  ?             ^",
+      "buggy_file_sha256": "2f0e894b43a4ec563dda3373eee704e6a5cb0b85eece99d6cb5712e44d196947"
+    },
+    "b05": {
+      "gold": [
+        "src/requests/utils.py",
+        553,
+        553
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b05.py\", line 22, in test_text_uses_the_declared_charset\n    assert response.text == \"café\"\nAssertionError: assert 'cafÃ©' == 'café'\n  \n  - café\n  + cafÃ©",
+      "buggy_file_sha256": "17da7c0da438927720aa3047074339d8bd755579838812df71114661db429074"
+    },
+    "b06": {
+      "gold": [
+        "src/requests/utils.py",
+        704,
+        704
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b06.py\", line 5, in test_no_proxy_cidr_range_is_bypassed\n    assert should_bypass_proxies(\"http://192.168.1.15/status\", no_proxy=\"192.168.1.0/24\")\nAssertionError: assert False\n +  where False = should_bypass_proxies('http://192.168.1.15/status', no_proxy='192.168.1.0/24')",
+      "buggy_file_sha256": "e611982d5e6eeaa47a28ee06561a2f14e480580d274a51b818cc2737d411ea7c"
+    },
+    "b07": {
+      "gold": [
+        "src/requests/sessions.py",
+        340,
+        340
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b07.py\", line 38, in test_post_answered_with_303_is_followed_with_get\n    assert adapter.methods == [\"POST\", \"GET\"]\nAssertionError: assert ['POST', 'POST'] == ['POST', 'GET']\n  \n  At index 1 diff: 'POST' != 'GET'\n  Use -v to get more diff",
+      "buggy_file_sha256": "494380a11c3e4f93c925313914c893e02bae1bbd43fad8cb996786a342d939a4"
+    },
+    "b08": {
+      "gold": [
+        "src/requests/models.py",
+        575,
+        575
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b08.py\", line 6, in test_form_body_has_a_content_length\n    assert prepared.headers[\"Content-Length\"] == \"6\"  # len(\"name=x\")\n           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/workspace/repo/src/requests/structures.py\", line 52, in __getitem__\n    return self._store[key.lower()][1]\n           ~~~~~~~~~~~^^^^^^^^^^^^^\nKeyError: 'content-length'",
+      "buggy_file_sha256": "6d47053ff92cdc148e086a22be9b3b982c919f224be1131dbc94b9caef28fe0c"
+    },
+    "b09": {
+      "gold": [
+        "src/requests/utils.py",
+        940,
+        940
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b09.py\", line 10, in test_link_header_next_page\n    assert response.links[\"next\"][\"url\"] == \"https://api.example.com/items?page=2\"\n           ~~~~~~~~~~~~~~^^^^^^^^\nKeyError: 'next'",
+      "buggy_file_sha256": "9266627d5b78d4c2ef1713e83eb6f6adfbb40ccbb8def1b3038c950d88d41508"
+    },
+    "b10": {
+      "gold": [
+        "src/requests/utils.py",
+        368,
+        368
+      ],
+      "error_text": "Traceback (most recent call last):\n  File \"/workspace/forge_tests/test_b10.py\", line 6, in test_session_prepares_a_request_with_an_extra_header\n    prepared = session.prepare_request(requests.Request(\"GET\", \"http://example.com/\", headers={\"X-Trace\": \"1\"}))\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/repo/src/requests/sessions.py\", line 490, in prepare_request\n    headers=merge_setting(\n            ^^^^^^^^^^^^^^\n  File \"/workspace/repo/src/requests/sessions.py\", line 79, in merge_setting\n    merged_setting = dict_class(to_key_val_list(session_setting))\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/repo/src/requests/structures.py\", line 44, in __init__\n    self.update(data, **kwargs)\n  File \"<frozen _collections_abc>\", line 987, in update\nValueError: too many values to unpack (expected 2)",
+      "buggy_file_sha256": "466b5d61e814b08fae7b0919a0d5d552955646369f93b8af8e7ab5b0b9f00687"
+    }
+  }
+}
