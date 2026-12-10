@@ -16,10 +16,11 @@ only inside a Docker sandbox and only when you approve.
 |---|---|
 | Ingestion (ZIP / Git), filtering, Tree-sitter parsing, chunking, FAISS + BM25 indexing | ✅ verified (psf/requests: 88 files → 694 chunks in 37.5 s on CPU) |
 | Retrieval: semantic / keyword / hybrid / hybrid+rerank / auto | ✅ measured on 40 labelled questions plus a 34-question held-out set on a second repository (auto: MRR@10 0.883 / 0.865 held-out; EVALUATION §3–4b) |
-| LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 122 automated tests (scripted LLM double) and in the UI |
+| LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 133 automated tests (scripted LLM double) and in the UI |
 | Live Gemini answers | ✅ verified with one real investigation (`gemini-3.7-flash`: high confidence, 6/6 claims supported) — a smoke test, not an evaluation |
 | Docker sandbox execution | ✅ verified live (Docker Desktop 29.10.1): 10/10 escape attempts blocked, timeout kill, generated and existing tests run end to end (`scripts/verify_sandbox.py`, EVALUATION §8) |
 | Answer-quality evaluation | ✅ two runs on 13 questions (`gemini-3.7-flash`): the direct-RAG baseline and the workflow both grounded 10/10 answers and declined 3/3 unanswerable ones, so the workflow does **not** beat the baseline on lookup questions. After v1 showed it cost 1.4× the tokens, a fast path brought it to the baseline's cost with its verifier kept (EVALUATION §7, ADR-025) |
+| Debugging evaluation | ✅ 10 bugs injected into `requests`, each with a real failing test: the workflow's fix made the test pass in the sandbox for **9/10**, the direct-RAG baseline for 4/10 (5 wins, 0 losses), and neither proposed a wrong fix; it costs 3.4 LLM calls vs 1 (EVALUATION §7b) |
 
 ## Requirements
 
@@ -87,6 +88,8 @@ cd frontend; npm run build; cd ..                                               
 backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --reindex --tag baseline # retrieval evaluation
 backend\.venv\Scripts\python.exe scripts\check_gemini.py                                # verify the API key
 backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10                 # answer evaluation (needs key; resumable)
+backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --prepare               # debugging benchmark: build + validate (needs Docker)
+backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --workers 3             # debugging evaluation (needs Docker + key; resumable)
 backend\.venv\Scripts\python.exe scripts\index_repository.py --zip path\to\repo.zip --name myrepo
 ```
 
@@ -101,9 +104,9 @@ agent round and tool limits, sandbox image and resource limits, CORS origins.
 ```
 backend/app/   api · core · models (SQLite) · schemas · services · ingestion · parsing · retrieval
                agents (LangGraph + tasks) · tools · llm · execution · evaluation
-backend/tests/ 123 tests (1 skipped on Windows without symlink rights) + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
+backend/tests/ 134 tests (1 skipped on Windows without symlink rights) + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
 frontend/src/  components · views · hooks · services · types · lib
-scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · check_gemini · verify_sandbox
+scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · evaluate_debugging · check_gemini · verify_sandbox
 docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results)
 docker/        runner.Dockerfile (sandbox image)
 data/          runtime data (git-ignored): forge.db, repositories, indexes, sandbox

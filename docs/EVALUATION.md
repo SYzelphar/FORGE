@@ -9,7 +9,7 @@ Nothing is estimated or illustrative unless it says so. Raw outputs live in `doc
 | Embedding model | `BAAI/bge-small-en-v1.5` (384-dim) |
 | Reranker | `BAAI/bge-reranker-base` (cross-encoder), top-30 candidates reranked |
 | First-stage pool | 50 candidates per retriever, RRF k = 60 |
-| Runs | development set: `--tag baseline` (2026-12-06), reproduced as `requests_off` and measured with the code-first rule as `requests_code_first` (2026-12-08); held-out set: `httpx_off` and `httpx_code_first` (2026-12-08); answer evaluation on `gemini-3.7-flash`: v1 (2026-12-10) and v2 (2026-12-11, §7) |
+| Runs | development set: `--tag baseline` (2026-12-06), reproduced as `requests_off` and measured with the code-first rule as `requests_code_first` (2026-12-08); held-out set: `httpx_off` and `httpx_code_first` (2026-12-08); answer evaluation on `gemini-3.7-flash`: v1 (2026-12-10) and v2 (2026-12-11, §7); debugging on injected bugs (2026-12-11, §7b) |
 
 ## 1. Dataset
 
@@ -274,7 +274,7 @@ answer with its claims and verdicts: `docs/eval/answer_results_gemini-3.7-flash.
    (`latency_ms` including the judge, `answer_latency_ms` without), so later runs compare fairly.
 6. **What this does not test.** These are lookup questions. The workflow's distinct features (stack-trace
    mapping, verified diffs, review classification, test generation, bounded re-research) are not exercised
-   by them. Debugging from stack traces, the task the loop was built for, needs its own evaluation.
+   by them. Debugging from stack traces, the task the loop was built for, is measured in §7b.
 
 **Limits.** 13 questions on the development repository, one model, one run per configuration. The judge is
 the same model as the writer. With code-first always on, neither run measures its cost (§4.6). Gold labels
@@ -330,10 +330,103 @@ backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --tag v2
 
 Known bias, reported with the results above: the claim judge is the same model as the writer.
 
+## 7b. Debugging injected bugs (`gemini-3.7-flash`, 2026-12-11)
+
+§7 measured lookup questions, where one search and one call are enough. This section measures the task the
+agent loop was built for: debugging from a failure report.
+
+**Benchmark (`backend/app/evaluation/datasets/debug_requests_v2_32_3/`).** Ten one-line bugs injected into
+copies of `psf/requests` v2.32.3, each with a trigger test that **passes on the original code and fails on
+the bug**. Both properties were checked in the Docker sandbox. The failing test's real traceback is the
+error text the systems receive, with pytest's own runner frames removed so it reads like the user's run.
+Because each bug was put there on purpose, its location is known exactly; nothing is labelled by judgement.
+The cases, triggers, error texts and bug locations were committed (`145c8eb`, `23bdecf`) before any model
+saw them.
+
+| Category | Cases | What the user sees |
+|---|---|---|
+| crash_at_bug | 1 | an exception raised in the function that holds the bug (b01) |
+| crash_elsewhere | 4 | an exception raised elsewhere, so the innermost frame points away from the bug (b02, b03, b08, b10; e.g. `KeyError` in `CaseInsensitiveDict.__getitem__` when the bug is in `prepare_content_length`) |
+| wrong_result | 5 | no exception in the library: the caller's assertion fails, and no stack frame points into requests (b04–b07, b09) |
+
+**Systems.** Same description, error text and model for both.
+
+* **Baseline**: one retrieval (auto, top 8) over the description plus the error text, then one draft call
+  with FORGE's debug schema and instructions.
+* **Workflow**: FORGE's debug task as shipped. Its intake maps stack frames to files and reads the code
+  around them, and finds the named functions. Then come the LLM planner, the tools, caller tracing, the
+  drafter, and the verifier with re-research.
+
+**Scoring (deterministic).**
+
+* *Evidence at bug*: some retrieved evidence overlaps the bug's line.
+* *Root cause at bug*: the first root cause **cites** evidence containing the bug.
+* *Fix works*: the proposed edits, applied to a throwaway copy of the buggy code exactly as FORGE checks
+  them, make the trigger test pass in the sandbox. It is measured, not judged.
+
+Run: 20 units, 44 LLM calls, **367,734 tokens**; one baseline unit hit a Google 504 and was re-run, as
+the protocol requires. Results: `docs/eval/debug_results_gemini-3.7-flash.{json,md}`.
+
+| Metric | Direct RAG baseline | LangGraph workflow |
+|---|---|---|
+| Evidence at the bug | 4/10 | **9/10** |
+| Root cause at the bug (cited) | 4/10 | **9/10** |
+| **Fix works (trigger passes in the sandbox)** | **4/10** | **9/10** |
+| Wrong fixes (an edit applied but the trigger still failed) | 0 | 0 |
+| Reported insufficient evidence | 6/10 | 1/10 |
+| LLM calls per case | 1.0 | 3.4 |
+| Tokens per case (median) | 9,012 | 23,314 |
+| Latency per case (median) | 33.7 s | 57.8 s |
+
+| Category | Baseline fix works | Workflow fix works |
+|---|---|---|
+| crash_at_bug (1) | 0/1 | 1/1 |
+| crash_elsewhere (4) | 2/4 | 4/4 |
+| wrong_result (5) | 2/5 | 4/5 |
+
+**What it says.**
+
+1. **On debugging, the workflow fixed more than twice as many bugs: 9/10 against 4/10.** It won on 5 cases
+   and lost on none; the other 5 were ties (4 both fixed, 1 both failed). A two-sided sign test gives
+   p = 0.06: a large effect, but 10 cases are too few to call it significant by the usual 0.05 rule.
+2. **The difference is getting the right code into the evidence, not reasoning.** Evidence-at-bug and
+   fix-works match case for case: each system fixed exactly the bugs whose code it had retrieved. The
+   baseline often named the cause from the error text alone. In b01 it read `int(h, 10)` off the traceback
+   line; in b04 it decoded the base64 in the assertion and spotted the `;`. But its one search did not
+   return that code, so, following FORGE's no-evidence-no-fix rule, it reported insufficient evidence and
+   proposed nothing. A single search over a pasted traceback is a weak query. The workflow reads the code
+   at every stack frame deterministically, then plans targeted lookups.
+3. **Neither system proposed a wrong fix.** Every edit that applied made the trigger pass; otherwise the
+   system declined. That is the evidence rule working: the 7 misses are "could not find it", not "fixed
+   the wrong thing".
+4. **The one shared failure is the deepest silent bug (b06).** `dotted_netmask` computes a wrong mask two
+   calls below `should_bypass_proxies`. The workflow used all 3 rounds and 8 tool calls, suspected the
+   right neighbour (`address_in_network`), never retrieved the buggy function, and declined to fix.
+5. **The cost is real but buys the result:** 3.4 LLM calls against 1, 2.6× the tokens (median; 2.8× by mean),
+   and 1.7× the median time.
+
+**Limits.**
+
+* Ten cases, one model, one run, one library. The root-cause metric is strict: it requires *citing* the
+  buggy code, so a correct diagnosis that cites the wrong evidence counts as a miss (b01 and b04 for the
+  baseline).
+* The bugs are one-line mutations, chosen by the same author who built the system, and written before any
+  model run.
+* `requests` is famous, so the model may recall the original code. That helps both systems, and the
+  baseline's failures were all retrieval misses, not reasoning ones.
+* The baseline makes one call with no judge; a stronger baseline (for example two searches, or reading the
+  traceback's files) would narrow the gap. Review and test generation are not evaluated here.
+
+```powershell
+backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --prepare      # needs Docker: build, validate, index (no model)
+backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --workers 3    # run or resume (needs Docker + key)
+backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --report       # rebuild the tables, no API calls
+```
+
 ## 8. Software tests (actual)
 
 ```
-backend\.venv\Scripts\python.exe -m pytest backend -q   →   122 passed, 1 skipped (4.1 s, 2026-12-09)
+backend\.venv\Scripts\python.exe -m pytest backend -q   →   133 passed, 1 skipped (3.9 s, 2026-12-11)
 ```
 
 The skipped test needs symlink creation, which Windows allows only with Developer Mode or admin rights.

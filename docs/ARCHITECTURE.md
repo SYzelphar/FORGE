@@ -159,3 +159,6 @@ authentication (FORGE is a single-user local tool and binds to 127.0.0.1).
 * The answer evaluation covers 13 lookup questions on one model; on them the workflow matches a
   direct-RAG baseline rather than beating it (`EVALUATION.md` §7). With the ask fast path, questions about
   flow or impact rely on the verifier, not the planner, to request caller and dependency tracing (ADR-025).
+* The debugging evaluation is 10 injected one-line bugs in one library (`EVALUATION.md` §7b). The workflow
+  fixed 9, a direct-RAG baseline 4. A bug two calls below the failing function, with no exception to trace,
+  defeated both.
