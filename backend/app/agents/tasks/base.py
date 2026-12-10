@@ -13,10 +13,11 @@ The graph (planner -> researcher -> drafter -> verifier -> finalizer) is identic
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.models import repository_store as store
 from app.models.database import transaction
@@ -35,6 +36,22 @@ class Claim(BaseModel):
     # the whole repository.
     kind: Literal["fact", "inference", "hypothesis", "absence"]
     evidence_ids: list[str] = Field(default_factory=list, description="Evidence ids such as E1 that support it")
+
+    @field_validator("evidence_ids", mode="before")
+    @classmethod
+    def _split_combined_ids(cls, value: Any) -> Any:
+        # WHY: real models sometimes put several ids in one entry ("E1, E4, E6" or "[E2]"); the same
+        # combined form is already accepted in answer text. Seen in the 2026-12-10 v2 answer evaluation,
+        # where it was counted as a citation of unknown evidence.
+        if not isinstance(value, list):
+            return value
+        ids: list[str] = []
+        for item in value:
+            for part in re.split(r"[,\s]+", str(item).strip().strip("[]")):
+                part = part.strip("[]")
+                if part and part not in ids:
+                    ids.append(part)
+        return ids
 
 
 class PlanOutput(BaseModel):

@@ -108,6 +108,13 @@ def test_citation_and_reference_checks() -> None:
     assert check_text_references("see [E1, E9]", {"E1"})[0].message.endswith("E9.")
 
 
+def test_combined_evidence_ids_in_one_entry_are_split() -> None:
+    # Seen live: a model wrote ["E1, E4, E6"] as one list entry (v2 answer evaluation).
+    claim = Claim(statement="x", kind="inference", evidence_ids=["E1, E4, E6", "[E7]", "E4"])
+    assert claim.evidence_ids == ["E1", "E4", "E6", "E7"]
+    assert check_claim_citations([claim], {"E1", "E4", "E6", "E7"}) == []
+
+
 def test_absence_claims_may_cite_nothing_but_not_unknown_evidence() -> None:
     # A correct "not in the retrieved code" answer has nothing to point at (EVALUATION §7, ADR-025).
     assert check_claim_citations([Claim(statement="No retrieved code caches responses on disk.", kind="absence")], {"E1"}) == []

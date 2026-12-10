@@ -142,8 +142,10 @@ def run_baseline(llm: LLMClient, repo_id: str, question: str) -> dict[str, Any]:
             if is_infrastructure_failure(exc):
                 raise
             # Same as the workflow's verifier: a judge that answers off-schema leaves claims unjudged.
+    # WHY two numbers: the workflow's latency includes its verifier's judge call, so the like-for-like
+    # figure is the baseline including its judge. Runs before 2026-12-11 recorded only the answer time.
     return {"draft": draft, "error": error, "evidence": evidence, "verdicts": verdicts, "usage": usage.summary(),
-            "latency_ms": round(answer_latency, 1)}
+            "latency_ms": round((time.perf_counter() - started) * 1000, 1), "answer_latency_ms": round(answer_latency, 1)}
 
 
 def run_workflow(llm: LLMClient, repo_id: str, repo_name: str, question: str) -> dict[str, Any]:
@@ -187,6 +189,7 @@ def _baseline_result(llm: LLMClient, repo_id: str, question: str, gold: list[Loc
         "supported_rate": (base["verdicts"].count("supported") / len(base["verdicts"])) if base["verdicts"] else None,
         "acknowledged_insufficient": bool(draft and draft.insufficient_evidence),
         "llm_calls": base["usage"]["llm_calls"], "tokens": base["usage"]["total_tokens"], "latency_ms": base["latency_ms"],
+        "answer_latency_ms": base["answer_latency_ms"],
         "answer": _answer_record(draft, base["evidence"], list(base["verdicts"])),
     }
 
