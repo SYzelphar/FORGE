@@ -51,6 +51,7 @@ Transitive packages (transformers, huggingface-hub, langchain-core, httpx, …) 
 | `python` base image | 3.14-slim | backend runtime (matches development) |
 | `git` (Debian package) | from the base image's repositories | FORGE's hardened clone of public repositories |
 | `docker` CLI image | 29-cli | copies only the `docker` binary, and only into the opt-in `sandbox` stage |
+| `actions/checkout`, `actions/setup-python`, `actions/setup-node` | v7 | GitHub's own actions for CI checkout and toolchains; CI runs with read-only permissions |
 
 ## Deliberately not used
 

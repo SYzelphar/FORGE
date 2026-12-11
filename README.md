@@ -1,5 +1,7 @@
 # FORGE — Agentic Software Engineering Assistant
 
+[![CI](https://github.com/SYzelphar/FORGE/actions/workflows/ci.yml/badge.svg)](https://github.com/SYzelphar/FORGE/actions/workflows/ci.yml)
+
 FORGE understands an unfamiliar repository and helps you investigate it: it indexes the code with
 Tree-sitter, retrieves with a measured mix of dense (FAISS + bge-small) and keyword (BM25) search, and runs a
 bounded LangGraph investigation whose every claim is checked against the real source before you see it.
@@ -140,6 +142,7 @@ scripts/       index_repository · evaluate_retrieval · analyze_retrieval_resul
 docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results)
 docker/        runner.Dockerfile (sandbox image)
 Dockerfile, compose.yaml, compose.sandbox.yaml   app image and one-command launch (sandbox opt-in)
+.github/       CI: backend tests + frontend build on every push
 data/          runtime data (git-ignored): forge.db, repositories, indexes, sandbox
 ```
 
