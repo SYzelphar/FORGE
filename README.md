@@ -12,6 +12,27 @@ only inside a Docker sandbox and only when you approve.
 * Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (27 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
+## What it looks like
+
+These are real runs (`gemini-3.7-flash`) on `psf/requests` and on ShopApp, the test fixture with a planted bug.
+
+![Ask: an answer citing evidence ids, judged claim by claim, with the cited code open beside it](docs/images/ask-verified-answer.png)
+
+**Ask.** The answer cites evidence ids, and every claim is checked against the code it cites. Confidence is
+computed from those checks, not self-reported. The agent-activity line shows each step as it runs, and
+clicking a citation opens the exact lines.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/debug-verified-diff.png" alt="Debug: a ranked root cause and a verified diff, not applied to the repository"></td>
+<td width="50%"><img src="docs/images/search-playground.png" alt="Search: the router's decision, each stage's timing and each hit's scores"></td>
+</tr>
+<tr>
+<td><b>Debug.</b> Stack frames are mapped to files before any LLM call. The result is a ranked root cause, and a fix as a diff that FORGE computed and checked against the real file. It is never applied for you.</td>
+<td><b>Search.</b> The exact retrieval the agent uses, without the LLM: the router's decision, each stage's timing (including code-first) and each hit's scores.</td>
+</tr>
+</table>
+
 ## Status (what is verified, honestly)
 
 | Capability | Status |
@@ -139,7 +160,7 @@ backend/app/   api · core · models (SQLite) · schemas · services · ingestio
 backend/tests/ 134 tests (1 skipped on Windows without symlink rights) + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
 frontend/src/  components · views · hooks · services · types · lib
 scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · evaluate_debugging · check_gemini · verify_sandbox
-docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results)
+docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results) · images/ (README screenshots)
 docker/        runner.Dockerfile (sandbox image)
 Dockerfile, compose.yaml, compose.sandbox.yaml   app image and one-command launch (sandbox opt-in)
 .github/       CI: backend tests + frontend build on every push
