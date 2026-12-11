@@ -1,5 +1,11 @@
 # Handover
 
+## 2026-12-11 (later)
+- **Done:** `docker compose up --build` launches FORGE at 127.0.0.1:8000 (one image, UI served by FastAPI, volumes for data and models). The sandbox is opt-in via `compose.sandbox.yaml` (Docker socket + volume-subpath mounts, ADR-026). All verified live: indexing, three search modes and a live investigation in the container, plus a sandbox test run with the override. CI workflow added (backend tests + frontend build). 136 tests pass.
+- **Broken / risky:** the image is 2.51 GB (CPU PyTorch). CI has not run on GitHub yet (first push). The opt-in mode gives the container the host's Docker socket.
+- **Next:** push and check CI; README screenshots / demo; desktop installer like DocLAMAR (Electron + PyInstaller, ONNX models, re-run the retrieval eval); Host-header check and per-launch token (DNS rebinding).
+- **Do not touch:** dataset labels and `debug_requests_v2_32_3/{cases,built}.json`; `.env`; saved results in `docs/eval/`.
+
 ## 2026-12-11
 - **Done:** answer-eval fixes: an `absence` claim kind and a fast path for questions (ADR-025). v2 re-run: the workflow is now at the baseline's cost (2 calls, 1.04× tokens), quality unchanged. Injected-bug debugging benchmark (10 cases, cases committed before any model run): the workflow's fix works in the sandbox for 9/10 vs 4/10 for direct RAG, with no wrong fixes (EVALUATION §7b).
 - **Broken / risky:** 10 cases only (sign test p = 0.06). One model, one run. Review and test generation are not evaluated. The fast path's effect on multi-step questions is unmeasured.
