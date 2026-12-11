@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import Settings
-from app.execution.docker_runner import Mount, SandboxLimits, build_run_command, run_container
+from app.execution.docker_runner import DataVolume, Mount, SandboxLimits, build_run_command, run_container
 from app.execution.junit import parse_junit
 
 REQUIREMENT_FILES = ("requirements.txt", "requirements-dev.txt", "requirements-test.txt", "requirements_test.txt")
@@ -51,6 +51,11 @@ class RunOutcome:
 
 def limits_from(settings: Settings, timeout: int | None = None) -> SandboxLimits:
     return SandboxLimits(settings.exec_memory, settings.exec_cpus, settings.exec_pids_limit, timeout or settings.exec_timeout_seconds)
+
+
+def data_volume(settings: Settings) -> DataVolume | None:
+    """The data volume to mount from when FORGE runs inside a container (ADR-026), else None."""
+    return DataVolume(settings.sandbox_data_volume, settings.data_dir) if settings.sandbox_data_volume else None
 
 
 def _python_path(sys_path_roots: list[str], with_deps: bool) -> str:
@@ -105,6 +110,7 @@ def run_pytest(
             "--junitxml=/workspace/out/junit.xml",
         ],
         limits=limits_from(settings),
+        volume=data_volume(settings),
     )
     result = run_container(command, container_name=container, timeout_seconds=settings.exec_timeout_seconds)
     summary, cases = parse_junit(out_dir / "junit.xml")
@@ -181,6 +187,7 @@ def install_dependencies(*, settings: Settings, run_id: str, work_dir: Path, req
         ],
         limits=limits_from(settings, settings.deps_install_timeout_seconds),
         network="bridge",
+        volume=data_volume(settings),
     )
     result = run_container(command, container_name=container, timeout_seconds=settings.deps_install_timeout_seconds)
     status = "timeout" if result.timed_out else ("passed" if result.exit_code == 0 else "error")

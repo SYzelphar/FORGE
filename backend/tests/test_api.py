@@ -172,3 +172,51 @@ def test_generated_test_edit_and_run_without_docker(client: TestClient, uploaded
     accepted = client.post(f"/api/generated-tests/{test_id}/run")
     assert accepted.status_code == 202 and accepted.json()["status"] == "queued"
     assert len(submitted) == 1 and submitted[0][0] == "execution", "queued for the sandbox worker, nothing run inline"
+
+
+def test_built_ui_is_served_on_the_same_port_and_api_routes_still_win(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # The Docker image serves frontend/dist from the API process (FORGE_FRONTEND_DIR); development does not.
+    from app.core.config import get_settings
+    from app.main import create_app
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<!doctype html><title>FORGE</title>", encoding="utf-8")
+    (tmp_path / "assets" / "app.js").write_text("console.log('ui')", encoding="utf-8")
+    monkeypatch.setenv("FORGE_FRONTEND_DIR", str(tmp_path))
+    get_settings.cache_clear()
+    try:
+        with TestClient(create_app()) as ui_client:
+            page = ui_client.get("/")
+            assert page.status_code == 200 and "<title>FORGE</title>" in page.text
+            assert ui_client.get("/assets/app.js").text == "console.log('ui')"
+            assert ui_client.get("/api/health").json()["status"] == "ok"
+            missing = ui_client.get("/api/no-such-route")
+            assert missing.status_code == 404 and missing.json()["error"]["code"] == "http_error"
+        monkeypatch.setenv("FORGE_FRONTEND_DIR", str(tmp_path / "missing"))
+        get_settings.cache_clear()
+        with pytest.raises(RuntimeError, match="no index.html"):
+            create_app()
+    finally:
+        monkeypatch.delenv("FORGE_FRONTEND_DIR")
+        get_settings.cache_clear()
+
+
+def test_in_a_container_without_docker_the_status_says_how_to_enable_the_sandbox(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import get_settings
+    from app.services import execution_service
+
+    monkeypatch.setattr(execution_service, "docker_status",
+                        lambda: {"available": False, "server_version": None, "error": "Docker CLI not found on PATH."})
+    try:
+        get_settings.cache_clear()
+        assert execution_service.sandbox_status()["hint"] is None, "running natively: the plain Docker message is right"
+        monkeypatch.setenv("FORGE_IN_CONTAINER", "1")
+        get_settings.cache_clear()
+        assert "compose.sandbox.yaml" in execution_service.sandbox_status()["hint"]
+        monkeypatch.setenv("FORGE_SANDBOX_DATA_VOLUME", "forge-data")  # sandbox mode: a real Docker problem, no hint
+        get_settings.cache_clear()
+        assert execution_service.sandbox_status()["hint"] is None
+    finally:
+        monkeypatch.delenv("FORGE_IN_CONTAINER", raising=False)
+        monkeypatch.delenv("FORGE_SANDBOX_DATA_VOLUME", raising=False)
+        get_settings.cache_clear()

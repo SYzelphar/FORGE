@@ -28,6 +28,9 @@ from app.services.repository_service import require_ready
 logger = logging.getLogger(__name__)
 
 BUILD_HINT = "docker build -t {image} -f docker/runner.Dockerfile docker"
+CONTAINER_HINT = ("FORGE is running in a container without access to Docker, so tests cannot run. To enable the "
+                  "sandbox, start it with compose.sandbox.yaml (see the README; it gives the container the host's "
+                  "Docker socket).")
 
 
 def sandbox_status() -> dict[str, Any]:
@@ -36,6 +39,7 @@ def sandbox_status() -> dict[str, Any]:
     status["runner_image"] = settings.runner_image
     status["runner_image_present"] = image_present(settings.runner_image) if status["available"] else False
     status["build_command"] = BUILD_HINT.format(image=settings.runner_image)
+    status["hint"] = CONTAINER_HINT if (not status["available"] and settings.in_container and not settings.sandbox_data_volume) else None
     return status
 
 

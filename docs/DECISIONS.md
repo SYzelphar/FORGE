@@ -619,3 +619,51 @@ them. That is unmeasured: the 13 questions are lookups.
 
 **Revisit if.** Multi-step questions answer worse with the fast path on (measure with `--tag` runs on and
 off); or `absence` claims are judged unsupported often, which would mean the kind is being misused.
+
+---
+
+## ADR-026 — One-command launch with Docker Compose; the sandbox stays opt-in
+
+*Dated 2026-12-11.*
+
+**Problem.** Running FORGE meant two terminals (uvicorn and Vite), a Python virtual environment and Node.
+A reviewer should be able to start it with one command. FORGE's own test execution starts Docker
+containers, which is awkward when FORGE itself runs in a container.
+
+**Options for the app.**
+1. Two containers (an nginx container for the UI, plus the API). That is more moving parts for a
+   single-user tool.
+2. **One image**: Node builds the UI in a first stage, and the FastAPI process serves `frontend/dist`
+   (`FORGE_FRONTEND_DIR`) next to `/api`. It is one port and one process. Development is unchanged: the
+   setting is unset there.
+
+**Options for the sandbox under Compose.**
+1. **Off by default, opt-in with an override file** (`compose.sandbox.yaml`). It mounts the host's Docker
+   socket, adds the Docker CLI (a separate `sandbox` build stage), and points sandbox mounts at the named
+   data volume.
+2. Always on. Simpler to run, but every launch hands the container the host's Docker socket, which is
+   effectively administrator access to the machine.
+3. Docker-in-Docker. It needs a privileged container, which is worse than the socket.
+4. No sandbox under Compose at all, with execution only when running natively. That loses a headline
+   feature for no gain over option 1.
+
+**Choice.** One image (app option 2); the sandbox is opt-in (option 1).
+
+**Why.** Least privilege by default: the plain launch has no Docker CLI and no socket, and FORGE reports
+the sandbox as unavailable rather than running code anywhere else. Turning execution on is one extra
+file, with the risk explained next to it. Mount paths are the other half of the problem. Inside a
+container, FORGE's paths do not exist on the host, so the runner mounts sub-folders of the `forge-data`
+volume (`volume-subpath`, Docker Engine 26+) instead of host paths (`docker_runner.DataVolume`). The
+sandbox's isolation flags are unchanged.
+
+**Trade-offs.**
+* The image is large (CPU PyTorch). The models download on first start into a volume rather than being
+  baked in.
+* The opt-in mode still trusts FORGE with the socket.
+* The app container runs as uid 10001, the same as the sandbox user, so files FORGE writes in the volume
+  are readable and writable by sandbox runs.
+* A desktop installer (as for DocLAMAR) is the next packaging step. It would run FORGE on the host and
+  avoid the socket question entirely.
+
+**Revisit if.** FORGE gains multi-user deployment (then: a separate runner service with its own narrow
+API), or the installer replaces Compose as the main way to run it.

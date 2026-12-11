@@ -237,7 +237,9 @@ export function SandboxNotice({ status }: { status: SystemStatus | null }) {
   if (!sandbox || (sandbox.available && sandbox.runner_image_present)) return null;
   return (
     <Notice tone="caution">
-      {!sandbox.available ? (
+      {!sandbox.available && sandbox.hint ? (
+        <>{sandbox.hint}</>
+      ) : !sandbox.available ? (
         <>Docker is not available ({sandbox.error}). Test execution only runs inside a Docker container, so it is disabled until Docker Desktop is installed and running.</>
       ) : (
         <>The sandbox image <code className="font-mono">{sandbox.runner_image}</code> is not built. From the project root run: <code className="font-mono text-steel">{sandbox.build_command}</code></>

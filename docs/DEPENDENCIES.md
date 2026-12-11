@@ -43,6 +43,15 @@ Transitive packages (transformers, huggingface-hub, langchain-core, httpx, …) 
 | lucide-react | 1.88.0 | icon set |
 | @types/react, @types/react-dom | 19.3.3, 19.3.0 | types |
 
+## Packaging and CI (ADR-026)
+
+| Item | Version | Why |
+|---|---|---|
+| `node` base image | 26-slim | builds the UI in the first Dockerfile stage (matches the 26.14 LTS used for development) |
+| `python` base image | 3.14-slim | backend runtime (matches development) |
+| `git` (Debian package) | from the base image's repositories | FORGE's hardened clone of public repositories |
+| `docker` CLI image | 29-cli | copies only the `docker` binary, and only into the opt-in `sandbox` stage |
+
 ## Deliberately not used
 
 `rank-bm25` (in-house BM25, ADR-007), SQLAlchemy (stdlib sqlite3, ADR-002), GitPython / docker SDK (CLIs

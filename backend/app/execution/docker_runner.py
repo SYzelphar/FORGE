@@ -34,6 +34,19 @@ class Mount:
 
 
 @dataclass(frozen=True)
+class DataVolume:
+    """FORGE's data directory as a named Docker volume (FORGE itself running in a container, ADR-026).
+
+    The Docker daemon resolves bind-mount paths on the HOST, where FORGE's container paths do not exist.
+    So a mount under `data_dir` becomes a mount of that sub-folder of the volume (`volume-subpath`,
+    Docker Engine 26+), and anything outside `data_dir` cannot be mounted at all.
+    """
+
+    name: str
+    data_dir: Path
+
+
+@dataclass(frozen=True)
 class SandboxLimits:
     memory: str
     cpus: float
@@ -75,12 +88,21 @@ def image_present(image: str) -> bool:
     return completed.returncode == 0
 
 
-def _mount_arg(mount: Mount) -> str:
+def _mount_arg(mount: Mount, volume: DataVolume | None = None) -> str:
     source = str(mount.source.resolve())
+    if volume is not None:
+        try:
+            subpath = mount.source.resolve().relative_to(volume.data_dir.resolve()).as_posix()
+        except ValueError:
+            raise UnsafeInputError(f"With the data volume in use, only paths under the data directory can be mounted: {source}") from None
+        source = subpath
     if "," in source or "=" in source:
         # --mount uses comma-separated key=value pairs; such paths would be ambiguous.
         raise UnsafeInputError(f"Sandbox mount path contains ',' or '=': {source}")
-    arg = f"type=bind,source={source},target={mount.target}"
+    if volume is not None:
+        arg = f"type=volume,source={volume.name},target={mount.target},volume-subpath={source}"
+    else:
+        arg = f"type=bind,source={source},target={mount.target}"
     return arg + (",readonly" if mount.read_only else "")
 
 
@@ -94,6 +116,7 @@ def build_run_command(
     command: list[str],
     limits: SandboxLimits,
     network: str = "none",
+    volume: DataVolume | None = None,
 ) -> list[str]:
     args = [
         "docker", "run", "--rm",
@@ -111,7 +134,7 @@ def build_run_command(
         "--workdir", workdir,
     ]
     for mount in mounts:
-        args += ["--mount", _mount_arg(mount)]
+        args += ["--mount", _mount_arg(mount, volume)]
     for key, value in sorted(env.items()):
         args += ["--env", f"{key}={value}"]
     return args + [image, *command]

@@ -14,6 +14,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import router
@@ -84,6 +85,13 @@ def create_app() -> FastAPI:
         return _error(500, "internal_error", "An unexpected error occurred. Check the backend logs.")
 
     app.include_router(router)
+    frontend = get_settings().frontend_dir
+    if frontend is not None:
+        if not (frontend / "index.html").is_file():
+            raise RuntimeError(f"FORGE_FRONTEND_DIR={frontend} has no index.html; build the UI (npm run build) first")
+        # WHY mounted last: Starlette matches in order, so every /api route above wins; anything else is
+        # the UI. An unknown /api path still gets the JSON 404 from the handler above.
+        app.mount("/", StaticFiles(directory=frontend, html=True), name="ui")
     return app
 
 

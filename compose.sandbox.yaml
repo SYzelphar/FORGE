@@ -1,0 +1,24 @@
+# Opt-in: let FORGE run tests in its Docker sandbox while FORGE itself runs in a container.
+#   docker build -t forge-runner:py312 -f docker/runner.Dockerfile docker     (once: the sandbox image)
+#   docker compose -f compose.yaml -f compose.sandbox.yaml up --build
+#
+# READ FIRST. This mounts the host's Docker socket into the FORGE container. Whatever controls that
+# container can control the host's Docker, which amounts to administrator access to this machine.
+# FORGE only ever starts its locked-down sandbox image with a fixed set of flags (no network, read-only
+# code, no capabilities), but the socket widens what a bug in FORGE itself could do. Leave this file out
+# unless you need test execution; everything else works without it (README, ADR-026).
+services:
+  forge:
+    build:
+      context: .
+      target: sandbox
+    image: forge-app:sandbox
+    environment:
+      # Sandbox mounts use sub-folders of this volume instead of host paths (docker_runner.DataVolume).
+      FORGE_SANDBOX_DATA_VOLUME: forge-data
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      # Lets the non-root app user use the socket. Docker Desktop: 0 (the default). Linux: set
+      # DOCKER_SOCKET_GID to the socket's group id (stat -c %g /var/run/docker.sock).
+      - "${DOCKER_SOCKET_GID:-0}"

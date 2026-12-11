@@ -98,6 +98,13 @@ class Settings(BaseSettings):
 
     # --- Sandboxed execution ----------------------------------------------------------------------
     runner_image: str = "forge-runner:py312"
+    # Name of the Docker volume holding data_dir, when FORGE itself runs in a container with the host's
+    # Docker socket (compose.sandbox.yaml). Sandbox mounts then use sub-folders of that volume instead of
+    # host paths (ADR-026). Unset when FORGE runs directly on the machine.
+    sandbox_data_volume: str | None = None
+    # Set by the Docker image, so FORGE can explain how to enable test execution there (compose.sandbox.yaml)
+    # instead of telling the user to install Docker, which is already running.
+    in_container: bool = False
     exec_timeout_seconds: int = 120
     exec_memory: str = "1g"
     exec_cpus: float = 1.0
@@ -106,6 +113,9 @@ class Settings(BaseSettings):
 
     # --- API ------------------------------------------------------------------------------------
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Built UI (frontend/dist) to serve from this process, so one port runs the whole app (the Docker
+    # image sets it). Unset in development, where Vite serves the UI on :5173 and proxies /api here.
+    frontend_dir: Path | None = None
 
     @field_validator("data_dir", mode="after")
     @classmethod

@@ -295,6 +295,7 @@ export interface SandboxStatus {
   runner_image: string;
   runner_image_present: boolean;
   build_command: string;
+  hint?: string | null; // set when FORGE runs in a container without Docker access (compose.yaml)
 }
 
 export interface SystemStatus {

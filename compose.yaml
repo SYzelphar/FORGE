@@ -1,0 +1,46 @@
+# One-command launch of FORGE:
+#   docker compose up --build        then open http://127.0.0.1:8000
+#
+# Put GEMINI_API_KEY in .env (copy .env.example). Without a key, indexing and search still work;
+# investigations say the key is missing. The first start downloads the embedding and reranking models
+# (about 1.2 GB) into the forge-models volume; later starts reuse them.
+#
+# Running tests in the Docker sandbox is off here. To turn it on (gives this container control of the
+# host's Docker; read the README first):
+#   docker compose -f compose.yaml -f compose.sandbox.yaml up --build
+name: forge
+
+services:
+  forge:
+    build:
+      context: .
+      target: app  # without the Docker CLI; compose.sandbox.yaml switches to the "sandbox" target
+    image: forge-app:local
+    ports:
+      # WHY 127.0.0.1: FORGE is a single-user tool with no login; never expose it to the network.
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # These override anything in .env, so a copied example (FORGE_DATA_DIR=./data) cannot point the
+      # container at a path outside its volume.
+      FORGE_DATA_DIR: /data
+      HF_HOME: /models
+    volumes:
+      - forge-data:/data
+      - forge-models:/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    # No restart policy on purpose: a local tool should not start by itself whenever Docker starts.
+
+volumes:
+  # Fixed names (no project prefix) so the opt-in sandbox can refer to the data volume by name.
+  forge-data:
+    name: forge-data
+  forge-models:
+    name: forge-models

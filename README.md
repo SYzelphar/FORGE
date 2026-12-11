@@ -7,7 +7,7 @@ It answers questions, diagnoses bugs from stack traces (with fixes as verified d
 automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
 only inside a Docker sandbox and only when you approve.
 
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (25 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (26 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## Status (what is verified, honestly)
@@ -21,6 +21,36 @@ only inside a Docker sandbox and only when you approve.
 | Docker sandbox execution | ✅ verified live (Docker Desktop 29.10.1): 10/10 escape attempts blocked, timeout kill, generated and existing tests run end to end (`scripts/verify_sandbox.py`, EVALUATION §8) |
 | Answer-quality evaluation | ✅ two runs on 13 questions (`gemini-3.7-flash`): the direct-RAG baseline and the workflow both grounded 10/10 answers and declined 3/3 unanswerable ones, so the workflow does **not** beat the baseline on lookup questions. After v1 showed it cost 1.4× the tokens, a fast path brought it to the baseline's cost with its verifier kept (EVALUATION §7, ADR-025) |
 | Debugging evaluation | ✅ 10 bugs injected into `requests`, each with a real failing test: the workflow's fix made the test pass in the sandbox for **9/10**, the direct-RAG baseline for 4/10 (5 wins, 0 losses), and neither proposed a wrong fix; it costs 3.4 LLM calls vs 1 (EVALUATION §7b) |
+
+## Quick start (Docker Compose)
+
+Needs Docker Desktop, or Docker Engine with Compose 2.24+.
+
+```powershell
+Copy-Item .env.example .env   # optional: set GEMINI_API_KEY for investigations
+docker compose up --build
+```
+
+Open <http://127.0.0.1:8000>.
+* **First start:** it downloads the two retrieval models (about 1.2 GB) into the `forge-models` volume.
+* **Persistence:** repositories, indexes and history are kept in the `forge-data` volume.
+* **Network:** the port is published on `127.0.0.1` only, because FORGE has no login.
+* **Stopping:** `docker compose down` keeps the volumes; `docker compose down -v` deletes them.
+
+**Running tests is off in this mode**, and FORGE says so instead of running code anywhere else. To turn
+it on:
+
+```powershell
+docker build -t forge-runner:py312 -f docker/runner.Dockerfile docker
+docker compose -f compose.yaml -f compose.sandbox.yaml up --build
+```
+
+> **Read first:** this mounts the host's Docker socket into the FORGE container. That gives the container
+> control of the host's Docker, which is effectively administrator access to the machine. FORGE only ever
+> starts its locked-down sandbox image, but the socket widens what a bug in FORGE could do. Leave it off
+> unless you need test execution (ADR-026). On Linux, set `DOCKER_SOCKET_GID` to the socket's group id.
+
+The sections below run FORGE directly on your machine, for development.
 
 ## Requirements
 
@@ -109,6 +139,7 @@ frontend/src/  components · views · hooks · services · types · lib
 scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · evaluate_debugging · check_gemini · verify_sandbox
 docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results)
 docker/        runner.Dockerfile (sandbox image)
+Dockerfile, compose.yaml, compose.sandbox.yaml   app image and one-command launch (sandbox opt-in)
 data/          runtime data (git-ignored): forge.db, repositories, indexes, sandbox
 ```
 

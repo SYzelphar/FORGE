@@ -1,0 +1,13 @@
+# Allowlist: only what the image build needs is sent to Docker. Everything else (.env and other
+# secrets, data/, virtual environments, node_modules, docs, git history) never leaves the machine.
+*
+!backend/requirements.txt
+!backend/app/
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/src/
+**/__pycache__/
+**/*.pyc

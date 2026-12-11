@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from app.core.errors import UnsafeInputError
-from app.execution.docker_runner import Mount, SandboxLimits, build_run_command
+from app.execution.docker_runner import DataVolume, Mount, SandboxLimits, build_run_command
 from app.execution.junit import parse_junit
 from app.execution.sandbox import collect_requirements
 
@@ -37,6 +37,31 @@ def test_mount_paths_with_separators_are_rejected(tmp_path: Path) -> None:
     weird.mkdir()
     with pytest.raises(UnsafeInputError):
         build_run_command(container_name="c", image="i", mounts=[Mount(weird, "/x")], workdir="/", env={}, command=["true"], limits=LIMITS)
+
+
+def test_inside_a_container_mounts_come_from_the_data_volume(tmp_path: Path) -> None:
+    # FORGE in a container (compose.sandbox.yaml): host paths mean nothing to the daemon, so sub-folders of
+    # the named data volume are mounted instead; the isolation flags are unchanged (ADR-026).
+    repo = tmp_path / "repositories" / "repo_1" / "src"
+    out = tmp_path / "sandbox" / "repo_1" / "runs" / "r1" / "out"
+    repo.mkdir(parents=True)
+    out.mkdir(parents=True)
+    volume = DataVolume("forge-data", tmp_path)
+    command = build_run_command(
+        container_name="c", image="forge-runner:py312", workdir="/workspace/repo", env={}, command=["true"], limits=LIMITS,
+        mounts=[Mount(repo, "/workspace/repo"), Mount(out, "/workspace/out", read_only=False)], volume=volume,
+    )
+    mounts = [command[i + 1] for i, arg in enumerate(command) if arg == "--mount"]
+    assert mounts == [
+        "type=volume,source=forge-data,target=/workspace/repo,volume-subpath=repositories/repo_1/src,readonly",
+        "type=volume,source=forge-data,target=/workspace/out,volume-subpath=sandbox/repo_1/runs/r1/out",
+    ]
+    assert "--network" in command and command[command.index("--network") + 1] == "none"
+    outside = tmp_path.parent / "elsewhere"
+    outside.mkdir(exist_ok=True)
+    with pytest.raises(UnsafeInputError, match="only paths under the data directory"):
+        build_run_command(container_name="c", image="i", mounts=[Mount(outside, "/x")], workdir="/", env={},
+                          command=["true"], limits=LIMITS, volume=volume)
 
 
 def test_junit_parsing_from_a_real_pytest_run(tmp_path: Path) -> None:
