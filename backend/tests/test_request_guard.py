@@ -50,3 +50,28 @@ def test_forge_ui_and_non_browser_clients_still_work(client: TestClient) -> None
         assert response.status_code != 403, origin  # reaches validation (rejected for the bad URL, not the origin)
     # Reads from another site are not blocked here: CORS already stops the page from seeing the reply.
     assert client.get("/api/health", headers={"Origin": "https://evil.example"}).status_code == 200
+
+
+def test_desktop_token_is_required_for_the_api_when_set() -> None:
+    # The desktop shell starts the backend with a per-launch token and hands it only to its own window.
+    from starlette.applications import Starlette
+    from starlette.responses import JSONResponse
+    from starlette.routing import Route
+
+    from app.core.request_guard import LocalRequestGuard
+
+    async def ok(_request):
+        return JSONResponse({"ok": True})
+
+    inner = Starlette(routes=[Route("/api/health", ok), Route("/api/repositories", ok), Route("/", ok)])
+    guarded = TestClient(LocalRequestGuard(inner, ["testserver"], token="s3cret-token"))
+    assert guarded.get("/api/repositories").status_code == 401
+    assert guarded.get("/api/repositories").json()["error"]["code"] == "token_required"
+    assert guarded.get("/api/repositories", headers={"X-FORGE-Token": "wrong"}).status_code == 401
+    assert guarded.get("/api/repositories", headers={"X-FORGE-Token": "s3cret-token"}).status_code == 200
+    assert guarded.get("/api/repositories", headers={"Cookie": "forge_token=s3cret-token"}).status_code == 200
+    assert guarded.get("/api/repositories", headers={"Cookie": "forge_token=nope; other=1"}).status_code == 401
+    assert guarded.get("/api/health").status_code == 200, "liveness needs no token (the shell polls it)"
+    assert guarded.get("/").status_code == 200, "the UI page itself carries no data"
+    # Without a configured token (development, Compose) nothing changes.
+    assert TestClient(LocalRequestGuard(inner, ["testserver"])).get("/api/repositories").status_code == 200

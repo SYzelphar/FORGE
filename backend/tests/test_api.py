@@ -220,3 +220,17 @@ def test_in_a_container_without_docker_the_status_says_how_to_enable_the_sandbox
         monkeypatch.delenv("FORGE_IN_CONTAINER", raising=False)
         monkeypatch.delenv("FORGE_SANDBOX_DATA_VOLUME", raising=False)
         get_settings.cache_clear()
+
+
+def test_missing_key_message_points_to_desktop_settings_in_the_desktop_app(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.core.config import get_settings
+
+    try:
+        get_settings.cache_clear()
+        assert ".env" in get_settings().llm_setup_hint
+        monkeypatch.setenv("FORGE_DESKTOP", "1")
+        get_settings.cache_clear()
+        assert "Settings" in get_settings().llm_setup_hint and ".env" not in get_settings().llm_setup_hint
+    finally:
+        monkeypatch.delenv("FORGE_DESKTOP", raising=False)
+        get_settings.cache_clear()

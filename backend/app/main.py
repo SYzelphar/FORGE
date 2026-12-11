@@ -66,7 +66,9 @@ def create_app() -> FastAPI:
     )
     # WHY added after CORS: the last middleware added runs first, so a request from another website or a
     # rebound host name is refused before anything else sees it (ADR-027).
-    app.add_middleware(LocalRequestGuard, allowed_hosts=get_settings().api_allowed_host_list)
+    token = get_settings().api_token
+    app.add_middleware(LocalRequestGuard, allowed_hosts=get_settings().api_allowed_host_list,
+                       token=token.get_secret_value() if token else None)
 
     @app.exception_handler(ForgeError)
     async def forge_error(_request: Request, exc: ForgeError) -> JSONResponse:

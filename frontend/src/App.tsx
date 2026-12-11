@@ -65,11 +65,12 @@ export default function App() {
   };
 
   const llmReady = !!status.data?.llm.configured;
+  const llmHint = status.data?.llm.setup_hint;
   const finished = investigation ? investigation.status !== "running" : false;
 
   const composer = (() => {
     if (!repo) return null;
-    const props = { repoId: repo.id, llmReady, onStarted: openInvestigation };
+    const props = { repoId: repo.id, llmReady, llmHint, onStarted: openInvestigation };
     switch (tab) {
       case "ask": return <AskComposer {...props} />;
       case "debug": return <DebugComposer {...props} />;

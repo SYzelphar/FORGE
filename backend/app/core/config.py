@@ -123,6 +123,17 @@ class Settings(BaseSettings):
     # Host names this API answers to, and the only sites allowed to send it state-changing requests
     # (core/request_guard.py, ADR-027: DNS rebinding and cross-site form posts). Ports are not compared.
     api_allowed_hosts: str = "localhost,127.0.0.1,[::1]"
+    # Set only by the desktop app (a random value per launch): every /api request must then carry it as the
+    # forge_token cookie or X-FORGE-Token header (core/request_guard.py, ADR-029). Unset elsewhere.
+    api_token: SecretStr | None = None
+    # Set by the desktop app, so messages point to its Settings window instead of a .env file.
+    desktop: bool = False
+
+    @property
+    def llm_setup_hint(self) -> str:
+        if self.desktop:
+            return "Add your Gemini API key in Settings (menu FORGE > Settings...). Search and repository browsing work without it."
+        return "Set GEMINI_API_KEY in .env (see .env.example) and restart the backend. Search and repository browsing work without it."
     # Built UI (frontend/dist) to serve from this process, so one port runs the whole app (the Docker
     # image sets it). Unset in development, where Vite serves the UI on :5173 and proxies /api here.
     frontend_dir: Path | None = None

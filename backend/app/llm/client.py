@@ -204,9 +204,7 @@ def get_llm_client() -> LLMClient:
         if _client is None:
             settings = get_settings()
             if not settings.llm_configured:
-                raise ServiceUnavailableError(
-                    "No LLM is configured. Set GEMINI_API_KEY in .env (see .env.example) and restart the backend."
-                )
+                raise ServiceUnavailableError("No LLM is configured. " + settings.llm_setup_hint)
             assert settings.gemini_api_key is not None
             _client = GeminiClient(
                 api_key=settings.gemini_api_key.get_secret_value(),

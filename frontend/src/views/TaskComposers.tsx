@@ -10,6 +10,7 @@ import { TestRunView, useTestRun } from "./GeneratedTestPanel";
 interface ComposerProps {
   repoId: string;
   llmReady: boolean;
+  llmHint?: string; // where to add the key: .env, or the desktop app's Settings (from /api/system/status)
   onStarted: (investigation: Investigation) => void;
 }
 
@@ -30,7 +31,7 @@ function useStart(repoId: string, onStarted: (inv: Investigation) => void) {
   return { busy, error, start };
 }
 
-function ComposerShell({ title, icon, intro, children, error, llmReady }: { title: string; icon: ReactNode; intro: ReactNode; children: ReactNode; error: string | null; llmReady: boolean }) {
+function ComposerShell({ title, icon, intro, children, error, llmReady, llmHint }: { title: string; icon: ReactNode; intro: ReactNode; children: ReactNode; error: string | null; llmReady: boolean; llmHint?: string }) {
   return (
     <section className="rounded-lg border border-seam bg-iron-850 p-5">
       <div className="flex items-center gap-2 text-ash-50">
@@ -41,7 +42,7 @@ function ComposerShell({ title, icon, intro, children, error, llmReady }: { titl
       {!llmReady && (
         <div className="mt-3">
           <Notice tone="caution">
-            Investigations need an LLM. Add <code className="font-mono text-steel">GEMINI_API_KEY</code> to <code className="font-mono">.env</code> (see <code className="font-mono">.env.example</code>) and restart the backend. Search and repository browsing work without it.
+            Investigations need an LLM. {llmHint ?? <>Add <code className="font-mono text-steel">GEMINI_API_KEY</code> to <code className="font-mono">.env</code> (see <code className="font-mono">.env.example</code>) and restart the backend. Search and repository browsing work without it.</>}
           </Notice>
         </div>
       )}
@@ -53,7 +54,7 @@ function ComposerShell({ title, icon, intro, children, error, llmReady }: { titl
 
 const ASK_EXAMPLES = ["Where is user authentication implemented?", "Which functions handle database connections?", "Which files would be affected if hash_password changes?"];
 
-export function AskComposer({ repoId, llmReady, onStarted }: ComposerProps) {
+export function AskComposer({ repoId, llmReady, llmHint, onStarted }: ComposerProps) {
   const [question, setQuestion] = useState("");
   const { busy, error, start } = useStart(repoId, onStarted);
   const submit = (e: FormEvent) => {
@@ -61,7 +62,7 @@ export function AskComposer({ repoId, llmReady, onStarted }: ComposerProps) {
     void start({ task_type: "ask", question });
   };
   return (
-    <ComposerShell title="Ask about the repository" icon={<MessageSquareText className="size-4" aria-hidden />} intro="Answers are drafted only from retrieved code and verified claim by claim; anything FORGE cannot support is flagged." error={error} llmReady={llmReady}>
+    <ComposerShell title="Ask about the repository" icon={<MessageSquareText className="size-4" aria-hidden />} intro="Answers are drafted only from retrieved code and verified claim by claim; anything FORGE cannot support is flagged." error={error} llmReady={llmReady} llmHint={llmHint}>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <textarea id="ask-question" aria-label="Question" value={question} onChange={(e) => setQuestion(e.target.value)} rows={3} className={inputClass} placeholder="How does the application process an uploaded image?" maxLength={4000} />
         <div className="flex flex-wrap items-center gap-2">
@@ -75,7 +76,7 @@ export function AskComposer({ repoId, llmReady, onStarted }: ComposerProps) {
   );
 }
 
-export function DebugComposer({ repoId, llmReady, onStarted }: ComposerProps) {
+export function DebugComposer({ repoId, llmReady, llmHint, onStarted }: ComposerProps) {
   const [description, setDescription] = useState("");
   const [errorText, setErrorText] = useState("");
   const { busy, error, start } = useStart(repoId, onStarted);
@@ -84,7 +85,7 @@ export function DebugComposer({ repoId, llmReady, onStarted }: ComposerProps) {
     void start({ task_type: "debug", description, error_text: errorText.trim() || null });
   };
   return (
-    <ComposerShell title="Investigate a bug" icon={<Bug className="size-4" aria-hidden />} intro="Paste the stack trace if you have one: FORGE maps its frames to repository files before planning, proposes a fix as a verified diff, and never changes your files." error={error} llmReady={llmReady}>
+    <ComposerShell title="Investigate a bug" icon={<Bug className="size-4" aria-hidden />} intro="Paste the stack trace if you have one: FORGE maps its frames to repository files before planning, proposes a fix as a verified diff, and never changes your files." error={error} llmReady={llmReady} llmHint={llmHint}>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <Field label="What goes wrong" htmlFor="debug-description">
           <textarea id="debug-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={3} className={inputClass} placeholder="Checkout returns a negative total when a 20% discount is applied." maxLength={8000} />
@@ -105,7 +106,7 @@ function flattenFiles(node: TreeNode | null, out: string[] = []): string[] {
   return out;
 }
 
-export function ReviewComposer({ repoId, llmReady, onStarted }: ComposerProps) {
+export function ReviewComposer({ repoId, llmReady, llmHint, onStarted }: ComposerProps) {
   const [mode, setMode] = useState<"file" | "snippet">("file");
   const [path, setPath] = useState("");
   const [startLine, setStartLine] = useState("");
@@ -130,7 +131,7 @@ export function ReviewComposer({ repoId, llmReady, onStarted }: ComposerProps) {
   const ready = mode === "file" ? files.includes(path) : code.trim().length > 0;
 
   return (
-    <ComposerShell title="Review code" icon={<ListChecks className="size-4" aria-hidden />} intro="Python files also get deterministic AST checks. Findings are confirmed only when the quoted code is really at the cited lines and the verifier agrees." error={error} llmReady={llmReady}>
+    <ComposerShell title="Review code" icon={<ListChecks className="size-4" aria-hidden />} intro="Python files also get deterministic AST checks. Findings are confirmed only when the quoted code is really at the cited lines and the verifier agrees." error={error} llmReady={llmReady} llmHint={llmHint}>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <div role="radiogroup" aria-label="What to review" className="inline-flex self-start rounded-md border border-seam-strong p-0.5">
           {(["file", "snippet"] as const).map((m) => (
@@ -172,7 +173,7 @@ export function ReviewComposer({ repoId, llmReady, onStarted }: ComposerProps) {
   );
 }
 
-export function TestGenComposer({ repoId, llmReady, onStarted, status }: ComposerProps & { status: SystemStatus | null }) {
+export function TestGenComposer({ repoId, llmReady, llmHint, onStarted, status }: ComposerProps & { status: SystemStatus | null }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SymbolInfo[]>([]);
   const [selected, setSelected] = useState<SymbolInfo | null>(null);
@@ -188,7 +189,7 @@ export function TestGenComposer({ repoId, llmReady, onStarted, status }: Compose
 
   return (
     <div className="flex flex-col gap-5">
-      <ComposerShell title="Generate unit tests" icon={<FlaskConical className="size-4" aria-hidden />} intro="Pick a Python function, method or class. FORGE generates a pytest file, validates it against the real code, and runs it only when you click Run — inside the Docker sandbox." error={error} llmReady={llmReady}>
+      <ComposerShell title="Generate unit tests" icon={<FlaskConical className="size-4" aria-hidden />} intro="Pick a Python function, method or class. FORGE generates a pytest file, validates it against the real code, and runs it only when you click Run — inside the Docker sandbox." error={error} llmReady={llmReady} llmHint={llmHint}>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Field label="Find a symbol" htmlFor="symbol-query">

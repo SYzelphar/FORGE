@@ -11,19 +11,28 @@ its own, because the user's browser is also local, and any page it shows can sen
   to such requests, so state-changing requests from a foreign Origin are refused.
 
 Requests with no Origin header (curl, scripts, the evaluation harness) are allowed: no web page sent them.
-A per-launch token (as DocLAMAR's Electron app uses) would add nothing here: FORGE's own UI is a web page
-served by this process, so a token embedded in it is exactly as reachable as the page.
+
+Desktop app only (ADR-029): the Electron shell starts the backend with a random per-launch token
+(FORGE_API_TOKEN) and gives it to its own window as an HttpOnly, SameSite=Strict cookie. Then every /api
+request must carry it (cookie or `X-FORGE-Token` header), so even a request that passes the checks above,
+from any other program or browser on the machine, is refused. A token adds nothing when FORGE is served to
+an ordinary browser tab (development, Compose): there the page itself would have to carry the token.
 """
 
 from __future__ import annotations
 
+import hmac
 from collections.abc import Awaitable, Callable, Iterable
+from http.cookies import CookieError, SimpleCookie
 from typing import Any
 from urllib.parse import urlsplit
 
 from starlette.responses import JSONResponse
 
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+TOKEN_COOKIE = "forge_token"
+TOKEN_HEADER = "x-forge-token"
+TOKEN_EXEMPT = frozenset({"/api/health"})  # liveness only, no data: the desktop shell polls it while starting
 
 Scope = dict[str, Any]
 ASGIApp = Callable[[Scope, Callable[[], Awaitable[dict]], Callable[[dict], Awaitable[None]]], Awaitable[None]]
@@ -53,9 +62,10 @@ def origin_host(origin: str) -> str | None:
 class LocalRequestGuard:
     """Pure ASGI middleware: Host allowlist on every request, Origin check on state-changing ones."""
 
-    def __init__(self, app: ASGIApp, allowed_hosts: Iterable[str]) -> None:
+    def __init__(self, app: ASGIApp, allowed_hosts: Iterable[str], token: str | None = None) -> None:
         self.app = app
         self.allowed = {host_name(h) for h in allowed_hosts if h.strip()}
+        self.token = token or None
 
     async def __call__(self, scope: Scope, receive: Any, send: Any) -> None:
         if scope["type"] not in ("http", "websocket"):
@@ -74,7 +84,23 @@ class LocalRequestGuard:
                 await _reject(scope, receive, send, 403, "origin_not_allowed",
                               "This request came from another website, so FORGE refused it.", {"origin": origin[:200]})
                 return
+        path = scope.get("path", "")
+        if self.token and path.startswith("/api/") and path not in TOKEN_EXEMPT and not self._has_token(headers):
+            await _reject(scope, receive, send, 401, "token_required",
+                          "This FORGE instance only answers its own desktop window.", {})
+            return
         await self.app(scope, receive, send)
+
+    def _has_token(self, headers: dict[str, str]) -> bool:
+        provided = headers.get(TOKEN_HEADER)
+        if provided is None and "cookie" in headers:
+            try:
+                morsel = SimpleCookie(headers["cookie"]).get(TOKEN_COOKIE)
+            except CookieError:
+                morsel = None
+            provided = morsel.value if morsel else None
+        # compare_digest: no timing side channel on how much of the token matched
+        return provided is not None and hmac.compare_digest(provided.encode(), self.token.encode())
 
 
 async def _reject(scope: Scope, receive: Any, send: Any, status: int, code: str, message: str, details: dict) -> None:
