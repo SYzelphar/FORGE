@@ -1,0 +1,55 @@
+{
+  "name": "forge-desktop",
+  "productName": "FORGE",
+  "description": "FORGE desktop app: an agentic assistant for unfamiliar codebases (ADR-029).",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "dev.forge.desktop",
+    "productName": "FORGE",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "settings-preload.cjs",
+      "settings.html",
+      "settings.js",
+      "loading.html",
+      "desktop.css",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../backend/dist/forge-backend",
+        "to": "forge-backend"
+      },
+      {
+        "from": "../frontend/dist",
+        "to": "frontend"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dir"
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  }
+}

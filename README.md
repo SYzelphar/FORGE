@@ -9,7 +9,7 @@ It answers questions, diagnoses bugs from stack traces (with fixes as verified d
 automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
 only inside a Docker sandbox and only when you approve.
 
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (28 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (29 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## What it looks like
@@ -72,6 +72,28 @@ docker compose -f compose.yaml -f compose.sandbox.yaml up --build
 > control of the host's Docker, which is effectively administrator access to the machine. FORGE only ever
 > starts its locked-down sandbox image, but the socket widens what a bug in FORGE could do. Leave it off
 > unless you need test execution (ADR-026). On Linux, set `DOCKER_SOCKET_GID` to the socket's group id.
+
+## Desktop app (Windows)
+
+`desktop/` packages FORGE as a Windows app, like a normal installed program (ADR-029):
+* an Electron window around FORGE's own UI;
+* the backend frozen with PyInstaller (no Python needed, and no PyTorch: the models run on ONNX Runtime);
+* the Gemini key entered in **FORGE > Settings** and stored encrypted by Windows;
+* the models (about 1.2 GB) downloaded on first use;
+* test execution, if Docker Desktop is installed.
+
+Each launch picks a random port and a random token that only the app's window holds, so no other program or
+browser tab can use its backend. Build the installer yourself (about 180 MB):
+
+```powershell
+python -m venv .venv-build                     # clean environment: nothing extra gets bundled
+.venv-build\Scripts\python.exe -m pip install -r backend\requirements-build.txt
+cd frontend; npm ci; npm run build; cd ..
+cd backend; ..\.venv-build\Scripts\pyinstaller forge-backend.spec --noconfirm; cd ..
+cd desktop; npm ci; npm run dist               # -> desktop\release\FORGE Setup 0.1.0.exe
+```
+
+The installer is not code-signed, so Windows SmartScreen warns on first run.
 
 The sections below run FORGE directly on your machine, for development.
 
@@ -165,6 +187,7 @@ scripts/       index_repository · evaluate_retrieval · analyze_retrieval_resul
 docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results) · images/ (README screenshots)
 docker/        runner.Dockerfile (sandbox image)
 Dockerfile, compose.yaml, compose.sandbox.yaml   app image and one-command launch (sandbox opt-in)
+desktop/       Electron shell for the Windows app; backend/forge-backend.spec freezes the backend
 .github/       CI: backend tests + frontend build on every push
 data/          runtime data (git-ignored): forge.db, repositories, indexes, sandbox
 ```

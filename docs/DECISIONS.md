@@ -749,3 +749,56 @@ an upstream re-upload cannot change results.
 
 **Revisit if.** A future model has no official ONNX export (then export it once with the torch runtime and
 check parity), or GPU inference matters (onnxruntime-gpu, or the torch runtime).
+
+---
+
+## ADR-029 — A Windows desktop app: Electron shell, frozen backend, per-launch token
+
+*Dated 2026-12-12.*
+
+**Problem.** Running FORGE needed Python, Node and two terminals, or Docker. A non-technical user should be
+able to install it like any program. DocLAMAR already ships that way. FORGE adds a constraint: its API can
+start sandboxed code, so on a desktop no other program should be able to drive it.
+
+**Options.**
+1. Docker Compose only (ADR-026). It is one command, but it needs Docker and a terminal.
+2. **Electron + a PyInstaller-frozen backend**, as in DocLAMAR. The shell starts the backend on a random port
+   and shows FORGE's own UI in a window.
+3. A native webview shell (Tauri and similar). It is smaller, but it means a Rust toolchain and a second
+   UI host to maintain, and the pattern is unproven in this portfolio.
+
+**Choice.** Option 2. Its parts:
+* `backend/desktop_main.py`, frozen by `backend/forge-backend.spec` from a clean environment, with PyTorch
+  excluded (ONNX runtime, ADR-028).
+* `desktop/main.cjs`, which manages the backend's lifecycle and the Settings window.
+* The installer, built with `electron-builder` (NSIS).
+* The models are not bundled; they download on first use, like the Compose image.
+
+**Why.** FORGE's UI ships unchanged: the same React build is served by the frozen backend, so there is one
+UI and no forked desktop version. Security, layered on ADR-027:
+* each launch gets a random port and a random 256-bit token;
+* `/api` refuses requests without the token;
+* the shell gives the token only to its own window, as an HttpOnly, SameSite=Strict cookie, so every
+  `fetch` and the event stream carry it with no change to the frontend;
+* the Gemini key is encrypted with Electron `safeStorage` and passed only in the backend's environment;
+* windows use context isolation and the sandbox, Settings exposes exactly three IPC functions, and
+  navigation away from FORGE is blocked.
+
+Verified on the packaged app by a script driving it over the DevTools protocol, 11 of 11 checks:
+* the UI loads, and the API works from the window but refuses an outside caller (401);
+* indexing and search work;
+* first run opens Settings, which has no Node access;
+* saving a key restarts the backend on a new port with a new token, the key is stored encrypted, and
+  removing it works;
+* no backend process outlives the app.
+
+**Trade-offs.**
+* The installer is 180 MB, and the unpacked app 586 MB, mostly Chromium.
+* The models are a further 1.2 GB on first use.
+* The installer is not code-signed, so SmartScreen warns.
+* Windows only for now (mac builds an unpacked `dir`; untested).
+* The first start takes about 15 s.
+* Test execution still needs Docker Desktop. Without it, FORGE says so and never runs code on the host.
+
+**Revisit if.** FORGE gets real users (sign the installer; auto-update), or the installer size matters more
+than one shared UI (then consider a native webview shell).

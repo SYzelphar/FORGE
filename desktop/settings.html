@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>FORGE Settings</title>
+  <link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Gemini API key</h1>
+    <p>Investigations (Ask, Debug, Review, Tests) need a Gemini key. Indexing, search and browsing work
+      without one. The key is stored encrypted by your operating system and only ever sent to Google.</p>
+    <p class="muted">Get one at aistudio.google.com/apikey.</p>
+    <form id="form">
+      <label for="key">API key</label>
+      <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+      <div class="row">
+        <button id="save" type="submit">Save and restart FORGE</button>
+        <button id="clear" type="button" class="secondary">Remove key</button>
+      </div>
+    </form>
+    <p id="status" class="muted" role="status"></p>
+  </main>
+  <script src="settings.js"></script>
+</body>
+</html>

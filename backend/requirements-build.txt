@@ -1,0 +1,4 @@
+# Build-time only: freezes the backend for the desktop app (backend/forge-backend.spec, ADR-029).
+# Install into a clean environment that has only requirements.txt, so PyTorch is never bundled.
+-r requirements.txt
+pyinstaller==6.22.3

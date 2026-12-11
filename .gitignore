@@ -31,3 +31,9 @@ data/eval/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Desktop build outputs (PyInstaller, Electron)
+.venv-build/
+backend/build/
+backend/dist/
+desktop/release/

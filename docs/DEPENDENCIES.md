@@ -48,7 +48,7 @@ for a GPU or for `scripts/check_onnx_parity.py`; before ADR-028 they were the de
 | lucide-react | 1.88.0 | icon set |
 | @types/react, @types/react-dom | 19.3.3, 19.3.0 | types |
 
-## Packaging and CI (ADR-026)
+## Packaging and CI (ADR-026, ADR-029)
 
 | Item | Version | Why |
 |---|---|---|
@@ -56,6 +56,9 @@ for a GPU or for `scripts/check_onnx_parity.py`; before ADR-028 they were the de
 | `python` base image | 3.14-slim | backend runtime (matches development) |
 | `git` (Debian package) | from the base image's repositories | FORGE's hardened clone of public repositories |
 | `docker` CLI image | 29-cli | copies only the `docker` binary, and only into the opt-in `sandbox` stage |
+| `pyinstaller` | 6.22.3 | freezes the backend for the desktop app; build-time only (`backend/requirements-build.txt`) |
+| `electron` | 45.7.0 | desktop shell: the window, the backend's lifecycle, encrypted key storage (`desktop/`, ADR-029) |
+| `electron-builder` | 26.18.0 | builds the Windows installer (NSIS) from the shell, the frozen backend and the UI |
 | `actions/checkout`, `actions/setup-python`, `actions/setup-node` | v7 | GitHub's own actions for CI checkout and toolchains; CI runs with read-only permissions |
 
 ## Deliberately not used

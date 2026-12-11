@@ -1,0 +1,17 @@
+/* Shared by the shell's own pages (loading, settings); FORGE's UI itself comes from the backend. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #0d1117; color: #e6e8eb; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+body.center { display: grid; place-items: center; text-align: center; }
+.brand { letter-spacing: 0.3em; font-size: 22px; font-weight: 700; }
+.card { padding: 28px 32px; }
+h1 { font-size: 18px; margin: 0 0 8px; }
+p { margin: 0 0 12px; color: #c6cbd1; }
+.muted { color: #8b949e; font-size: 13px; }
+label { display: block; font-size: 13px; color: #c6cbd1; margin: 16px 0 6px; }
+input { width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid #30363d; background: #010409; color: #e6e8eb; font: inherit; }
+input:focus { outline: 2px solid #4c8dff; outline-offset: 1px; }
+.row { display: flex; gap: 10px; margin-top: 14px; }
+button { padding: 8px 14px; border-radius: 6px; border: 1px solid #4c8dff; background: #4c8dff; color: #fff; font: inherit; cursor: pointer; }
+button.secondary { background: transparent; color: #c6cbd1; border-color: #30363d; }
+button:disabled { opacity: 0.5; cursor: default; }

@@ -145,6 +145,7 @@ claims to judge, deterministic checks and result sections.
 | Untrusted code execution | Docker only, run only on user action; `--network none`, memory/CPU/PID limits, read-only root and repository, cap-drop ALL, no-new-privileges, non-root, timeout with kill; no unsandboxed fallback | `execution/docker_runner.py` |
 | Malicious dependencies | opt-in install step; plain PyPI requirement names only; wheels only (`--only-binary=:all:`) | `execution/sandbox.py` |
 | Secret leakage | API key as `SecretStr`, `.env` git-ignored, never logged or sent to the browser; `.dockerignore` is an allowlist, so `.env` never enters an image | `core/config.py`, `.dockerignore` |
+| Other programs on the machine (desktop app) | per-launch random port and 256-bit token; `/api` requires the token, which the shell gives only to its own window as an HttpOnly, SameSite=Strict cookie; the key is encrypted with Electron `safeStorage`; windows run sandboxed with context isolation and cannot navigate away | `core/request_guard.py`, `desktop/main.cjs` (ADR-029) |
 | Container launch (Compose) | port published on `127.0.0.1` only; app runs as a non-root user; no Docker CLI or socket unless `compose.sandbox.yaml` is added (ADR-026) | `compose.yaml`, `Dockerfile` |
 
 **Remaining limitations:** containers share the host kernel; the LLM judge shares the writer's blind
