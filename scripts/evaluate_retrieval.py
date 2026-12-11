@@ -89,7 +89,8 @@ def write_markdown(results: dict, path: Path) -> None:
         f"(device: {results['environment']['device']}). {results['questions']} labelled questions. "
         f"Configuration tag: `{results['tag']}` (fusion_query_aware={results['environment']['fusion_query_aware']}, "
         f"rerank_fusion={results['environment']['rerank_fusion']}, "
-        f"code_first={results['environment'].get('retrieval_code_first', 'not recorded')}).",
+        f"code_first={results['environment'].get('retrieval_code_first', 'not recorded')}, "
+        f"model_runtime={results['environment'].get('model_runtime', 'torch (not recorded)')}).",
         "",
         "| Mode | Hit@1 | Hit@5 | Recall@5 | Recall@10 | Precision@5 | MRR@10 | Mean latency (ms) | p95 (ms) |",
         "|---|---|---|---|---|---|---|---|---|",
@@ -139,6 +140,8 @@ def main() -> int:
         "device": resolve_device(settings.device),
         "embedding_model": settings.embedding_model,
         "reranker_model": settings.reranker_model,
+        "model_runtime": settings.model_runtime,
+        "model_revisions": [settings.embedding_model_revision, settings.reranker_model_revision],
         "rerank_candidates": settings.rerank_candidates,
         "retrieval_candidates": settings.retrieval_candidates,
         "fusion_query_aware": settings.fusion_query_aware,

@@ -111,6 +111,37 @@ Paired, per question (auto): code-first improved 11 of 40 `requests` questions a
 questions, and made none worse. Across all four modes and both sets it made **no** question worse. That
 is guaranteed, not observed luck (§4.6).
 
+## 3c. Same models on ONNX Runtime (2026-12-12)
+
+FORGE now runs its two models with ONNX Runtime by default, using each repository's official
+`onnx/model.onnx` at the same pinned revisions, so PyTorch is no longer needed (ADR-028). Every number
+above was measured with PyTorch, so both evaluations were re-run from scratch with the ONNX runtime: fresh
+indexes, same questions (`retrieval_results_{requests,httpx}_onnx`).
+
+| Mode | requests MRR@10, PyTorch → ONNX | httpx MRR@10, PyTorch → ONNX |
+|---|---|---|
+| semantic | 0.776 → 0.776 | 0.852 → 0.852 |
+| keyword | 0.651 → 0.651 | 0.722 → 0.722 |
+| hybrid | 0.752 → 0.752 | 0.853 → 0.853 |
+| hybrid_rerank | 0.812 → 0.812 | 0.779 → 0.779 |
+| auto | **0.883 → 0.883** | **0.865 → 0.865** |
+
+* **Results: identical.** Every metric (Hit@1, Hit@5, Recall@5/10, Precision@5, MRR@10) in every mode is
+  unchanged on both sets, and no question's first relevant rank moved.
+* **Why: the two runtimes compute the same numbers** (`scripts/check_onnx_parity.py`,
+  `docs/eval/onnx_parity.md`):
+  * all 694 chunk embeddings and 40 query embeddings have cosine 1.000000 with the PyTorch ones (largest
+    component difference 3e-7), and the dense top-10 is the same, in the same order, for 40/40 queries;
+  * reranker scores differ by at most 3.4e-6 over 800 pairs, and the reranked order of all 20 candidates is
+    identical for 39/40 queries (the other swaps two near-tied candidates; top-1 agrees 40/40).
+* **Speed:**
+  * indexing got faster: requests 37.5 → 31.6 s, httpx 69.8 → 60.0 s;
+  * dense search 12 → 8 ms;
+  * reranking was 6–10% slower in this run but faster in the parity run (131.9 vs 148.2 s), which is
+    within CPU run-to-run variation.
+* **Footprint:** the Docker image went from 2.51 GB to 880 MB with no PyTorch, and gave the same top
+  results as the PyTorch image on the same query.
+
 ## 4. What the numbers say
 
 1. **No single retriever wins everywhere.** Dense retrieval (bge-small) is best on prose questions and

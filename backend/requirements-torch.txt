@@ -1,0 +1,5 @@
+# Optional: run the models with PyTorch instead of ONNX Runtime (FORGE_MODEL_RUNTIME=torch), e.g. on a
+# CUDA GPU, and for scripts/check_onnx_parity.py. Install PyTorch first, choosing CPU or CUDA:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+sentence-transformers==6.3.0

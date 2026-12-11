@@ -28,9 +28,8 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
-# CPU build of PyTorch (as in the README), then the pinned requirements.
-RUN pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu \
-    && pip install -r backend/requirements.txt
+# No PyTorch: the models run on ONNX Runtime (ADR-028), which is what keeps this image small.
+RUN pip install -r backend/requirements.txt
 
 COPY backend/app backend/app
 COPY --from=ui /ui/dist frontend/dist

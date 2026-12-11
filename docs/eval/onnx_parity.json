@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-11T20:14:33.819+00:00",
+  "models": {
+    "embedding": [
+      "BAAI/bge-small-en-v1.5",
+      "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    ],
+    "reranker": [
+      "BAAI/bge-reranker-base",
+      "2cfc18c9415c912f9d8155881c133215df768a70"
+    ]
+  },
+  "inputs": {
+    "chunks": 694,
+    "queries": 40,
+    "rerank_candidates_per_query": 20
+  },
+  "embeddings": {
+    "chunk_cosine_min": 1.0,
+    "chunk_cosine_mean": 1.0,
+    "query_cosine_min": 1.0,
+    "max_abs_component_diff": 2.980232238769531e-07,
+    "queries_same_top1": 40,
+    "queries_same_top10_set": 40,
+    "queries_same_top10_order": 40
+  },
+  "reranker": {
+    "max_abs_score_diff": 3.3974647521972656e-06,
+    "mean_abs_score_diff": 2.4992147245939123e-07,
+    "queries_same_order_of_all_candidates": 39,
+    "queries_same_top1": 40
+  },
+  "timings_s": {
+    "embed_chunks_torch": 22.88,
+    "embed_chunks_onnx": 21.74,
+    "rerank_torch": 148.19,
+    "rerank_onnx": 131.88
+  }
+}

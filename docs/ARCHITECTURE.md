@@ -15,7 +15,7 @@ backend/app/services/          repository_service · investigation_service · ex
      │
      ├── ingestion/   archive.py (safe ZIP) · git_clone.py (hardened clone) · file_filter.py · pipeline.py
      ├── parsing/     languages.py · treesitter_parser.py · chunker.py · import_resolver.py · python_analysis.py
-     ├── retrieval/   tokenizer · bm25 · models_runtime (bge embed/rerank) · vector_index (FAISS) · fusion
+     ├── retrieval/   tokenizer · bm25 · models_runtime (bge embed/rerank on ONNX Runtime) · vector_index (FAISS) · fusion
      │                query · hybrid (5 modes) · index_store · context (Evidence, LLM context)
      ├── agents/      state · graph (StateGraph) · nodes · tasks/{ask,debug,review,testgen} · verification
      │                stacktrace · edits (snippet → diff) · impact (call/import graph)

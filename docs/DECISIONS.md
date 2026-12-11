@@ -710,3 +710,42 @@ files directly.
 
 **Revisit if.** FORGE is ever exposed beyond the local machine. That needs real authentication; this
 guard is not a substitute.
+
+---
+
+## ADR-028 — Run the models on ONNX Runtime; PyTorch becomes optional
+
+*Dated 2026-12-12.*
+
+**Problem.** A desktop installer (like DocLAMAR's) and a small Docker image both need FORGE without
+PyTorch. PyTorch was most of the 2.51 GB image, and freezing it with PyInstaller is the classic painful
+part of packaging Python ML apps. Every published retrieval number, though, was measured with PyTorch
+and these exact models.
+
+**Options.**
+1. Keep PyTorch, and ship a large installer and image.
+2. Switch to smaller ONNX models (for example a MiniLM reranker, as DocLAMAR uses). That is small, but it
+   changes retrieval, so every published number would have to be replaced.
+3. **The same models on ONNX Runtime**, from each repository's official `onnx/model.onnx` at the same
+   pinned revisions. The steps sentence-transformers performs are reproduced in code: the model's own
+   `tokenizer.json`, 512-token longest-first truncation, CLS pooling with L2 normalisation, and
+   sigmoid(logit).
+
+**Choice.** Option 3, as the default (`FORGE_MODEL_RUNTIME=onnx`). PyTorch stays available as
+`FORGE_MODEL_RUNTIME=torch` with `backend/requirements-torch.txt`, for GPUs and for the parity check.
+
+**Why.** It removes PyTorch without touching retrieval, and that is measured rather than assumed. The
+parity check gives cosine 1.000000 for every embedding and reranker scores within 3.4e-6. Both retrieval
+evaluations, re-run from scratch, are identical in every metric and mode (EVALUATION §3c). Indexing got
+about 15% faster, and the image shrank to 880 MB. The model revisions are now pinned for both runtimes, so
+an upstream re-upload cannot change results.
+
+**Trade-offs.**
+* The ONNX path runs on CPU only; a GPU needs the torch runtime.
+* The official ONNX files are separate downloads (about 1.2 GB) from the PyTorch weights.
+* The pooling and activation steps now live in FORGE's code, and are pinned by unit tests and the parity
+  script, instead of being inherited from sentence-transformers.
+* The reranker is still 1.06 GB, because the model is the same.
+
+**Revisit if.** A future model has no official ONNX export (then export it once with the torch runtime and
+check parity), or GPU inference matters (onnxruntime-gpu, or the torch runtime).

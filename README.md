@@ -9,7 +9,7 @@ It answers questions, diagnoses bugs from stack traces (with fixes as verified d
 automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
 only inside a Docker sandbox and only when you approve.
 
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (27 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (28 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## What it looks like
@@ -78,21 +78,23 @@ The sections below run FORGE directly on your machine, for development.
 ## Requirements
 
 * **Python 3.12+** (built and tested on 3.14.6), **Node.js 20+** (built with 26.14 LTS), **Git**.
-* ~2 GB disk for models: `BAAI/bge-small-en-v1.5` (127 MB) and `BAAI/bge-reranker-base` (1.06 GB) download
-  from Hugging Face on first use.
+* ~1.2 GB disk for models: the official ONNX exports of `BAAI/bge-small-en-v1.5` (126 MB) and
+  `BAAI/bge-reranker-base` (1.06 GB), pinned revisions, downloaded from Hugging Face on first use. They run
+  on ONNX Runtime, so PyTorch is not needed (ADR-028).
 * Optional: a **Gemini API key** (investigations), **Docker Desktop** (test execution).
 
 ## Setup (PowerShell, from the repository root)
 
 ```powershell
 python -m venv backend\.venv
-backend\.venv\Scripts\python.exe -m pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
 cd frontend; npm install; cd ..
 Copy-Item .env.example .env   # then edit .env and set GEMINI_API_KEY (optional)
 ```
 
-GPU (optional): install a CUDA build of torch 2.15 instead of the CPU one and set `FORGE_DEVICE=cuda`.
+Optional PyTorch runtime (for a CUDA GPU, or to rerun `scripts/check_onnx_parity.py`): install torch 2.15
+(CPU or CUDA build), then `pip install -r backend\requirements-torch.txt`, and set `FORGE_MODEL_RUNTIME=torch`
+(plus `FORGE_DEVICE=cuda` for a GPU). Both runtimes give identical retrieval results (EVALUATION §3c).
 
 ## Run
 

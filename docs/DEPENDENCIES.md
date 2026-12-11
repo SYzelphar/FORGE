@@ -16,13 +16,18 @@ Installed 2026-12-06 on CPython 3.14.6 / Windows 11 from wheels.
 | google-genai | 3.7.0 | official Gemini SDK (brief) | Google |
 | tree-sitter | 0.27.0 | parser runtime (brief) | tree-sitter org |
 | tree-sitter-python / -javascript / -typescript | 0.25.0 / 0.25.0 / 0.23.2 | grammars | tree-sitter org |
-| sentence-transformers | 6.3.0 | runs bge-small embeddings and the bge cross-encoder | Hugging Face |
-| torch | 2.15.0 (CPU build) | model runtime for sentence-transformers | PyTorch Foundation |
+| onnxruntime | 1.32.0 | runs bge-small and the bge cross-encoder from their official ONNX exports (ADR-028) | Microsoft |
+| tokenizers | 0.23.3 | each model's own `tokenizer.json` (the fast tokenizer Transformers uses) | Hugging Face |
+| huggingface-hub | 2.6.0 | downloads the pinned model files once into the local cache | Hugging Face |
 | faiss-cpu | 1.16.1 | vector index (brief) | Meta (community wheels) |
 | numpy | 2.5.5 | vectors | NumPy |
 | pathspec | 1.1.1 | `.gitignore` matching | cpburnz |
 
-Transitive packages (transformers, huggingface-hub, langchain-core, httpx, …) are pulled in by these.
+Transitive packages (langchain-core, httpx, …) are pulled in by these.
+
+**Optional PyTorch runtime** (`backend/requirements-torch.txt`, `FORGE_MODEL_RUNTIME=torch`): torch 2.15.0
+(CPU or CUDA build, PyTorch Foundation) and sentence-transformers 6.3.0 (Hugging Face). They are needed only
+for a GPU or for `scripts/check_onnx_parity.py`; before ADR-028 they were the default runtime.
 
 ## Backend development
 

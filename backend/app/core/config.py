@@ -44,7 +44,14 @@ class Settings(BaseSettings):
     # --- Local models ---------------------------------------------------------------------------
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     reranker_model: str = "BAAI/bge-reranker-base"
-    device: str = "auto"  # cpu | cuda | auto
+    # Pinned Hugging Face revisions: the exact weights every published evaluation used, so a new upload
+    # to either repository cannot silently change FORGE's retrieval. Empty = latest (not recommended).
+    embedding_model_revision: str = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    reranker_model_revision: str = "2cfc18c9415c912f9d8155881c133215df768a70"
+    # "torch" (sentence-transformers) or "onnx" (ONNX Runtime with the repositories' official ONNX exports
+    # of the same weights; no PyTorch needed, so the desktop build and image are far smaller). ADR-028.
+    model_runtime: str = "onnx"
+    device: str = "auto"  # cpu | cuda | auto (torch runtime only; the onnx runtime runs on CPU)
     embedding_batch_size: int = 32
 
     # --- Storage --------------------------------------------------------------------------------

@@ -3,7 +3,8 @@
 ## 2026-12-12
 - **Done:** request guard (ADR-027): the API answers only localhost Host names (stops DNS rebinding) and refuses state-changing requests from other websites (stops cross-site form posts). Verified live: 400 / 403 for the attacks, UI search still 200. 140 tests pass.
 - **Also done:** README "What it looks like" section with three screenshots of real runs (Ask, Debug, Search), captured at 2x with headless Edge.
-- **Next:** desktop installer like DocLAMAR (Electron + PyInstaller, ONNX models, re-run the retrieval eval).
+- **Also done:** models run on ONNX Runtime by default (ADR-028), with PyTorch optional. Parity: cosine 1.000000 and reranker scores within 3.4e-6. Both retrieval evals re-run with identical results (EVALUATION §3c). Image 2.51 GB → 880 MB; indexing about 15% faster. CI no longer installs PyTorch.
+- **Next:** desktop installer: Electron shell + PyInstaller backend (no PyTorch), key in Settings, per-launch token.
 - **Do not touch:** dataset labels and `debug_requests_v2_32_3/{cases,built}.json`; `.env`; saved results in `docs/eval/`.
 
 ## 2026-12-11 (later)
