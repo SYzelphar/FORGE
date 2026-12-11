@@ -19,6 +19,8 @@ if str(BACKEND_DIR) not in sys.path:
 _SESSION_DATA = Path(tempfile.mkdtemp(prefix="forge-tests-"))
 os.environ["FORGE_DATA_DIR"] = str(_SESSION_DATA)
 os.environ["FORGE_IGNORE_DOTENV"] = "1"  # never read the developer's .env (it may hold a real API key)
+# FastAPI's TestClient sends "Host: testserver"; the real API only answers to this machine's names (ADR-027).
+os.environ["FORGE_API_ALLOWED_HOSTS"] = "localhost,127.0.0.1,[::1],testserver"
 os.environ.pop("GEMINI_API_KEY", None)
 
 from app.core.config import get_settings  # noqa: E402

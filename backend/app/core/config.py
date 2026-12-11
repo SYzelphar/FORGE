@@ -113,6 +113,9 @@ class Settings(BaseSettings):
 
     # --- API ------------------------------------------------------------------------------------
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # Host names this API answers to, and the only sites allowed to send it state-changing requests
+    # (core/request_guard.py, ADR-027: DNS rebinding and cross-site form posts). Ports are not compared.
+    api_allowed_hosts: str = "localhost,127.0.0.1,[::1]"
     # Built UI (frontend/dist) to serve from this process, so one port runs the whole app (the Docker
     # image sets it). Unset in development, where Vite serves the UI on :5173 and proxies /api here.
     frontend_dir: Path | None = None
@@ -131,6 +134,10 @@ class Settings(BaseSettings):
     @property
     def git_allowed_host_list(self) -> list[str]:
         return [h.strip().lower() for h in self.git_allowed_hosts.split(",") if h.strip()]
+
+    @property
+    def api_allowed_host_list(self) -> list[str]:
+        return [h.strip().lower() for h in self.api_allowed_hosts.split(",") if h.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

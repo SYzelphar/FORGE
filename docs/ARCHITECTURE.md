@@ -136,6 +136,7 @@ claims to judge, deterministic checks and result sections.
 
 | Threat | Control | Where |
 |---|---|---|
+| Other websites in the user's browser (DNS rebinding, cross-site form posts) | only `Host` names of this machine are answered; POST/PUT/PATCH/DELETE from a foreign `Origin` (or `null`) are refused; CORS still blocks reading replies | `core/request_guard.py` (ADR-027) |
 | Path traversal (API, tools) | normalise to a relative POSIX path, reject `..`, absolute paths and drives; resolve inside the root; only indexed files are readable | `core/paths.py`, `tools/repo_tools._read_lines` |
 | Zip slip, symlinks, zip bombs | validate every entry before writing; skip symlinks; entry, size and ratio limits on bytes actually written | `ingestion/archive.py` |
 | SSRF, local file reads via Git | https only, host allowlist, no credentials or ports, `protocol.allow=never`, no redirects, timeout | `ingestion/git_clone.py` |

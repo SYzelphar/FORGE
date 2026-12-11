@@ -9,7 +9,7 @@ It answers questions, diagnoses bugs from stack traces (with fixes as verified d
 automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
 only inside a Docker sandbox and only when you approve.
 
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (26 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (27 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## Status (what is verified, honestly)
@@ -151,5 +151,7 @@ data/          runtime data (git-ignored): forge.db, repositories, indexes, sand
 Uploaded archives and URLs, repository text and repository code are all untrusted. Zip-slip, symlinks and
 zip bombs are rejected; Git URLs are https-only on allowlisted hosts with dangerous transports disabled;
 repository text is fenced as data for the LLM; the LLM can only *request* six read-only tools, each validated
-by the backend; tests run only in Docker with no network, read-only mounts and resource limits. Details and
+by the backend; tests run only in Docker with no network, read-only mounts and resource limits. The API
+answers only requests addressed to this machine, and refuses state-changing requests sent by other websites
+(DNS rebinding and cross-site form posts, ADR-027). Details and
 remaining limitations: [`docs/ARCHITECTURE.md` §8](docs/ARCHITECTURE.md).

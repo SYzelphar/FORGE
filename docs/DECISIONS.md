@@ -667,3 +667,46 @@ sandbox's isolation flags are unchanged.
 
 **Revisit if.** FORGE gains multi-user deployment (then: a separate runner service with its own narrow
 API), or the installer replaces Compose as the main way to run it.
+
+---
+
+## ADR-027 — Refuse requests from other websites: Host allowlist and Origin check
+
+*Dated 2026-12-12.*
+
+**Problem.** FORGE binds to 127.0.0.1 and has no login, because it is a single-user tool. But the user's
+browser is also on this machine, and any page it opens can send requests to `http://127.0.0.1:8000`. Two
+attacks follow.
+* **DNS rebinding.** A page on `evil.example` switches its DNS record to 127.0.0.1. The browser then
+  treats FORGE as the page's own origin, and the page can read repository code and investigation history.
+* **Cross-site "simple" requests.** A hidden form can POST a ZIP upload with no CORS preflight; CORS only
+  stops the page from reading the reply. FORGE can index uploads and run sandboxed tests, so being driven
+  by any website is not acceptable, even for a local tool.
+
+**Options.**
+1. Rely on the 127.0.0.1 binding and CORS. That stops neither attack.
+2. **Host allowlist plus Origin check** (`core/request_guard.py`). Only `Host` values naming this machine
+   are answered (localhost, 127.0.0.1, [::1]; ports ignored), which defeats rebinding because those
+   requests carry the attacker's name. POST/PUT/PATCH/DELETE carrying a foreign or `null` `Origin` are
+   refused, which defeats cross-site form posts; browsers always send `Origin` on those.
+3. A per-launch token, as DocLAMAR's Electron app uses. There the shell hands the token to its window
+   privately. FORGE's UI is a web page served by FORGE itself, so a token in that page is exactly as
+   reachable as the page; it would add nothing to option 2.
+4. A login. That is out of scope for a single-user local tool, and it is the answer if FORGE ever becomes
+   multi-user.
+
+**Choice.** Option 2: one pure-ASGI middleware, outermost, on by default
+(`FORGE_API_ALLOWED_HOSTS`).
+
+**Why.** It closes both attacks with one small module (85 lines) and no change to the UI or to non-browser clients.
+Requests without an `Origin` (curl, scripts, the evaluation harness) are allowed, because no web page sent
+them. Verified live: a rebound `Host` got 400, a foreign-origin upload got 403 and created nothing, and
+FORGE's own UI still searched normally (POST 200).
+
+**Trade-offs.** Accessing FORGE by another host name (a LAN address, a custom hostname) needs
+`FORGE_API_ALLOWED_HOSTS` changed, which is deliberate. Any page served from localhost on another port
+counts as local. A malicious local program is outside this threat model, since it could read FORGE's data
+files directly.
+
+**Revisit if.** FORGE is ever exposed beyond the local machine. That needs real authentication; this
+guard is not a substitute.

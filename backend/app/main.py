@@ -21,6 +21,7 @@ from app.api.routes import router
 from app.core.config import get_settings
 from app.core.errors import ForgeError
 from app.core.logging import configure_logging
+from app.core.request_guard import LocalRequestGuard
 from app.models import investigation_store, repository_store
 from app.models.database import init_db, transaction
 from app.services import jobs
@@ -63,6 +64,9 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "PUT", "DELETE"],
         allow_headers=["Content-Type"],
     )
+    # WHY added after CORS: the last middleware added runs first, so a request from another website or a
+    # rebound host name is refused before anything else sees it (ADR-027).
+    app.add_middleware(LocalRequestGuard, allowed_hosts=get_settings().api_allowed_host_list)
 
     @app.exception_handler(ForgeError)
     async def forge_error(_request: Request, exc: ForgeError) -> JSONResponse:

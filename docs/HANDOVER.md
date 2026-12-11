@@ -1,5 +1,10 @@
 # Handover
 
+## 2026-12-12
+- **Done:** request guard (ADR-027): the API answers only localhost Host names (stops DNS rebinding) and refuses state-changing requests from other websites (stops cross-site form posts). Verified live: 400 / 403 for the attacks, UI search still 200. 140 tests pass.
+- **Next:** README screenshots and demo; desktop installer like DocLAMAR.
+- **Do not touch:** dataset labels and `debug_requests_v2_32_3/{cases,built}.json`; `.env`; saved results in `docs/eval/`.
+
 ## 2026-12-11 (later)
 - **Done:** `docker compose up --build` launches FORGE at 127.0.0.1:8000 (one image, UI served by FastAPI, volumes for data and models). The sandbox is opt-in via `compose.sandbox.yaml` (Docker socket + volume-subpath mounts, ADR-026). All verified live: indexing, three search modes and a live investigation in the container, plus a sandbox test run with the override. CI workflow added (backend tests + frontend build). 136 tests pass.
 - **Broken / risky:** the image is 2.51 GB (CPU PyTorch). CI has not run on GitHub yet (first push). The opt-in mode gives the container the host's Docker socket.
