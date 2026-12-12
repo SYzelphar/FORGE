@@ -71,7 +71,7 @@ export function Sidebar({
                   active ? "bg-iron-800" : "hover:bg-iron-850",
                 )}
               >
-                <StateDot state={repoTemper(repo.status)} label={repo.status} />
+                <StateDot state={repoTemper(repo.status)} label={repo.status === "ready" ? "indexed" : repo.status} />
                 <span className="min-w-0 flex-1">
                   <span className={cx("block truncate text-[13px]", active ? "font-semibold text-ash-50" : "text-ash-100")}>{repo.name}</span>
                   <span className="flex items-center gap-1 text-2xs text-ash-500">

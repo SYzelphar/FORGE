@@ -17,7 +17,10 @@ const STAGES = [
   { key: "indexing", label: "Index" },
 ];
 
-const LANGUAGE_COLOURS = ["bg-temper", "bg-violet", "bg-bronze", "bg-straw", "bg-steel", "bg-ash-500"];
+// Neutral ramp: language share is data, not state, so it never borrows the tempering colours (Heat Rule).
+// The top languages get their own shade; the long tail is grouped as "other".
+const LANGUAGE_COLOURS = ["bg-ash-100", "bg-ash-300", "bg-ash-500"];
+const OTHER_COLOUR = "bg-seam-strong";
 
 function indexingStations(repo: Repository): Station[] {
   const current = STAGES.findIndex((s) => s.key === repo.stage);
@@ -179,8 +182,13 @@ export function OverviewView({ repo, onReindexed, onDeleted }: { repo: Repositor
     }
   };
 
-  const languages = Object.entries(stats.languages ?? {});
-  const totalFiles = languages.reduce((sum, [, n]) => sum + n, 0) || 1;
+  const allLanguages = Object.entries(stats.languages ?? {}).sort((a, b) => b[1] - a[1]);
+  const totalFiles = allLanguages.reduce((sum, [, n]) => sum + n, 0) || 1;
+  const tail = allLanguages.slice(LANGUAGE_COLOURS.length);
+  const languages: [string, number, string][] = [
+    ...allLanguages.slice(0, LANGUAGE_COLOURS.length).map(([lang, n], i): [string, number, string] => [lang, n, LANGUAGE_COLOURS[i]]),
+    ...(tail.length ? [[`other (${tail.map(([l]) => l).join(", ")})`, tail.reduce((sum, [, n]) => sum + n, 0), OTHER_COLOUR] as [string, number, string]] : []),
+  ];
 
   return (
     <div className="px-6 py-6">
@@ -190,7 +198,7 @@ export function OverviewView({ repo, onReindexed, onDeleted }: { repo: Repositor
             <h2 className="text-[15px] font-semibold text-ash-50">{repo.status === "failed" ? "Indexing failed" : "Indexing"}</h2>
             {inProgress && <span className="font-mono text-xs text-forge">{Math.round(repo.progress * 100)}%</span>}
           </div>
-          <HeatLine stations={indexingStations(repo)} ariaLabel="Indexing progress" />
+          <HeatLine stations={indexingStations(repo)} ariaLabel="Indexing progress" live={repo.status === "pending" || repo.status === "indexing"} />
           <p className="mt-4 text-[13px] text-ash-300">{repo.message}</p>
           {repo.error && (
             <div className="mt-3">
@@ -229,15 +237,15 @@ export function OverviewView({ repo, onReindexed, onDeleted }: { repo: Repositor
               </dl>
 
               <SectionHeading>Languages</SectionHeading>
-              <div className="flex h-2.5 overflow-hidden rounded-sm" role="img" aria-label="Files by language">
-                {languages.map(([lang, count], i) => (
-                  <span key={lang} className={LANGUAGE_COLOURS[i % LANGUAGE_COLOURS.length]} style={{ width: `${(count / totalFiles) * 100}%` }} />
+              <div className="flex h-2.5 gap-px overflow-hidden rounded-sm" role="img" aria-label="Files by language">
+                {languages.map(([lang, count, colour]) => (
+                  <span key={lang} className={colour} style={{ width: `${(count / totalFiles) * 100}%` }} />
                 ))}
               </div>
               <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ash-300">
-                {languages.map(([lang, count], i) => (
+                {languages.map(([lang, count, colour]) => (
                   <li key={lang} className="flex items-center gap-1.5">
-                    <span className={cx("size-2 rounded-sm", LANGUAGE_COLOURS[i % LANGUAGE_COLOURS.length])} />
+                    <span className={cx("size-2 rounded-sm", colour)} />
                     {lang} <span className="font-mono text-ash-500">{count}</span>
                   </li>
                 ))}

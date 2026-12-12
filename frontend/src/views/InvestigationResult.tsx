@@ -1,14 +1,14 @@
-import { CircleCheck, CircleX, TriangleExclamationPoint } from "lucide-react";
-import type { ReactNode } from "react";
+import { ChevronDown, ChevronRight, CircleCheck, CircleX, TriangleExclamationPoint } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import { DiffView } from "../components/DiffView";
-import { EvidenceChip, Markdown } from "../components/Markdown";
-import { cx, ErrorBanner, Notice, SectionHeading, Skeleton, StateDot, Tag, temperText } from "../components/ui";
-import { confidenceTemper, number, verdictLabel, verdictTemper } from "../lib/format";
+import { CitedText, citedIds, EvidenceChip, Markdown, type OpenEvidence } from "../components/Markdown";
+import { CopyButton, cx, ErrorBanner, Notice, SectionHeading, Skeleton, StateDot, Tag, temperText } from "../components/ui";
+import { confidenceTemper, lineRange, number, verdictLabel, verdictTemper } from "../lib/format";
 import type { Claim, Investigation, InvestigationResult, ReviewFinding } from "../types/api";
 import { GeneratedTestPanel } from "./GeneratedTestPanel";
 
-type Open = (id: string) => void;
+type Open = OpenEvidence;
 
 // "absence" reads better to a user as what it means: the thing asked about was not in the searched code.
 const CLAIM_KIND_LABEL: Record<Claim["kind"], string> = { fact: "fact", inference: "inference", hypothesis: "hypothesis", absence: "not found" };
@@ -47,31 +47,57 @@ function ConfidenceLine({ result, metrics }: { result: InvestigationResult; metr
 }
 
 function ClaimsList({ claims, onEvidence, known }: { claims: Claim[]; onEvidence: Open; known: Set<string> }) {
+  // Problems are disclosed by default; a fully supported answer keeps its ledger one click away.
+  const allSupported = claims.every((c) => c.verdict === "supported");
+  const [open, setOpen] = useState(!allSupported);
   if (!claims.length) return null;
+  const counts = new Map<string, number>();
+  claims.forEach((c) => counts.set(c.verdict ?? "", (counts.get(c.verdict ?? "") ?? 0) + 1));
   return (
     <>
       <SectionHeading aside={<span className="text-xs text-ash-500">each statement checked against its cited evidence</span>}>Claims</SectionHeading>
-      <ul className="divide-y divide-seam rounded-md border border-seam">
-        {claims.map((claim, i) => {
-          const state = verdictTemper(claim.verdict);
-          return (
-            <li key={i} className="flex gap-3 px-3 py-2.5">
-              <StateDot state={state} />
-              <div className="min-w-0 flex-1">
-                <p className="text-[13px] text-ash-100">
-                  {claim.statement} <Citations ids={claim.evidence_ids} onEvidence={onEvidence} known={known} />
-                </p>
-                <p className="mt-0.5 text-2xs text-ash-500">
-                  <span className="font-semibold tracking-wide uppercase">{CLAIM_KIND_LABEL[claim.kind] ?? claim.kind}</span>
-                  {" · "}
-                  <span className={temperText[state]}>{verdictLabel(claim.verdict)}</span>
-                  {claim.verdict_explanation && <span> — {claim.verdict_explanation}</span>}
-                </p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="claims-ledger"
+        className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 rounded-md border border-seam px-3 py-2 text-left text-[13px] text-ash-100 transition-colors duration-150 hover:border-seam-strong hover:bg-iron-850"
+      >
+        <span className="flex items-center gap-1.5 font-semibold">
+          {open ? <ChevronDown className="size-3.5 text-ash-500" aria-hidden /> : <ChevronRight className="size-3.5 text-ash-500" aria-hidden />}
+          {claims.length} {claims.length === 1 ? "claim" : "claims"} checked
+        </span>
+        {Array.from(counts.entries()).map(([verdict, n]) => (
+          <span key={verdict} className="flex items-center gap-1.5">
+            <StateDot state={verdictTemper(verdict)} />
+            <span className={temperText[verdictTemper(verdict)]}>{n} {verdictLabel(verdict).toLowerCase()}</span>
+          </span>
+        ))}
+        <span className="ml-auto text-xs text-ash-500">{open ? "Hide" : "Show"} each claim</span>
+      </button>
+      {open && (
+        <ul id="claims-ledger" className="mt-2 divide-y divide-seam rounded-md border border-seam">
+          {claims.map((claim, i) => {
+            const state = verdictTemper(claim.verdict);
+            return (
+              <li key={i} className="flex gap-3 px-3 py-2.5">
+                <span className="pt-1.5"><StateDot state={state} /></span>
+                <div className="min-w-0 max-w-prose flex-1">
+                  <p className="text-[13px] text-ash-100">
+                    <CitedText text={claim.statement} onEvidence={onEvidence} knownIds={known} /> <Citations ids={claim.evidence_ids.filter((id) => !citedIds(claim.statement).has(id))} onEvidence={onEvidence} known={known} />
+                  </p>
+                  <p className="mt-1 max-w-prose text-xs text-ash-300">
+                    <span className="text-2xs font-semibold tracking-wide text-ash-500 uppercase">{CLAIM_KIND_LABEL[claim.kind] ?? claim.kind}</span>
+                    {" · "}
+                    <span className={temperText[state]}>{verdictLabel(claim.verdict)}</span>
+                    {claim.verdict_explanation && <>{". "}<CitedText text={claim.verdict_explanation} onEvidence={onEvidence} knownIds={known} /></>}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </>
   );
 }
@@ -96,13 +122,13 @@ function VerificationIssues({ result }: { result: InvestigationResult }) {
   );
 }
 
-function Bullets({ title, items }: { title: string; items?: string[] }) {
+function Bullets({ title, items, onEvidence, known }: { title: string; items?: string[]; onEvidence?: Open; known?: Set<string> }) {
   if (!items?.length) return null;
   return (
     <>
       <SectionHeading>{title}</SectionHeading>
       <ul className="max-w-prose list-disc space-y-1 pl-5 text-[13px] text-ash-100">
-        {items.map((item, i) => <li key={i}>{item}</li>)}
+        {items.map((item, i) => <li key={i}><CitedText text={item} onEvidence={onEvidence} knownIds={known} /></li>)}
       </ul>
     </>
   );
@@ -114,7 +140,7 @@ function DebugBody({ result, onEvidence, known }: { result: InvestigationResult;
   return (
     <>
       <SectionHeading>Problem</SectionHeading>
-      <p className="max-w-prose text-[14px] text-ash-100">{result.problem_summary}</p>
+      <p className="max-w-prose text-[14px] text-ash-100"><CitedText text={result.problem_summary} onEvidence={onEvidence} knownIds={known} /></p>
       {(result.signals?.exception_type || frames.length > 0) && (
         <>
           <SectionHeading aside={<span className="text-xs text-ash-500">extracted deterministically, before any LLM call</span>}>Error signals</SectionHeading>
@@ -148,12 +174,12 @@ function DebugBody({ result, onEvidence, known }: { result: InvestigationResult;
           <ol className="space-y-3">
             {result.root_causes.map((cause, i) => (
               <li key={i} className="rounded-md border border-seam bg-iron-850 p-3">
-                <p className="text-[13px] font-semibold text-ash-50">
+                <p className="max-w-prose text-[13px] font-semibold text-ash-50">
                   <span className="mr-2 font-mono text-2xs text-ash-500 uppercase">{cause.likelihood}</span>
-                  {cause.hypothesis}
+                  <CitedText text={cause.hypothesis} onEvidence={onEvidence} knownIds={known} />
                 </p>
-                <p className="mt-1 text-[13px] text-ash-300">
-                  {cause.reasoning} <Citations ids={cause.evidence_ids} onEvidence={onEvidence} known={known} />
+                <p className="mt-1 max-w-prose text-[13px] text-ash-300">
+                  <CitedText text={cause.reasoning} onEvidence={onEvidence} knownIds={known} /> <Citations ids={cause.evidence_ids.filter((id) => !citedIds(cause.hypothesis, cause.reasoning).has(id))} onEvidence={onEvidence} known={known} />
                 </p>
               </li>
             ))}
@@ -163,12 +189,16 @@ function DebugBody({ result, onEvidence, known }: { result: InvestigationResult;
       {fix && (
         <>
           <SectionHeading aside={<Tag className="border-straw/50 text-straw">not applied to the repository</Tag>}>Proposed fix</SectionHeading>
-          <p className="mb-3 max-w-prose text-[13px] text-ash-100">{fix.explanation}</p>
+          <p className="mb-3 max-w-prose text-[13px] text-ash-100"><CitedText text={fix.explanation} onEvidence={onEvidence} knownIds={known} /></p>
           {fix.edits.map((edit, i) => (
             <div key={i} className="mb-3">
-              <p className="mb-1 text-xs text-ash-300">
-                <span className="font-mono text-steel">{edit.file_path}:{edit.start_line}–{edit.end_line}</span> — {edit.explanation}
-              </p>
+              <div className="mb-1 flex items-end justify-between gap-3">
+                <p className="min-w-0 max-w-prose text-xs text-ash-300">
+                  <span className="font-mono text-steel">{edit.file_path}:{lineRange(edit.start_line, edit.end_line)}</span>
+                  {edit.explanation && <> · <CitedText text={edit.explanation} onEvidence={onEvidence} knownIds={known} /></>}
+                </p>
+                <CopyButton text={edit.diff} label="Copy patch" className="shrink-0" />
+              </div>
               <DiffView diff={edit.diff} />
             </div>
           ))}
@@ -193,24 +223,24 @@ function DebugBody({ result, onEvidence, known }: { result: InvestigationResult;
           </ul>
         </>
       )}
-      <Bullets title="Possible side effects" items={result.side_effects} />
-      <Bullets title="How to verify" items={result.verification_steps} />
+      <Bullets title="Possible side effects" items={result.side_effects} onEvidence={onEvidence} known={known} />
+      <Bullets title="How to verify" items={result.verification_steps} onEvidence={onEvidence} known={known} />
     </>
   );
 }
 
-function FindingRow({ finding }: { finding: ReviewFinding }) {
+function FindingRow({ finding, onEvidence, known }: { finding: ReviewFinding; onEvidence: Open; known: Set<string> }) {
   return (
     <li className="rounded-md border border-seam bg-iron-850 p-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-[13px] font-semibold text-ash-50">{finding.title}</span>
         <span className="font-mono text-2xs text-ash-500 uppercase">{finding.severity} · {finding.category.replace("_", " ")}</span>
-        <span className="font-mono text-2xs text-steel">{finding.file_path}:{finding.start_line}{finding.end_line !== finding.start_line ? `–${finding.end_line}` : ""}</span>
+        <span className="font-mono text-xs text-steel">{finding.file_path}:{lineRange(finding.start_line, finding.end_line)}</span>
         <span className="ml-auto text-2xs text-ash-500">{finding.source === "static_rule" ? `AST rule ${finding.rule}` : "LLM review"}</span>
       </div>
-      <p className="mt-1.5 text-[13px] text-ash-300">{finding.explanation}</p>
+      <p className="mt-1.5 max-w-prose text-[13px] text-ash-300"><CitedText text={finding.explanation} onEvidence={onEvidence} knownIds={known} /></p>
       {(finding.code_quote || finding.code) && <CodeBlock content={finding.code_quote ?? finding.code ?? ""} startLine={finding.start_line} className="mt-2" />}
-      {finding.suggestion && <p className="mt-2 text-xs text-ash-300"><span className="font-semibold text-ash-100">Suggestion:</span> {finding.suggestion}</p>}
+      {finding.suggestion && <p className="mt-2 max-w-prose text-xs text-ash-300"><span className="font-semibold text-ash-100">Suggestion:</span> <CitedText text={finding.suggestion} onEvidence={onEvidence} knownIds={known} /></p>}
       {finding.source === "llm_review" && (
         <p className="mt-2 flex flex-wrap gap-x-3 text-2xs text-ash-500">
           <span className={finding.quote_verified ? "text-temper" : "text-crack"}>{finding.quote_verified ? "quote found at cited lines" : "quote not found at cited lines"}</span>
@@ -222,17 +252,17 @@ function FindingRow({ finding }: { finding: ReviewFinding }) {
   );
 }
 
-function ReviewBody({ result }: { result: InvestigationResult }) {
+function ReviewBody({ result, onEvidence, known }: { result: InvestigationResult; onEvidence: Open; known: Set<string> }) {
   return (
     <>
       <SectionHeading>Summary</SectionHeading>
-      <p className="max-w-prose text-[14px] text-ash-100">{result.summary}</p>
+      <p className="max-w-prose text-[14px] text-ash-100"><CitedText text={result.summary} onEvidence={onEvidence} knownIds={known} /></p>
       {result.syntax_error && <div className="mt-3"><Notice tone="caution">{result.syntax_error}</Notice></div>}
       <SectionHeading aside={<span className="text-xs text-ash-500">proven by an AST rule, or quoted, located and judged supported</span>}>
         Confirmed problems ({result.confirmed_findings?.length ?? 0})
       </SectionHeading>
       {result.confirmed_findings?.length ? (
-        <ul className="space-y-2">{result.confirmed_findings.map((f, i) => <FindingRow key={i} finding={f} />)}</ul>
+        <ul className="space-y-2">{result.confirmed_findings.map((f, i) => <FindingRow key={i} finding={f} onEvidence={onEvidence} known={known} />)}</ul>
       ) : (
         <p className="text-[13px] text-ash-500">No confirmed problems.</p>
       )}
@@ -240,7 +270,7 @@ function ReviewBody({ result }: { result: InvestigationResult }) {
         Potential risks ({result.potential_risks?.length ?? 0})
       </SectionHeading>
       {result.potential_risks?.length ? (
-        <ul className="space-y-2">{result.potential_risks.map((f, i) => <FindingRow key={i} finding={f} />)}</ul>
+        <ul className="space-y-2">{result.potential_risks.map((f, i) => <FindingRow key={i} finding={f} onEvidence={onEvidence} known={known} />)}</ul>
       ) : (
         <p className="text-[13px] text-ash-500">No potential risks reported.</p>
       )}
@@ -281,18 +311,18 @@ export function InvestigationResultView({
         <div className="mt-6">
           {result.task_type === "ask" && result.answer_markdown && <Markdown text={result.answer_markdown} onEvidence={onEvidence} knownIds={known} />}
           {result.task_type === "debug" && <DebugBody result={result} onEvidence={onEvidence} known={known} />}
-          {result.task_type === "review" && <ReviewBody result={result} />}
+          {result.task_type === "review" && <ReviewBody result={result} onEvidence={onEvidence} known={known} />}
           {result.task_type === "testgen" && <GeneratedTestPanel result={result} sandboxNote={sandboxNote} />}
 
           {result.unverified_claims && result.unverified_claims.length > 0 && (
             <div className="mt-5">
               <Notice tone="caution">
                 <p className="mb-1 flex items-center gap-1.5 font-semibold"><TriangleExclamationPoint className="size-3.5 text-straw" aria-hidden />Statements FORGE could not verify</p>
-                <ul className="list-disc space-y-0.5 pl-5 text-[13px]">{result.unverified_claims.map((c, i) => <li key={i}>{c.statement}</li>)}</ul>
+                <ul className="max-w-prose list-disc space-y-0.5 pl-5 text-[13px]">{result.unverified_claims.map((c, i) => <li key={i}><CitedText text={c.statement} onEvidence={onEvidence} knownIds={known} /></li>)}</ul>
               </Notice>
             </div>
           )}
-          <Bullets title="Missing information" items={result.missing_information ?? result.verification?.missing_information} />
+          <Bullets title="Missing information" items={result.missing_information ?? result.verification?.missing_information} onEvidence={onEvidence} known={known} />
           <ClaimsList claims={result.claims ?? []} onEvidence={onEvidence} known={known} />
           <VerificationIssues result={result} />
           {result.verification && !result.verification.issues.length && (

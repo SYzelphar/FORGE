@@ -167,7 +167,7 @@ evidence from different files compares at one scale.
 ## Layout
 
 App shell, which never scrolls as a document: the 248px rail (a drawer below 1024px) | the main column
-(scrolls) | a 384px right column (432px from 1536px up) holding Agent activity (45%) over Code context.
+(scrolls) | a 384px right column (432px from 1536px up) holding Agent activity (45%) over Evidence.
 Below 1280px the right column stacks under the main column at fixed heights. Content inside views uses
 24px padding; groups are separated by 24px with 8px inside. Composers sit above results, capped at 56rem.
 
@@ -190,7 +190,10 @@ actions and confirmed inline ("Delete permanently" / "Keep").
 
 ### Chips (evidence citations)
 `[E3]` renders as a 11px mono chip with a temper border on a 10% temper fill. Clicking it opens and
-highlights the evidence card. Unknown ids render crack-red and struck through.
+highlights the evidence card. Unknown ids render crack-red and struck through. Every model-written string
+(answers, claims, root causes, fix notes, review findings) goes through the same citation renderer, so a
+citation never shows as plain text. Lines a stack trace points at are tinted steel at 12% inside the
+evidence snippet; code highlights are never forge orange.
 
 ### Cards / Containers
 Panels are iron-850 with a seam border and 8px radius. Evidence cards expand on click to reveal scores and
@@ -206,7 +209,8 @@ the selected tab is ash-50 with a 2px steel underline.
 
 ### Heat line (signature)
 Workflow or indexing stations on one line: pending (hollow, seam-strong), active (forge, pulsing),
-done (temper, after a one-time 1.4s cooling animation through the temper colours), failed (crack). A
+done (temper, after a one-time 1.4s cooling animation through the temper colours, played only when the
+station is seen finishing during a live run; a finished run opened later renders at rest), failed (crack). A
 re-investigation loop is drawn as a right-angled violet bracket over Research → Verify, labelled
 "round n of m". Under `prefers-reduced-motion` the colours are shown without animation.
 

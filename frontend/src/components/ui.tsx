@@ -1,6 +1,6 @@
 // Shared primitives. One button shape, one input vocabulary, one state-colour mapping for the whole app.
-import { LoaderCircle, TriangleExclamationPoint } from "lucide-react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Check, Copy, LoaderCircle, TriangleExclamationPoint } from "lucide-react";
+import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
@@ -137,4 +137,52 @@ export function SectionHeading({ children, aside }: { children: ReactNode; aside
 
 export function Tag({ children, className }: { children: ReactNode; className?: string }) {
   return <span className={cx("inline-flex items-center rounded border border-seam-strong px-1.5 text-2xs font-semibold tracking-wide uppercase", className)}>{children}</span>;
+}
+
+/** Copies text to the clipboard and says so for a moment (announced to screen readers). */
+export function CopyButton({ text, label = "Copy", className }: { text: string; label?: string; className?: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  useEffect(() => {
+    if (state === "idle") return;
+    const timer = window.setTimeout(() => setState("idle"), 1600);
+    return () => window.clearTimeout(timer);
+  }, [state]);
+  // WHY the fallback: some embedded browsers refuse the async Clipboard API (permission denied) while
+  // still allowing the older copy command during a click.
+  const legacyCopy = () => {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  };
+  const copy = () =>
+    (navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
+      () => setState("copied"),
+      () => setState(legacyCopy() ? "copied" : "failed"),
+    );
+  return (
+    <Button variant="ghost" onClick={() => void copy()} className={cx("h-7 px-2 text-xs", className)} icon={state === "copied" ? <Check className="size-3.5 text-temper" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}>
+      <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}</span>
+    </Button>
+  );
+}
+
+/** "Ctrl+Enter" style shortcut hint next to a submit button. */
+export function ShortcutHint({ keys }: { keys: string[] }) {
+  return (
+    <span className="hidden items-center gap-1 text-xs text-ash-500 sm:inline-flex">
+      {keys.map((k, i) => (
+        <span key={k} className="inline-flex items-center gap-1">
+          {i > 0 && "+"}
+          <kbd className="rounded border border-seam-strong bg-iron-900 px-1 font-mono text-2xs leading-4 text-ash-300">{k}</kbd>
+        </span>
+      ))}
+    </span>
+  );
 }

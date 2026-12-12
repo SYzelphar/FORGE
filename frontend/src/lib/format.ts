@@ -13,6 +13,9 @@ export function relativeTime(iso: string | null | undefined): string {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+/** "21" for a one-line range, "21–30" otherwise (never "21–21"). */
+export const lineRange = (start: number, end?: number | null): string => (end == null || end === start ? `${start}` : `${start}–${end}`);
+
 export function clockTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-US", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
 }

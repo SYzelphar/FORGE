@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import { Button, cx, EmptyState, ErrorBanner, Field, inputClass, Skeleton } from "../components/ui";
+import { lineRange } from "../lib/format";
 import { api, ApiError } from "../services/api";
 import type { RetrievalMode, SearchHit, SearchResponse } from "../types/api";
 
@@ -14,7 +15,7 @@ const MODES: { id: RetrievalMode; label: string; note: string }[] = [
 ];
 
 function Score({ label, value, rank }: { label: string; value: number | null; rank?: number | null }) {
-  if (value == null) return <span className="text-ash-500/60">{label} —</span>;
+  if (value == null) return <span className="text-ash-500">{label} —</span>;
   return (
     <span>
       {label} <span className="text-ash-100">{value.toFixed(3)}</span>
@@ -29,7 +30,7 @@ function HitRow({ hit, rank }: { hit: SearchHit; rank: number }) {
     <li className="rounded-md border border-seam bg-iron-850">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-left">
         <span className="font-mono text-xs text-ash-500">{rank}</span>
-        <span className="font-mono text-[13px] text-ash-50">{hit.path}:{hit.start_line}–{hit.end_line}</span>
+        <span className="font-mono text-[13px] text-ash-50">{hit.path}:{lineRange(hit.start_line, hit.end_line)}</span>
         {hit.symbol && <span className="font-mono text-xs text-steel">{hit.symbol}</span>}
         <span className="text-2xs text-ash-500 uppercase">{hit.symbol_kind ?? hit.chunk_type}</span>
         <span className="ml-auto font-mono text-xs text-ash-100">{hit.score_type} {hit.score.toFixed(3)}</span>
@@ -68,7 +69,7 @@ export function SearchView({ repoId }: { repoId: string }) {
   };
 
   return (
-    <div className="px-6 py-6">
+    <div className="mx-auto max-w-4xl px-6 py-6">
       <form onSubmit={submit} className="flex flex-col gap-3 rounded-lg border border-seam bg-iron-850 p-5">
         <div className="flex items-center gap-2 text-ash-50">
           <Search className="size-4" aria-hidden />

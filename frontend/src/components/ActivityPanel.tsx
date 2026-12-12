@@ -72,9 +72,9 @@ function EventRow({ event }: { event: AgentEvent }) {
     <li className="flex gap-2.5 py-1.5">
       <Icon className={cx("mt-0.5 size-3.5 shrink-0", tone)} aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className={cx("text-[13px] leading-snug", event.event_type === "node_start" ? "font-semibold text-ash-50" : "text-ash-100")}>{event.message}</p>
+        <p className={cx("max-w-prose text-[13px] leading-snug", event.event_type === "node_start" ? "font-semibold text-ash-50" : "text-ash-100")}>{event.message}</p>
         {call && (
-          <p className="mt-0.5 truncate font-mono text-2xs text-ash-500" title={JSON.stringify(call)}>
+          <p className="mt-0.5 truncate font-mono text-xs text-ash-500" title={JSON.stringify(call)}>
             {Object.entries(call)
               .filter(([k]) => k !== "tool" && k !== "reason")
               .map(([k, v]) => `${k}=${typeof v === "string" ? JSON.stringify(v) : v}`)
@@ -82,7 +82,7 @@ function EventRow({ event }: { event: AgentEvent }) {
           </p>
         )}
         {evidence.length > 0 && event.event_type === "tool_result" && (
-          <ul className="mt-0.5 font-mono text-2xs text-ash-500">
+          <ul className="mt-0.5 font-mono text-xs text-ash-500">
             {evidence.slice(0, 4).map((loc) => (
               <li key={loc} className="truncate">
                 {loc}
@@ -104,7 +104,7 @@ function EventRow({ event }: { event: AgentEvent }) {
   );
 }
 
-export function ActivityPanel({ events, finished, maxRounds = 3 }: { events: AgentEvent[]; finished: boolean; maxRounds?: number }) {
+export function ActivityPanel({ events, finished, live = false, maxRounds = 3 }: { events: AgentEvent[]; finished: boolean; live?: boolean; maxRounds?: number }) {
   const { stations, rounds } = useMemo(() => deriveStations(events, finished), [events, finished]);
   const listRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -121,9 +121,10 @@ export function ActivityPanel({ events, finished, maxRounds = 3 }: { events: Age
         {!finished && events.length > 0 && <span className="text-2xs font-semibold text-forge uppercase">working</span>}
       </PanelHeader>
       <div className="border-b border-seam px-4 pt-5 pb-3">
-        <HeatLine stations={stations} loop={loop} ariaLabel="Investigation workflow progress" />
+        <HeatLine stations={stations} loop={loop} ariaLabel="Investigation workflow progress" live={live} />
       </div>
-      <ol ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-2" aria-live="polite">
+      {/* Announce steps only while a run is live; opening a finished run must not read out its whole trace. */}
+      <ol ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-2" aria-live={live ? "polite" : "off"}>
         {events.length === 0 && <li className="py-2 text-[13px] text-ash-500">Steps appear here as the backend runs them.</li>}
         {events.map((event) => (
           <EventRow key={event.id} event={event} />

@@ -141,7 +141,7 @@ If `node` is not on PATH (portable install), use
    the Overview tab (stats, skipped files and why, timings, file browser).
 2. **Search**: compare retrieval modes on any query, with every stage's score and timing.
 3. **Ask / Debug / Review / Tests** (need `GEMINI_API_KEY`): follow the live heat line and event log on the
-   right; click any `[E3]` citation to open the exact lines in *Code context*.
+   right; click any `[E3]` citation to open the cited code in *Evidence*.
 4. **History**: every investigation with its trace, evidence, verification results and token usage.
 
 ### Docker sandbox (optional, for running tests)

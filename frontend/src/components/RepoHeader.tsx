@@ -41,7 +41,7 @@ export function RepoHeader({ repo, tab, onTab }: { repo: Repository; tab: Tab; o
             ))}
           </dl>
         )}
-        <span className="ml-auto truncate font-mono text-2xs text-ash-500" title={repo.source_ref}>
+        <span className="ml-auto truncate font-mono text-xs text-ash-500" title={repo.source_ref}>
           {repo.source_ref}
         </span>
       </div>
