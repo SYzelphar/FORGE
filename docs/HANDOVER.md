@@ -1,5 +1,9 @@
 # Handover
 
+## 2026-12-12 (licence)
+- **Done:** FORGE licensed under PolyForm Strict 1.0.0 (`LICENSE`, official text plus the owner's Required Notice): non-commercial use allowed; distribution, changes and derivative works not. Installer shows the licence page (`desktop/build/license.txt`); FORGE.exe and the setup carry the owner's copyright; the Settings window and the guide cover say so. Installer rebuilt (189 MB), 11/11 desktop checks, secret scan clean.
+- **Next:** publish the installer as a GitHub Release (notes in `desktop/release/RELEASE_NOTES_v0.1.0.md`, not tracked); if LICENSE changes, regenerate `desktop/build/license.txt` to match.
+
 ## 2026-12-12 (later)
 - **Done:** UI polish from a design critique (26/40): result-first layout with the full request, citation chips in every model-written string, stack-trace lines highlighted in evidence, repo-grounded Ask examples, collapsible claims, Copy patch, Ctrl+Enter; heat line cools only on live runs. App icon (`desktop/build/make_icon.py`). Installer rebuilt (189 MB, icon verified), 11/11 desktop checks pass.
 - **Also done:** 8-page user guide `docs/FORGE_User_Guide.pdf` (linked from the README), built by `scripts/generate_user_guide.py` (reportlab 5.1.3, not in requirements-dev) from `docs/user-guide/images/`.
