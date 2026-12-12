@@ -36,7 +36,8 @@
       }
     ],
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -45,7 +46,8 @@
     "mac": {
       "target": [
         "dir"
-      ]
+      ],
+      "icon": "build/icon.png"
     }
   },
   "devDependencies": {

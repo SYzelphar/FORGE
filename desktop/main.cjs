@@ -226,6 +226,8 @@ async function main() {
   buildMenu();
   mainWindow = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1000, minHeight: 640, title: "FORGE", backgroundColor: "#0d1117",
+    // Packaged builds take the icon from the .exe (build/icon.ico); development needs it set here.
+    ...(isDev ? { icon: path.join(__dirname, "build", "icon.png") } : {}),
     webPreferences: lockedDown,
   });
   guardNavigation(mainWindow, (url) => url.startsWith(`http://127.0.0.1:${port}/`));
