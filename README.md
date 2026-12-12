@@ -93,7 +93,9 @@ cd backend; ..\.venv-build\Scripts\pyinstaller forge-backend.spec --noconfirm; c
 cd desktop; npm ci; npm run dist               # -> desktop\release\FORGE Setup 0.1.0.exe
 ```
 
-The installer is not code-signed, so Windows SmartScreen warns on first run.
+The installer is not code-signed, so Windows SmartScreen warns on first run. The
+[user guide](docs/FORGE_User_Guide.pdf) (8 pages) walks through installing and using the app; rebuild it with
+`scripts/generate_user_guide.py` (needs reportlab).
 
 The sections below run FORGE directly on your machine, for development.
 
