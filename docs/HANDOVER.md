@@ -1,5 +1,12 @@
 # Handover
 
+## 2026-12-12 (later)
+- **Done:** UI polish from a design critique (26/40): result-first layout with the full request, citation chips in every model-written string, stack-trace lines highlighted in evidence, repo-grounded Ask examples, collapsible claims, Copy patch, Ctrl+Enter; heat line cools only on live runs. App icon (`desktop/build/make_icon.py`). Installer rebuilt (189 MB, icon verified), 11/11 desktop checks pass.
+- **Also done:** 8-page user guide `docs/FORGE_User_Guide.pdf` (linked from the README), built by `scripts/generate_user_guide.py` (reportlab 5.1.3, not in requirements-dev) from `docs/user-guide/images/`.
+- **Still open from the critique:** URL routes (reload/back), a Stop button for running investigations, arrow-key tab navigation.
+- **Next:** publish the installer as a GitHub Release (ask first); desktop users must build the sandbox image from a clone (the Dockerfile is not bundled).
+- **Do not touch:** dataset labels and `debug_requests_v2_32_3/{cases,built}.json`; `.env`; saved results in `docs/eval/`.
+
 ## 2026-12-12
 - **Done:** request guard (ADR-027): the API answers only localhost Host names (stops DNS rebinding) and refuses state-changing requests from other websites (stops cross-site form posts). Verified live: 400 / 403 for the attacks, UI search still 200. 140 tests pass.
 - **Also done:** README "What it looks like" section with three screenshots of real runs (Ask, Debug, Search), captured at 2x with headless Edge.
