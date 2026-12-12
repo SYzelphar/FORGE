@@ -192,7 +192,8 @@ def story() -> list:
     s += [P("FORGE user guide", "title")]
     s += [P("Ask questions about an unfamiliar codebase, debug it and review it, and get answers you can "
             "check line by line.", "lead")]
-    s += [P("FORGE 0.1.0 for Windows · December 2026", "meta")]
+    s += [P("FORGE 0.1.0 for Windows · December 2026<br/>© 2026 Shlok Salgaonkar. Free to use for non-commercial "
+            "purposes under the PolyForm Strict License 1.0.0; copying, changing or redistributing it is not permitted.", "meta")]
 
     s += [P("What FORGE does", "h2")]
     s += [P("FORGE reads a repository you give it, indexes the code on your computer, and then investigates "
@@ -223,7 +224,8 @@ def story() -> list:
     s += [bullets([
         f"Run {code('FORGE Setup 0.1.0.exe')}. Windows may show <b>Windows protected your PC</b>: the installer "
         "is not code-signed, so SmartScreen does not know it. Click <b>More info</b>, then <b>Run anyway</b>.",
-        "Choose where to install. FORGE installs for your Windows user only and needs no administrator rights.",
+        "Accept the license (PolyForm Strict 1.0.0: free for non-commercial use), then choose where to install. "
+        "FORGE installs for your Windows user only and needs no administrator rights.",
         "On the first start FORGE opens <b>Settings</b>. Paste your Gemini API key and click "
         "<b>Save and restart FORGE</b>. The key is encrypted by Windows and only ever sent to Google.",
     ], numbered=True)]
@@ -372,7 +374,7 @@ def story() -> list:
 
 def build() -> None:
     doc = BaseDocTemplate(
-        str(OUT), pagesize=A4, title="FORGE user guide", author="FORGE", subject="Installing and using the FORGE desktop app",
+        str(OUT), pagesize=A4, title="FORGE user guide", author="Shlok Salgaonkar", subject="Installing and using the FORGE desktop app",
         leftMargin=MARGIN_X, rightMargin=MARGIN_X, topMargin=24 * mm, bottomMargin=20 * mm,
     )
     frame = Frame(MARGIN_X, 20 * mm, FRAME_W, PAGE_H - 44 * mm, id="body", leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)

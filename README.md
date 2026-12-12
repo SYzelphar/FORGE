@@ -203,3 +203,11 @@ by the backend; tests run only in Docker with no network, read-only mounts and r
 answers only requests addressed to this machine, and refuses state-changing requests sent by other websites
 (DNS rebinding and cross-site form posts, ADR-027). Details and
 remaining limitations: [`docs/ARCHITECTURE.md` §8](docs/ARCHITECTURE.md).
+
+## License
+
+Copyright (c) 2026 Shlok Salgaonkar. FORGE is source-available under the
+[PolyForm Strict License 1.0.0](LICENSE): you may use it for any non-commercial purpose (personal use,
+study, research, trying it out), but you may not distribute it, change it or build new works from it.
+For any other use, ask the author. Third-party libraries, and third-party code used in the evaluation
+datasets, keep their own licenses.

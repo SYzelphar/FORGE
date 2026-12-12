@@ -3,6 +3,8 @@
   "productName": "FORGE",
   "description": "FORGE desktop app: an agentic assistant for unfamiliar codebases (ADR-029).",
   "version": "0.1.0",
+  "author": "Shlok Salgaonkar",
+  "license": "PolyForm-Strict-1.0.0",
   "private": true,
   "main": "main.cjs",
   "scripts": {
@@ -13,6 +15,7 @@
   "build": {
     "appId": "dev.forge.desktop",
     "productName": "FORGE",
+    "copyright": "Copyright © 2026 Shlok Salgaonkar",
     "directories": {
       "output": "release"
     },
@@ -41,7 +44,8 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "license": "build/license.txt"
     },
     "mac": {
       "target": [

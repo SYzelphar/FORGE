@@ -15,3 +15,4 @@ input:focus { outline: 2px solid #4c8dff; outline-offset: 1px; }
 button { padding: 8px 14px; border-radius: 6px; border: 1px solid #4c8dff; background: #4c8dff; color: #fff; font: inherit; cursor: pointer; }
 button.secondary { background: transparent; color: #c6cbd1; border-color: #30363d; }
 button:disabled { opacity: 0.5; cursor: default; }
+.legal { position: fixed; left: 32px; right: 32px; bottom: 14px; color: #8b949e; font-size: 12px; line-height: 1.45; }
