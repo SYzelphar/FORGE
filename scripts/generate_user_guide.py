@@ -222,8 +222,10 @@ def story() -> list:
     s += [NextPageTemplate("page"), PageBreak()]
     s += [P("Install and first run", "h1")]
     s += [bullets([
-        f"Run {code('FORGE Setup 0.1.0.exe')}. Windows may show <b>Windows protected your PC</b>: the installer "
-        "is not code-signed, so SmartScreen does not know it. Click <b>More info</b>, then <b>Run anyway</b>.",
+        f"Download {code('FORGE.Setup.0.1.0.exe')} from the Releases page of github.com/SYzelphar/FORGE (if your "
+        "browser says the file is not commonly downloaded, choose <b>Keep</b>) and run it. Windows may show "
+        "<b>Windows protected your PC</b>: the installer is not code-signed, so SmartScreen does not know it. "
+        "Click <b>More info</b>, then <b>Run anyway</b>.",
         "Accept the license (PolyForm Strict 1.0.0: free for non-commercial use), then choose where to install. "
         "FORGE installs for your Windows user only and needs no administrator rights.",
         "On the first start FORGE opens <b>Settings</b>. Paste your Gemini API key and click "

@@ -9,6 +9,8 @@ It answers questions, diagnoses bugs from stack traces (with fixes as verified d
 automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
 only inside a Docker sandbox and only when you approve.
 
+* **Try it on Windows:** download the installer from [Releases](https://github.com/SYzelphar/FORGE/releases/latest) (180 MB) and follow the
+  [user guide](docs/FORGE_User_Guide.pdf).
 * Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (29 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
@@ -83,7 +85,10 @@ docker compose -f compose.yaml -f compose.sandbox.yaml up --build
 * test execution, if Docker Desktop is installed.
 
 Each launch picks a random port and a random token that only the app's window holds, so no other program or
-browser tab can use its backend. Build the installer yourself (about 180 MB):
+browser tab can use its backend.
+
+**Download:** `FORGE.Setup.0.1.0.exe` (180 MB) from the [latest release](https://github.com/SYzelphar/FORGE/releases/latest);
+the release notes give its SHA-256. To build the installer yourself:
 
 ```powershell
 python -m venv .venv-build                     # clean environment: nothing extra gets bundled

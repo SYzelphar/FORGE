@@ -1,5 +1,9 @@
 # Handover
 
+## 2026-12-12 (release)
+- **Done:** FORGE v0.1.0 published on GitHub Releases (tag at `54413f8`). Asset `FORGE.Setup.0.1.0.exe` (GitHub turns spaces into dots), 180 MB; GitHub's sha256 digest `f4119599…bf6ce1` matches the locally tested build. README links the latest release (top and desktop section); the guide's first step names the downloaded file.
+- **Next:** code signing would remove the SmartScreen warning; a new version means a new tag and release (no auto-update).
+
 ## 2026-12-12 (licence)
 - **Done:** FORGE licensed under PolyForm Strict 1.0.0 (`LICENSE`, official text plus the owner's Required Notice): non-commercial use allowed; distribution, changes and derivative works not. Installer shows the licence page (`desktop/build/license.txt`); FORGE.exe and the setup carry the owner's copyright; the Settings window and the guide cover say so. Installer rebuilt (189 MB), 11/11 desktop checks, secret scan clean.
 - **Next:** publish the installer as a GitHub Release (notes in `desktop/release/RELEASE_NOTES_v0.1.0.md`, not tracked); if LICENSE changes, regenerate `desktop/build/license.txt` to match.
