@@ -1,5 +1,10 @@
 # Handover
 
+## 2026-12-23 (release)
+- **Done:** FORGE v0.2.0 published on GitHub Releases (tag at `bbd0c43`), marked latest. Asset `FORGE.Setup.0.2.0.exe`, 180 MB; GitHub's sha256 digest `8512bed5…740cb7f` matches the locally tested build (14/14 desktop checks).
+- **Not tested:** installing 0.2.0 over an existing 0.1.0; running tests in the Docker sandbox from this build.
+- **Next:** URL routes and a Stop button for running investigations.
+
 ## 2026-12-23
 - **Done:** v0.2.0 prepared: README screenshots, user guide and Windows installer now show the interactive UI. Debug and Review tried with real runs; what they showed is fixed: exception names without an `Error` suffix, code spans in findings, most serious finding first, the frame table's width, the map's fit in short windows.
 - **Also done:** Gemini timeouts: retried with low thinking and shown in Agent activity (ADR-011 update). The page is served with `no-cache`, so a browser cannot keep the old UI after an update.
