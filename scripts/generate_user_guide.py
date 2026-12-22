@@ -192,7 +192,7 @@ def story() -> list:
     s += [P("FORGE user guide", "title")]
     s += [P("Ask questions about an unfamiliar codebase, debug it and review it, and get answers you can "
             "check line by line.", "lead")]
-    s += [P("FORGE 0.1.0 for Windows · December 2026<br/>© 2026 Shlok Salgaonkar. Free to use for non-commercial "
+    s += [P("FORGE 0.2.0 for Windows · December 2026<br/>© 2026 Shlok Salgaonkar. Free to use for non-commercial "
             "purposes under the PolyForm Strict License 1.0.0; copying, changing or redistributing it is not permitted.", "meta")]
 
     s += [P("What FORGE does", "h2")]
@@ -222,7 +222,7 @@ def story() -> list:
     s += [NextPageTemplate("page"), PageBreak()]
     s += [P("Install and first run", "h1")]
     s += [bullets([
-        f"Download {code('FORGE.Setup.0.1.0.exe')} from the Releases page of github.com/SYzelphar/FORGE (if your "
+        f"Download {code('FORGE.Setup.0.2.0.exe')} from the Releases page of github.com/SYzelphar/FORGE (if your "
         "browser says the file is not commonly downloaded, choose <b>Keep</b>) and run it. Windows may show "
         "<b>Windows protected your PC</b>: the installer is not code-signed, so SmartScreen does not know it. "
         "Click <b>More info</b>, then <b>Run anyway</b>.",
@@ -245,6 +245,10 @@ def story() -> list:
                "with a fresh secret for every launch, so other programs and websites on your computer get "
                "refused.")]
 
+    s += [P("Getting around", "h2")]
+    s += [P("Press <b>Ctrl+K</b> and type part of a name to jump to a file, a function, a past run or another "
+            "repository. <b>Alt+1</b> to <b>Alt+7</b> switch between the tabs.")]
+
     # --- Add a repository -------------------------------------------------------------------------------
     s += [PageBreak(), P("Add a repository", "h1")]
     s += [P("Click <b>New repository</b> at the top left and choose one of two sources:")]
@@ -258,21 +262,25 @@ def story() -> list:
             "it with Tree-sitter and builds a search index. A progress bar of six stations (Acquire, Scan, "
             "Parse, Store, Embed, Index) shows where it is. The first time, FORGE downloads its embedding "
             "model (about 130 MB). Repository content is treated as data: nothing in it is run while indexing.")]
-    s += [shot("overview", "Overview: what was indexed, the languages, and a file browser with each file's "
-                           "symbols, imports and the files that import it.")]
+    s += [shot("overview", "Overview: every file, grouped by folder. The more files depend on one, the bigger its square.", width=W * 0.86)]
+    s += [P("Lines show which file imports which. Hover a file to trace them, click it to read it below the map, and drag or Ctrl+scroll to move "
+            "around. The colours mean the same everywhere in FORGE: blue is code, pink is tests, amber is docs and "
+            "grey is configuration.")]
 
     # --- Ask ----------------------------------------------------------------------------------------------
     s += [PageBreak(), P("Ask a question", "h1")]
     s += [P("Open the <b>Ask</b> tab, type a question in plain words and click <b>Investigate</b> (or press "
             "Ctrl+Enter). The suggestions under the box come from the repository itself. While it runs, "
             "<b>Agent activity</b> on the right shows each stage, from Intake to Final, and every search FORGE "
-            "makes. If verification finds a gap, FORGE researches again, up to three rounds.")]
-    s += [shot("ask-result", "A finished answer. Your question stays at the top with Edit and rerun and New question. "
-                             "Clicking a chip such as E1 opens that evidence on the right.", width=W * 0.8)]
+            "makes, and the code map lights up the files it is reading. If verification finds a gap, FORGE "
+            "researches again, up to three rounds.")]
+    s += [shot("ask-result", "A finished answer. Hover a chip such as E1 to preview its code; click it to open that evidence "
+                             "on the right.", width=W * 0.7)]
     s += [P("Reading the result", "h2")]
     s += [bullets([
         "<b>Confidence</b> (high, medium or low) with its reasons, and what the run used: research rounds, "
         "tool calls, LLM calls, tokens and time.",
+        "<b>Replay</b>: press play to watch the finished run again on the code map, step by step.",
         "<b>The answer</b>, written only from retrieved code. Each chip names the evidence behind a statement.",
         "<b>Claims</b>: every statement checked against its cited evidence. The summary line shows the verdicts; "
         "it opens by itself when a claim is not fully supported.",
@@ -311,7 +319,7 @@ def story() -> list:
             "such as error handling or security if you like. Python files also get deterministic checks on "
             "their syntax tree. Findings come in two groups: <b>Confirmed problems</b>, proven by a rule or "
             "quoted from the exact lines and judged supported, and <b>Potential risks</b>, which depend on "
-            "context the reviewer could not see.")]
+            "context the reviewer could not see. The most serious finding comes first.")]
     s += [P("Tests", "h2")]
     s += [P("In <b>Tests</b>, find a Python function, method or class and click <b>Generate tests</b>. FORGE "
             "writes a pytest file, checks it against the real code, and lists its assumptions and any suspected "
@@ -353,7 +361,7 @@ def story() -> list:
             "repositories you ask for, and installing test dependencies when you click that button.")]
     s += [P("Cost", "h2")]
     s += [P("Gemini usage is billed to your Google account. Every result shows its LLM calls and tokens: the "
-            "Ask run in this guide used 2 LLM calls and 9,695 tokens, and debug runs averaged 3.4 LLM calls in "
+            "Ask run in this guide used 2 LLM calls and 8,559 tokens, and debug runs averaged 3.4 LLM calls in "
             "FORGE's debugging benchmark.")]
     s += [P("Limits", "h2")]
     s += [P("FORGE answers only from the code it retrieved, and it can still be wrong. The chips and verdicts are "
@@ -363,6 +371,8 @@ def story() -> list:
         ["You see", "What to do"],
         ["Windows protected your PC", "The installer is not code-signed. Click More info, then Run anyway."],
         ["Investigations need an LLM", "Add your Gemini key in FORGE &gt; Settings… and let FORGE restart."],
+        ["Gemini did not answer in time", "Nothing to do: FORGE tries again by itself, up to five attempts, and says "
+                                          "so in Agent activity. A timed-out call takes two minutes."],
         ["Docker is not available", "Start Docker Desktop and wait until it is running. FORGE checks again every "
                                     "30 seconds; System status (bottom left) has a Refresh button."],
         ["The sandbox image is not built", "Build it once with the command on page 6."],

@@ -16,7 +16,13 @@ only inside a Docker sandbox and only when you approve.
 
 ## What it looks like
 
-These are real runs (`gemini-3.7-flash`) on `psf/requests` and on ShopApp, the test fixture with a planted bug.
+These are real runs (`gemini-3.7-flash`) on `psf/requests`, on a copy of it with one bug from the debugging benchmark, and on
+ShopApp, a small test fixture with planted bugs.
+
+![Overview: the repository as a map, with files grouped by folder, sized by how much depends on them and coloured by kind](docs/images/code-map.png)
+
+**Overview.** Every repository opens as a map of its files and what imports what, built from the index. While
+an investigation runs, the same map shows which files FORGE is reading, and any finished run can be replayed.
 
 ![Ask: an answer citing evidence ids, judged claim by claim, with the cited code open beside it](docs/images/ask-verified-answer.png)
 
@@ -33,6 +39,14 @@ clicking a citation opens the exact lines.
 <td><b>Debug.</b> Stack frames are mapped to files before any LLM call. The result is a ranked root cause, and a fix as a diff that FORGE computed and checked against the real file. It is never applied for you.</td>
 <td><b>Search.</b> The exact retrieval the agent uses, without the LLM: the router's decision, each stage's timing (including code-first) and each hit's scores.</td>
 </tr>
+<tr>
+<td width="50%"><img src="docs/images/review-findings.png" alt="Review: confirmed problems, most serious first, each with the quoted lines"></td>
+<td width="50%"><img src="docs/images/run-replay.png" alt="Replay: a finished run played back on the code map, with the step list beside it"></td>
+</tr>
+<tr>
+<td><b>Review.</b> Confirmed problems are proven by a rule, or quoted from the exact lines and judged supported. Anything that depends on unseen context is listed separately as a risk.</td>
+<td><b>Replay.</b> A finished run played back from its stored events. Every mark on the map comes from a location a tool really returned.</td>
+</tr>
 </table>
 
 ## Status (what is verified, honestly)
@@ -41,7 +55,7 @@ clicking a citation opens the exact lines.
 |---|---|
 | Ingestion (ZIP / Git), filtering, Tree-sitter parsing, chunking, FAISS + BM25 indexing | ✅ verified (psf/requests: 88 files → 694 chunks in 37.5 s on CPU) |
 | Retrieval: semantic / keyword / hybrid / hybrid+rerank / auto | ✅ measured on 40 labelled questions plus a 34-question held-out set on a second repository (auto: MRR@10 0.883 / 0.865 held-out; EVALUATION §3–4b) |
-| LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 133 automated tests (scripted LLM double) and in the UI |
+| LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 153 automated tests (scripted LLM double) and in the UI |
 | Live Gemini answers | ✅ verified with one real investigation (`gemini-3.7-flash`: high confidence, 6/6 claims supported) — a smoke test, not an evaluation |
 | Docker sandbox execution | ✅ verified live (Docker Desktop 29.10.1): 10/10 escape attempts blocked, timeout kill, generated and existing tests run end to end (`scripts/verify_sandbox.py`, EVALUATION §8) |
 | Answer-quality evaluation | ✅ two runs on 13 questions (`gemini-3.7-flash`): the direct-RAG baseline and the workflow both grounded 10/10 answers and declined 3/3 unanswerable ones, so the workflow does **not** beat the baseline on lookup questions. After v1 showed it cost 1.4× the tokens, a fast path brought it to the baseline's cost with its verifier kept (EVALUATION §7, ADR-025) |
@@ -87,7 +101,7 @@ docker compose -f compose.yaml -f compose.sandbox.yaml up --build
 Each launch picks a random port and a random token that only the app's window holds, so no other program or
 browser tab can use its backend.
 
-**Download:** `FORGE.Setup.0.1.0.exe` (180 MB) from the [latest release](https://github.com/SYzelphar/FORGE/releases/latest);
+**Download:** `FORGE.Setup.0.2.0.exe` (180 MB) from the [latest release](https://github.com/SYzelphar/FORGE/releases/latest);
 the release notes give its SHA-256. To build the installer yourself:
 
 ```powershell
@@ -95,7 +109,7 @@ python -m venv .venv-build                     # clean environment: nothing extr
 .venv-build\Scripts\python.exe -m pip install -r backend\requirements-build.txt
 cd frontend; npm ci; npm run build; cd ..
 cd backend; ..\.venv-build\Scripts\pyinstaller forge-backend.spec --noconfirm; cd ..
-cd desktop; npm ci; npm run dist               # -> desktop\release\FORGE Setup 0.1.0.exe
+cd desktop; npm ci; npm run dist               # -> desktop\release\FORGE Setup 0.2.0.exe
 ```
 
 The installer is not code-signed, so Windows SmartScreen warns on first run. The
@@ -188,7 +202,7 @@ agent round and tool limits, sandbox image and resource limits, CORS origins.
 ```
 backend/app/   api · core · models (SQLite) · schemas · services · ingestion · parsing · retrieval
                agents (LangGraph + tasks) · tools · llm · execution · evaluation
-backend/tests/ 134 tests (1 skipped on Windows without symlink rights) + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
+backend/tests/ 154 tests (1 skipped on Windows without symlink rights) + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
 frontend/src/  components · views · hooks · services · types · lib
 scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · evaluate_debugging · check_gemini · verify_sandbox
 docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results) · images/ (README screenshots)

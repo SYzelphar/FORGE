@@ -2,7 +2,7 @@
   "name": "forge-desktop",
   "productName": "FORGE",
   "description": "FORGE desktop app: an agentic assistant for unfamiliar codebases (ADR-029).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "Shlok Salgaonkar",
   "license": "PolyForm-Strict-1.0.0",
   "private": true,

@@ -1,5 +1,12 @@
 # Handover
 
+## 2026-12-23
+- **Done:** v0.2.0 prepared: README screenshots, user guide and Windows installer now show the interactive UI. Debug and Review tried with real runs; what they showed is fixed: exception names without an `Error` suffix, code spans in findings, most serious finding first, the frame table's width, the map's fit in short windows.
+- **Also done:** Gemini timeouts: retried with low thinking and shown in Agent activity (ADR-011 update). The page is served with `no-cache`, so a browser cannot keep the old UI after an update.
+- **Broken / risky:** the debugging benchmark was not re-run after the parser and retry changes (EVALUATION §7b); the low-thinking retry was checked on one request only.
+- **Next:** publish v0.2.0 as a GitHub Release (notes in `desktop/release/RELEASE_NOTES_v0.2.0.md`, not tracked); URL routes and a Stop button for running investigations.
+- **Do not touch:** dataset labels and `debug_requests_v2_32_3/{cases,built}.json`; `.env`; saved results in `docs/eval/`.
+
 ## 2026-12-22
 - **Done:** interactive UI (ADR-030): code map on Overview, live runs and replays on the same map, Ctrl+K palette, citation previews, arrow-key and Alt+1..7 tabs, view transitions. New endpoint `/graph` with tests. No new dependencies.
 - **Also done:** colour system (ADR-031): one colour per kind of file, sea green for done, syntax colour in code.
