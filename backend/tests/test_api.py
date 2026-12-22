@@ -210,6 +210,7 @@ def test_built_ui_is_served_on_the_same_port_and_api_routes_still_win(tmp_path, 
         with TestClient(create_app()) as ui_client:
             page = ui_client.get("/")
             assert page.status_code == 200 and "<title>FORGE</title>" in page.text
+            assert page.headers["cache-control"] == "no-cache", "a browser must not keep the old UI after an update"
             assert ui_client.get("/assets/app.js").text == "console.log('ui')"
             assert ui_client.get("/api/health").json()["status"] == "ok"
             missing = ui_client.get("/api/no-such-route")

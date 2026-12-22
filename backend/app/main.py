@@ -16,6 +16,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import Response
+from starlette.types import Scope
 
 from app.api.routes import router
 from app.core.config import get_settings
@@ -48,6 +50,17 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     logger.info("FORGE API ready (data dir: %s, LLM configured: %s)", settings.data_dir, settings.llm_configured)
     yield
     jobs.shutdown()
+
+
+class UiFiles(StaticFiles):
+    """The built UI. The page is re-checked on every load; its assets have hashed names and can be cached."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        # WHY: without this a browser may reuse its old copy of the page, and so show the old UI after an update.
+        if response.headers.get("content-type", "").startswith("text/html"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def create_app() -> FastAPI:
@@ -97,7 +110,7 @@ def create_app() -> FastAPI:
             raise RuntimeError(f"FORGE_FRONTEND_DIR={frontend} has no index.html; build the UI (npm run build) first")
         # WHY mounted last: Starlette matches in order, so every /api route above wins; anything else is
         # the UI. An unknown /api path still gets the JSON 404 from the handler above.
-        app.mount("/", StaticFiles(directory=frontend, html=True), name="ui")
+        app.mount("/", UiFiles(directory=frontend, html=True), name="ui")
     return app
 
 
