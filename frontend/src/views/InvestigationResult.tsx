@@ -158,9 +158,9 @@ function DebugBody({ result, onEvidence, known }: { result: InvestigationResult;
               <tbody className="font-mono">
                 {frames.map((f, i) => (
                   <tr key={i} className="border-t border-seam">
-                    <td className="max-w-64 truncate py-1 pr-3 text-ash-500" title={f.raw_path}>{f.raw_path}:{f.line}</td>
-                    <td className="pr-3 text-ash-300">{f.function ?? "—"}</td>
-                    <td className={f.repo_path ? "text-steel" : "text-ash-500"}>{f.repo_path ? `${f.repo_path}:${f.line}` : f.external ? "library (external)" : "not in repository"}</td>
+                    <td className="max-w-40 truncate py-1 pr-3 text-ash-500" title={`${f.raw_path}:${f.line}`}>{f.raw_path}:{f.line}</td>
+                    <td className="wrap-anywhere pr-3 text-ash-300">{f.function ?? "—"}</td>
+                    <td className={cx("wrap-anywhere", f.repo_path ? "text-steel" : "text-ash-500")}>{f.repo_path ? `${f.repo_path}:${f.line}` : f.external ? "library (external)" : "not in repository"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -233,7 +233,7 @@ function FindingRow({ finding, onEvidence, known }: { finding: ReviewFinding; on
   return (
     <li className="rounded-md border border-seam bg-iron-850 p-3">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-[13px] font-semibold text-ash-50">{finding.title}</span>
+        <span className="text-[13px] font-semibold text-ash-50"><CitedText text={finding.title} onEvidence={onEvidence} knownIds={known} /></span>
         <span className="font-mono text-2xs text-ash-500 uppercase">{finding.severity} · {finding.category.replace("_", " ")}</span>
         <FileMark path={finding.file_path} className="self-center" /><span className="-ml-1.5 font-mono text-xs text-steel">{finding.file_path}:{lineRange(finding.start_line, finding.end_line)}</span>
         <span className="ml-auto text-2xs text-ash-500">{finding.source === "static_rule" ? `AST rule ${finding.rule}` : "LLM review"}</span>
@@ -252,6 +252,10 @@ function FindingRow({ finding, onEvidence, known }: { finding: ReviewFinding; on
   );
 }
 
+// The most serious finding first; within a severity, the order FORGE reported them in.
+const SEVERITY = ["high", "medium", "low"];
+const bySeverity = (findings: ReviewFinding[]) => [...findings].sort((a, b) => SEVERITY.indexOf(a.severity) - SEVERITY.indexOf(b.severity));
+
 function ReviewBody({ result, onEvidence, known }: { result: InvestigationResult; onEvidence: Open; known: Set<string> }) {
   return (
     <>
@@ -262,7 +266,7 @@ function ReviewBody({ result, onEvidence, known }: { result: InvestigationResult
         Confirmed problems ({result.confirmed_findings?.length ?? 0})
       </SectionHeading>
       {result.confirmed_findings?.length ? (
-        <ul className="space-y-2">{result.confirmed_findings.map((f, i) => <FindingRow key={i} finding={f} onEvidence={onEvidence} known={known} />)}</ul>
+        <ul className="space-y-2">{bySeverity(result.confirmed_findings).map((f, i) => <FindingRow key={i} finding={f} onEvidence={onEvidence} known={known} />)}</ul>
       ) : (
         <p className="text-[13px] text-ash-500">No confirmed problems.</p>
       )}
@@ -270,7 +274,7 @@ function ReviewBody({ result, onEvidence, known }: { result: InvestigationResult
         Potential risks ({result.potential_risks?.length ?? 0})
       </SectionHeading>
       {result.potential_risks?.length ? (
-        <ul className="space-y-2">{result.potential_risks.map((f, i) => <FindingRow key={i} finding={f} onEvidence={onEvidence} known={known} />)}</ul>
+        <ul className="space-y-2">{bySeverity(result.potential_risks).map((f, i) => <FindingRow key={i} finding={f} onEvidence={onEvidence} known={known} />)}</ul>
       ) : (
         <p className="text-[13px] text-ash-500">No potential risks reported.</p>
       )}

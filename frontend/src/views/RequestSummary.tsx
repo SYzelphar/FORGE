@@ -85,7 +85,7 @@ export function LastRunLink({ investigation, onOpen }: { investigation: Investig
   const { headline } = describe(investigation);
   return (
     <p className="flex min-w-0 items-baseline gap-2 text-xs text-ash-500">
-      <span className="shrink-0">Last run, {relativeTime(investigation.created_at)}:</span>
+      <span className="shrink-0">{investigation.status === "running" ? "Running now" : `Last run, ${relativeTime(investigation.created_at)}`}:</span>
       <button type="button" onClick={(e) => { e.currentTarget.classList.add("run-title"); onOpen(); }} className="min-w-0 truncate text-left text-steel underline-offset-3 hover:text-ash-50 hover:underline" title={headline}>
         {headline}
       </button>

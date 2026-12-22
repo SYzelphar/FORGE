@@ -115,18 +115,25 @@ export function citedIds(...texts: (string | null | undefined)[]): Set<string> {
   return ids;
 }
 
-/** Plain (non-Markdown) model text with its [E#] citations rendered as evidence chips. */
+// The same citations, or a `code span`, which models write in plain text fields too.
+const INLINE = new RegExp(`${CITATION.source}|\`(?!\\[E\\d)([^\`\\n]+)\``, "g");
+
+/** Plain (non-Markdown) model text with its [E#] citations rendered as evidence chips and `code` as code. */
 export function CitedText({ text, onEvidence, knownIds }: { text: string | null | undefined; onEvidence?: OpenEvidence; knownIds?: Set<string> }) {
   if (!text) return null;
   const parts: ReactNode[] = [];
   let last = 0;
-  for (const match of text.matchAll(CITATION)) {
+  for (const match of text.matchAll(INLINE)) {
     const at = match.index ?? 0;
     if (at > last) parts.push(text.slice(last, at));
+    last = at + match[0].length;
+    if (match[2] !== undefined) {
+      parts.push(<code key={at} className="inline-code">{match[2]}</code>);
+      continue;
+    }
     for (const id of match[1].split(",").map((s) => s.trim())) {
       parts.push(<EvidenceChip key={`${at}-${id}`} id={id} onOpen={onEvidence} known={!knownIds || knownIds.has(id)} />);
     }
-    last = at + match[0].length;
   }
   parts.push(text.slice(last));
   return <>{parts}</>;

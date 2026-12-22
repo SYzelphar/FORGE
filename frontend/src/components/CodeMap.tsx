@@ -128,9 +128,9 @@ class MapEngine {
       x1 = Math.max(x1, b.x + b.r); y1 = Math.max(y1, b.y + b.r);
     }
     if (!isFinite(x0)) return;
-    const pad = 46;
+    const pad = 54; // a folder's outline reaches about this far past its files
     const top = 20; // the "Find a file" box sits over the top edge
-    const bottom = this.w < 560 ? 40 : 0; // on a phone the key to the colours takes a line of its own
+    const bottom = this.w < 560 ? 40 : 24; // the key to the colours; on a phone it takes a line of its own
     const w = Math.max(80, this.w - this.inset);
     const k = Math.max(MIN_ZOOM, Math.min(2.3, (w - pad * 2) / Math.max(1, x1 - x0), (this.h - pad * 2 - top - bottom) / Math.max(1, y1 - y0)));
     this.target = { k, x: w / 2 - ((x0 + x1) / 2) * k, y: (this.h + top - bottom) / 2 - ((y0 + y1) / 2) * k };

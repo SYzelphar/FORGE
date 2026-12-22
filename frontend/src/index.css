@@ -145,7 +145,8 @@
 .prose-forge ul { list-style: disc; }
 .prose-forge ol { list-style: decimal; }
 .prose-forge li { margin: 0.2rem 0; }
-.prose-forge code { overflow-wrap: anywhere; font-size: 0.8125rem; background: var(--color-iron-800); padding: 0.05rem 0.3rem; border-radius: 3px; color: var(--color-steel); }
+.prose-forge code, .inline-code { overflow-wrap: anywhere; font-size: 0.8125rem; background: var(--color-iron-800); padding: 0.05rem 0.3rem; border-radius: 3px; color: var(--color-steel); }
+.inline-code { font-size: 0.92em; }
 .prose-forge pre { background: var(--color-iron-950); border: 1px solid var(--color-seam); border-radius: 6px; padding: 0.75rem; overflow-x: auto; margin: 0 0 0.75rem; }
 .prose-forge pre code { overflow-wrap: normal; background: none; padding: 0; color: var(--color-ash-100); }
 .prose-forge table { border-collapse: collapse; margin: 0 0 0.75rem; font-size: 0.8125rem; }
