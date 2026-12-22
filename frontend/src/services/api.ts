@@ -5,6 +5,7 @@ import type {
   FileDetail,
   GeneratedTest,
   Investigation,
+  RepoGraph,
   Repository,
   RetrievalMode,
   SearchResponse,
@@ -64,6 +65,7 @@ export const api = {
     request<Repository>("/api/repositories/git", json("POST", { url, branch: branch || null, name: name || null })),
 
   tree: (id: string) => request<TreeNode>(`/api/repositories/${id}/tree`),
+  graph: (id: string) => request<RepoGraph>(`/api/repositories/${id}/graph`),
   file: (id: string, path: string) => request<FileDetail>(`/api/repositories/${id}/file?path=${encodeURIComponent(path)}`),
   symbols: (id: string, q: string, kind?: string) =>
     request<SymbolInfo[]>(`/api/repositories/${id}/symbols?q=${encodeURIComponent(q)}${kind ? `&kind=${kind}` : ""}&limit=40`),

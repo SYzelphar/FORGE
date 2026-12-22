@@ -1,10 +1,12 @@
 // Evidence: every item the LLM was allowed to cite, with its exact location and scores.
 import { ArrowUp, ChevronDown, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { countKinds, fileKind, kindBg, kindText } from "../lib/fileKind";
 import { lineRange } from "../lib/format";
+import { reducedMotion } from "../lib/motion";
 import type { Evidence } from "../types/api";
 import { CodeBlock } from "./CodeBlock";
-import { cx, PanelHeader, Tag } from "./ui";
+import { cx, FileMark, PanelHeader, Tag } from "./ui";
 
 const META_KINDS = new Set(["outline", "dependencies", "callers"]);
 
@@ -35,7 +37,7 @@ function EvidenceCard({ item, focused, focusTick, frameLines, onFocus, onBack }:
       // Wide layout: the panel scrolls on its own, so move it as little as possible. Narrow layout: the
       // panel sits below the answer, so bring the card to the top where its code and "Back" are visible.
       const narrow = !window.matchMedia("(min-width: 80rem)").matches;
-      ref.current?.scrollIntoView({ behavior: "smooth", block: narrow ? "start" : "nearest" });
+      ref.current?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: narrow ? "start" : "nearest" });
     }
   }, [focused, focusTick]);
   const isMeta = META_KINDS.has(item.kind ?? "");
@@ -57,22 +59,22 @@ function EvidenceCard({ item, focused, focusTick, frameLines, onFocus, onBack }:
         {open ? <ChevronDown className="mt-0.5 size-3.5 shrink-0 text-ash-500" aria-hidden /> : <ChevronRight className="mt-0.5 size-3.5 shrink-0 text-ash-500" aria-hidden />}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
-            <span className="font-mono text-xs font-semibold text-steel">{item.id}</span>
+            <span className={cx("font-mono text-xs font-semibold", kindText[fileKind(item.file_path)])}>{item.id}</span>
             <span className="truncate font-mono text-xs text-ash-100" title={`${item.file_path}:${lineRange(item.start_line, item.end_line)}`}>
               {item.file_path}:{lineRange(item.start_line, item.end_line)}
             </span>
           </span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-2xs text-ash-500">
-            {item.symbol && <span className="font-mono text-xs text-ash-300">{item.symbol}</span>}
+            {item.symbol && <span className="max-w-full truncate font-mono text-xs text-ash-300" title={item.symbol}>{item.symbol}</span>}
             <span>{KIND_LABEL[item.kind ?? ""] ?? (item.kind ?? "code").replace(/_/g, " ")}</span>
             <span>via {item.source.replace(/_/g, " ")}</span>
             {frameLines.length > 0 && <span className="text-steel">stack trace line {frameLines.join(", ")}</span>}
-            {item.cited && <Tag className="border-temper/50 text-temper">cited</Tag>}
+            {item.cited && <Tag className="border-sea/50 text-sea">cited</Tag>}
           </span>
         </span>
       </button>
       {open && (
-        <div className="px-3 pb-3">
+        <div className="unfold px-3 pb-3">
           {/* Below 1280px the panel sits under the answer, so opening a citation scrolls far away; this returns. */}
           {focused && onBack && (
             <button type="button" onClick={onBack} className="mb-2 inline-flex items-center gap-1 text-xs text-steel hover:text-ash-50 xl:hidden">
@@ -88,7 +90,7 @@ function EvidenceCard({ item, focused, focusTick, frameLines, onFocus, onBack }:
           {isMeta ? (
             <pre className="overflow-x-auto rounded-md border border-seam bg-iron-950 p-2 font-mono text-xs leading-[1.6] whitespace-pre text-ash-300">{item.content}</pre>
           ) : (
-            <CodeBlock content={item.content} startLine={item.start_line} maxLines={focused ? undefined : 40} highlight={frameLines.map((n) => [n, n] as [number, number])} />
+            <CodeBlock content={item.content} startLine={item.start_line} path={item.file_path} maxLines={focused ? undefined : 40} highlight={frameLines.map((n) => [n, n] as [number, number])} />
           )}
         </div>
       )}
@@ -134,12 +136,20 @@ export function EvidencePanel({
             <p className="mb-2 px-1 text-xs text-ash-500">Found so far (full evidence when the investigation finishes):</p>
             <ul className="space-y-1 px-1 font-mono text-xs text-ash-300">
               {pendingLocations.map((loc) => (
-                <li key={loc} className="truncate">
-                  {loc}
+                <li key={loc} className="flex items-center gap-2">
+                  <FileMark path={loc.replace(/:[\d-]+$/, "")} />
+                  <span className="truncate">{loc}</span>
                 </li>
               ))}
             </ul>
           </div>
+        )}
+        {evidence.length > 0 && (
+          <p className="mb-2.5 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-ash-300">
+            {countKinds(evidence.map((e) => e.file_path)).map((k) => (
+              <span key={k.kind} className="flex items-center gap-1.5"><span className={cx("size-2 rounded-[2px]", kindBg[k.kind])} aria-hidden />{k.count} from {k.label.toLowerCase()}</span>
+            ))}
+          </p>
         )}
         <ul className="space-y-2">
           {evidence.map((item) => (

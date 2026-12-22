@@ -1,4 +1,5 @@
 import { Bug, ClockArrowLeft, FlaskConical, LayoutDashboard, ListChecks, MessageSquareText, Search } from "lucide-react";
+import type { KeyboardEvent } from "react";
 import { number, repoTemper } from "../lib/format";
 import type { Repository } from "../types/api";
 import { cx, StateDot, temperText } from "./ui";
@@ -14,6 +15,16 @@ export const TABS: { id: Tab; label: string; icon: typeof Bug }[] = [
   { id: "search", label: "Search", icon: Search },
   { id: "history", label: "History", icon: ClockArrowLeft },
 ];
+
+function onTabKey(e: KeyboardEvent<HTMLDivElement>, tab: Tab, onTab: (tab: Tab) => void) {
+  const at = TABS.findIndex((t) => t.id === tab);
+  const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: TABS.length - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault();
+  const next = TABS[(to + TABS.length) % TABS.length].id;
+  onTab(next);
+  document.getElementById(`tab-${next}`)?.focus();
+}
 
 export function RepoHeader({ repo, tab, onTab }: { repo: Repository; tab: Tab; onTab: (tab: Tab) => void }) {
   const stats = repo.stats;
@@ -45,24 +56,27 @@ export function RepoHeader({ repo, tab, onTab }: { repo: Repository; tab: Tab; o
           {repo.source_ref}
         </span>
       </div>
-      <div role="tablist" aria-label="Workspace" className="flex gap-1 overflow-x-auto px-3">
-        {TABS.map(({ id, label, icon: Icon }) => {
+      <div role="tablist" aria-label="Workspace" onKeyDown={(e) => onTabKey(e, tab, onTab)} className="flex gap-1 overflow-x-auto overflow-y-hidden px-3">
+        {TABS.map(({ id, label, icon: Icon }, i) => {
           const selected = id === tab;
           return (
             <button
               key={id}
+              id={`tab-${id}`}
+              tabIndex={selected ? 0 : -1}
+              title={`${label} (Alt+${i + 1})`}
               role="tab"
               type="button"
               aria-selected={selected}
               onClick={() => onTab(id)}
               className={cx(
-                "relative flex h-9 shrink-0 items-center gap-1.5 px-3 text-[13px] transition-colors duration-150",
+                "relative flex h-9 shrink-0 items-center gap-1.5 px-3 text-[13px] -outline-offset-2 transition-colors duration-150",
                 selected ? "text-ash-50" : "text-ash-500 hover:text-ash-100",
               )}
             >
-              <Icon className="size-3.5" aria-hidden />
+              <Icon className={cx("size-3.5", selected && "text-temper")} aria-hidden />
               {label}
-              {selected && <span aria-hidden className="absolute inset-x-2 -bottom-px h-0.5 bg-steel" />}
+              {selected && <span aria-hidden className="tab-line absolute inset-x-2 bottom-0 h-0.5 bg-temper" />}
             </button>
           );
         })}

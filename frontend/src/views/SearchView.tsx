@@ -1,7 +1,7 @@
 import { Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { CodeBlock } from "../components/CodeBlock";
-import { Button, cx, EmptyState, ErrorBanner, Field, inputClass, Skeleton } from "../components/ui";
+import { Button, cx, EmptyState, ErrorBanner, Field, FileMark, inputClass, Skeleton } from "../components/ui";
 import { lineRange } from "../lib/format";
 import { api, ApiError } from "../services/api";
 import type { RetrievalMode, SearchHit, SearchResponse } from "../types/api";
@@ -30,6 +30,7 @@ function HitRow({ hit, rank }: { hit: SearchHit; rank: number }) {
     <li className="rounded-md border border-seam bg-iron-850">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-left">
         <span className="font-mono text-xs text-ash-500">{rank}</span>
+        <FileMark path={hit.path} className="-mr-1 self-center" />
         <span className="font-mono text-[13px] text-ash-50">{hit.path}:{lineRange(hit.start_line, hit.end_line)}</span>
         {hit.symbol && <span className="font-mono text-xs text-steel">{hit.symbol}</span>}
         <span className="text-2xs text-ash-500 uppercase">{hit.symbol_kind ?? hit.chunk_type}</span>
@@ -42,7 +43,7 @@ function HitRow({ hit, rank }: { hit: SearchHit; rank: number }) {
         <Score label="rerank" value={hit.rerank_score} />
         <span>found by {hit.retrievers.join(" + ") || "—"}</span>
       </div>
-      {open && <div className="px-3 pb-3"><CodeBlock content={hit.content} startLine={hit.start_line} maxLines={30} /></div>}
+      {open && <div className="px-3 pb-3"><CodeBlock content={hit.content} startLine={hit.start_line} path={hit.path} maxLines={30} /></div>}
     </li>
   );
 }

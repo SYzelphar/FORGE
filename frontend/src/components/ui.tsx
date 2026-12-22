@@ -1,18 +1,19 @@
 // Shared primitives. One button shape, one input vocabulary, one state-colour mapping for the whole app.
 import { Check, Copy, LoaderCircle, TriangleExclamationPoint } from "lucide-react";
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { fileKind, kindBg, kindNoun } from "../lib/fileKind";
 
 export function cx(...classes: (string | false | null | undefined)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
-/** State colours on the tempering scale: hot = working, cooling to temper blue = done/verified. */
+/** State colours on the tempering scale: hot = working, cooling to sea green = done/verified. */
 export type Temper = "hot" | "queued" | "verified" | "partial" | "unworked" | "failed" | "idle";
 
 export const temperText: Record<Temper, string> = {
   hot: "text-forge",
   queued: "text-straw",
-  verified: "text-temper",
+  verified: "text-sea",
   partial: "text-violet",
   unworked: "text-straw",
   failed: "text-crack",
@@ -22,7 +23,7 @@ export const temperText: Record<Temper, string> = {
 const temperDot: Record<Temper, string> = {
   hot: "bg-forge station-hot",
   queued: "bg-straw",
-  verified: "bg-temper",
+  verified: "bg-sea",
   partial: "bg-violet",
   unworked: "bg-straw",
   failed: "bg-crack",
@@ -31,6 +32,12 @@ const temperDot: Record<Temper, string> = {
 
 export function StateDot({ state, label }: { state: Temper; label?: string }) {
   return <span role={label ? "img" : undefined} aria-label={label} className={cx("inline-block size-2 shrink-0 rounded-full", temperDot[state])} />;
+}
+
+/** A file, as a small ingot in the colour of its kind: the same mark the code map draws. */
+export function FileMark({ path, className }: { path: string; className?: string }) {
+  const kind = fileKind(path);
+  return <span title={`${kindNoun[kind]} file`} className={cx("inline-block size-2 shrink-0 rounded-[2px]", kindBg[kind], className)} aria-hidden />;
 }
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -56,7 +63,7 @@ export function Button({
       {...props}
       disabled={props.disabled || busy}
       className={cx(
-        "inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] transition-colors duration-150 disabled:cursor-not-allowed",
+        "inline-flex h-8 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] transition duration-150 enabled:active:scale-[0.97] disabled:cursor-not-allowed",
         variants[variant],
         className,
       )}
@@ -167,7 +174,7 @@ export function CopyButton({ text, label = "Copy", className }: { text: string; 
       () => setState(legacyCopy() ? "copied" : "failed"),
     );
   return (
-    <Button variant="ghost" onClick={() => void copy()} className={cx("h-7 px-2 text-xs", className)} icon={state === "copied" ? <Check className="size-3.5 text-temper" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}>
+    <Button variant="ghost" onClick={() => void copy()} className={cx("h-7 px-2 text-xs", className)} icon={state === "copied" ? <Check className="size-3.5 text-sea" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}>
       <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}</span>
     </Button>
   );

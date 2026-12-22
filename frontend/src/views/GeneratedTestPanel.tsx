@@ -44,7 +44,7 @@ export function TestRunView({ run }: { run: TestRun }) {
           {run.cases.map((c, i) => (
             <li key={i} className="px-3 py-1.5">
               <div className="flex items-center gap-2 text-[13px]">
-                {c.outcome === "passed" ? <CircleCheck className="size-3.5 text-temper" aria-hidden /> : <CircleX className={cx("size-3.5", c.outcome === "skipped" ? "text-ash-500" : "text-crack")} aria-hidden />}
+                {c.outcome === "passed" ? <CircleCheck className="size-3.5 text-sea" aria-hidden /> : <CircleX className={cx("size-3.5", c.outcome === "skipped" ? "text-ash-500" : "text-crack")} aria-hidden />}
                 <span className="font-mono text-ash-100">{c.name}</span>
                 <span className="text-2xs text-ash-500">{c.outcome}</span>
                 <span className="ml-auto font-mono text-2xs text-ash-500">{c.time_s.toFixed(3)}s</span>
@@ -175,7 +175,7 @@ export function GeneratedTestPanel({ result, sandboxNote }: { result: Investigat
       <div className="mt-2 space-y-1 text-xs">
         {(validation.errors ?? []).map((e: string, i: number) => <p key={i} className="flex gap-1.5 text-crack"><CircleX className="mt-0.5 size-3.5 shrink-0" aria-hidden />{e}</p>)}
         {(validation.warnings ?? []).map((w: string, i: number) => <p key={i} className="text-straw">{w}</p>)}
-        {!(validation.errors ?? []).length && <p className="flex gap-1.5 text-temper"><CircleCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden />Parses, defines tests, and imports only names that exist in the repository.</p>}
+        {!(validation.errors ?? []).length && <p className="flex gap-1.5 text-sea"><CircleCheck className="mt-0.5 size-3.5 shrink-0" aria-hidden />Parses, defines tests, and imports only names that exist in the repository.</p>}
       </div>
 
       {error && <div className="mt-3"><ErrorBanner message={error} /></div>}

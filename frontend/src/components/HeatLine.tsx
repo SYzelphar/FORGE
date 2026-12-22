@@ -1,5 +1,5 @@
 // The workspace's signature: a process drawn as a bar of steel being worked. The station being worked
-// glows at forge heat; a finished station cools through the temper colours to temper blue; a failed one
+// glows at forge heat; a finished station cools through the temper colours to sea green; a failed one
 // cracks red. Used for both the agent workflow and the indexing pipeline, driven by real backend state.
 import { useEffect, useRef } from "react";
 import { cx } from "./ui";
@@ -21,14 +21,14 @@ export interface LoopBracket {
 const nodeClass: Record<StationState, string> = {
   pending: "border-seam-strong bg-iron-900",
   active: "border-forge station-hot",
-  done: "border-temper bg-temper",
+  done: "border-sea bg-sea",
   failed: "border-crack bg-crack",
 };
 
 /**
  * `live` says the process is running now. A station plays the cooling motion only when it is seen
  * finishing during a live run; a run that is already finished (opened from History, or an indexed
- * repository) renders at rest in temper blue. WHY: forge colours mean "being worked now" (Heat Rule),
+ * repository) renders at rest in sea green. WHY: forge colours mean "being worked now" (Heat Rule),
  * so replaying the cooling on every mount made old runs look as if they were starting again.
  */
 export function HeatLine({ stations, loop, ariaLabel, live = false }: { stations: Station[]; loop?: LoopBracket | null; ariaLabel: string; live?: boolean }) {
@@ -70,7 +70,7 @@ export function HeatLine({ stations, loop, ariaLabel, live = false }: { stations
                 aria-hidden
                 className={cx(
                   "absolute top-[5px] right-1/2 h-0.5 w-full",
-                  station.state === "pending" ? "bg-seam-strong" : "bg-temper/60",
+                  station.state === "pending" ? "bg-seam-strong" : "bg-sea/60",
                 )}
               />
             )}

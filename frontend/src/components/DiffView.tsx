@@ -42,7 +42,7 @@ export function DiffView({ diff }: { diff: string }) {
             <tr
               key={i}
               className={cx(
-                line.kind === "add" && "bg-diff-add/12",
+                line.kind === "add" && "bg-sea/12",
                 line.kind === "del" && "bg-crack/12",
                 line.kind === "hunk" && "bg-iron-850",
               )}
@@ -51,7 +51,7 @@ export function DiffView({ diff }: { diff: string }) {
               <td className="w-[5ch] pr-2 text-right text-ash-500 select-none">{line.newNo ?? ""}</td>
               <td
                 aria-hidden
-                className={cx("w-4 text-center select-none", line.kind === "add" ? "text-diff-add" : line.kind === "del" ? "text-crack" : "text-ash-500")}
+                className={cx("w-4 text-center select-none", line.kind === "add" ? "text-sea" : line.kind === "del" ? "text-crack" : "text-ash-500")}
               >
                 {line.kind === "add" ? "+" : line.kind === "del" ? "−" : ""}
               </td>

@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import { CodeBlock } from "../components/CodeBlock";
 import { DiffView } from "../components/DiffView";
 import { CitedText, citedIds, EvidenceChip, Markdown, type OpenEvidence } from "../components/Markdown";
-import { CopyButton, cx, ErrorBanner, Notice, SectionHeading, Skeleton, StateDot, Tag, temperText } from "../components/ui";
+import { CopyButton, cx, ErrorBanner, FileMark, Notice, SectionHeading, Skeleton, StateDot, Tag, temperText } from "../components/ui";
 import { confidenceTemper, lineRange, number, verdictLabel, verdictTemper } from "../lib/format";
 import type { Claim, Investigation, InvestigationResult, ReviewFinding } from "../types/api";
 import { GeneratedTestPanel } from "./GeneratedTestPanel";
@@ -76,7 +76,7 @@ function ClaimsList({ claims, onEvidence, known }: { claims: Claim[]; onEvidence
         <span className="ml-auto text-xs text-ash-500">{open ? "Hide" : "Show"} each claim</span>
       </button>
       {open && (
-        <ul id="claims-ledger" className="mt-2 divide-y divide-seam rounded-md border border-seam">
+        <ul id="claims-ledger" className="unfold mt-2 divide-y divide-seam rounded-md border border-seam">
           {claims.map((claim, i) => {
             const state = verdictTemper(claim.verdict);
             return (
@@ -218,7 +218,7 @@ function DebugBody({ result, onEvidence, known }: { result: InvestigationResult;
           <SectionHeading aside={<span className="text-xs text-ash-500">from the call and import graph</span>}>Files affected by the fix</SectionHeading>
           <ul className="space-y-1 text-xs">
             {result.affected_files.map((f) => (
-              <li key={f.path} className="flex flex-wrap gap-x-3"><span className="font-mono text-ash-100">{f.path}</span><span className="text-ash-500">{f.reasons.join(", ")}</span></li>
+              <li key={f.path} className="flex flex-wrap items-center gap-x-3"><FileMark path={f.path} className="-mr-1.5" /><span className="font-mono text-ash-100">{f.path}</span><span className="text-ash-500">{f.reasons.join(", ")}</span></li>
             ))}
           </ul>
         </>
@@ -235,15 +235,15 @@ function FindingRow({ finding, onEvidence, known }: { finding: ReviewFinding; on
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="text-[13px] font-semibold text-ash-50">{finding.title}</span>
         <span className="font-mono text-2xs text-ash-500 uppercase">{finding.severity} · {finding.category.replace("_", " ")}</span>
-        <span className="font-mono text-xs text-steel">{finding.file_path}:{lineRange(finding.start_line, finding.end_line)}</span>
+        <FileMark path={finding.file_path} className="self-center" /><span className="-ml-1.5 font-mono text-xs text-steel">{finding.file_path}:{lineRange(finding.start_line, finding.end_line)}</span>
         <span className="ml-auto text-2xs text-ash-500">{finding.source === "static_rule" ? `AST rule ${finding.rule}` : "LLM review"}</span>
       </div>
       <p className="mt-1.5 max-w-prose text-[13px] text-ash-300"><CitedText text={finding.explanation} onEvidence={onEvidence} knownIds={known} /></p>
-      {(finding.code_quote || finding.code) && <CodeBlock content={finding.code_quote ?? finding.code ?? ""} startLine={finding.start_line} className="mt-2" />}
+      {(finding.code_quote || finding.code) && <CodeBlock content={finding.code_quote ?? finding.code ?? ""} startLine={finding.start_line} path={finding.file_path} className="mt-2" />}
       {finding.suggestion && <p className="mt-2 max-w-prose text-xs text-ash-300"><span className="font-semibold text-ash-100">Suggestion:</span> <CitedText text={finding.suggestion} onEvidence={onEvidence} knownIds={known} /></p>}
       {finding.source === "llm_review" && (
         <p className="mt-2 flex flex-wrap gap-x-3 text-2xs text-ash-500">
-          <span className={finding.quote_verified ? "text-temper" : "text-crack"}>{finding.quote_verified ? "quote found at cited lines" : "quote not found at cited lines"}</span>
+          <span className={finding.quote_verified ? "text-sea" : "text-crack"}>{finding.quote_verified ? "quote found at cited lines" : "quote not found at cited lines"}</span>
           <span className={temperText[verdictTemper(finding.verdict)]}>{verdictLabel(finding.verdict)}</span>
           {finding.downgraded_reason && <span className="text-straw">moved to potential: {finding.downgraded_reason}</span>}
         </p>
@@ -282,27 +282,23 @@ export function InvestigationResultView({
   investigation,
   onEvidence,
   sandboxNote,
+  fresh = false,
 }: {
   investigation: Investigation | null;
   onEvidence: Open;
+  /** This run finished while it was being watched: its parts arrive in reading order, once. */
+  fresh?: boolean;
   sandboxNote?: ReactNode;
 }) {
   if (!investigation) return <Skeleton className="h-40" />;
   const result = investigation.result;
   if (investigation.status === "running" || !result) {
     if (investigation.status === "failed") return <ErrorBanner title="Investigation failed" message={investigation.error ?? "Unknown error"} />;
-    return (
-      <div className="space-y-3">
-        <p className="text-[13px] text-forge">Investigating — follow each step in the activity panel.</p>
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-4 w-1/2" />
-      </div>
-    );
+    return <p className="text-[13px] text-ash-300">The answer appears here once every claim has been checked.</p>;
   }
   const known = new Set(result.evidence.map((e) => e.id));
   return (
-    <div>
+    <div className={fresh ? "arrive" : undefined}>
       {result.status === "failed" && <div className="mb-4"><ErrorBanner title="The investigation could not finish" message={result.error ?? investigation.error ?? "Unknown error"} /></div>}
       {result.status === "completed" && <ConfidenceLine result={result} metrics={investigation.metrics ?? {}} />}
       {result.warnings?.map((w, i) => <div key={i} className="mt-3"><Notice tone="caution">{w}</Notice></div>)}
@@ -326,7 +322,7 @@ export function InvestigationResultView({
           <ClaimsList claims={result.claims ?? []} onEvidence={onEvidence} known={known} />
           <VerificationIssues result={result} />
           {result.verification && !result.verification.issues.length && (
-            <p className="mt-4 flex items-center gap-1.5 text-xs text-temper"><CircleCheck className="size-3.5" aria-hidden />All deterministic checks passed (citations, paths, line ranges{result.task_type === "debug" ? ", edits" : ""}).</p>
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-sea"><CircleCheck className="size-3.5" aria-hidden />All deterministic checks passed (citations, paths, line ranges{result.task_type === "debug" ? ", edits" : ""}).</p>
           )}
         </div>
       )}

@@ -1,4 +1,5 @@
 import { ClockArrowLeft } from "lucide-react";
+import { TABS } from "../components/RepoHeader";
 import { EmptyState, ErrorBanner, Skeleton, StateDot, temperText } from "../components/ui";
 import { usePolling } from "../hooks/usePolling";
 import { confidenceTemper, number, relativeTime, runTemper, taskLabel } from "../lib/format";
@@ -7,6 +8,10 @@ import type { Investigation } from "../types/api";
 
 export function HistoryView({ repoId, onOpen }: { repoId: string; onOpen: (inv: Investigation) => void }) {
   const history = usePolling(() => api.listInvestigations(repoId), 5000, [repoId]);
+  const open = (inv: Investigation, row: HTMLElement) => {
+    row.querySelector("[data-title]")?.classList.add("run-title");
+    onOpen(inv);
+  };
   return (
     <div className="px-6 py-6">
       <h2 className="mb-1 text-[15px] font-semibold text-ash-50">Investigation history</h2>
@@ -31,17 +36,20 @@ export function HistoryView({ repoId, onOpen }: { repoId: string; onOpen: (inv: 
               </tr>
             </thead>
             <tbody>
-              {history.data.map((inv) => (
-                <tr key={inv.id} className="cursor-pointer border-b border-seam transition-colors duration-150 hover:bg-iron-850" onClick={() => onOpen(inv)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && onOpen(inv)}>
+              {history.data.map((inv) => {
+                const TaskIcon = TABS.find((t) => t.id === (inv.task_type === "testgen" ? "tests" : inv.task_type))?.icon;
+                return (
+                <tr key={inv.id} className="cursor-pointer border-b border-seam transition-colors duration-150 hover:bg-iron-850" onClick={(e) => open(inv, e.currentTarget)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && open(inv, e.currentTarget)}>
                   <td className="py-2 pr-3 whitespace-nowrap text-ash-500">{relativeTime(inv.created_at)}</td>
-                  <td className="pr-3 text-ash-300">{taskLabel[inv.task_type]}</td>
-                  <td className="max-w-[28rem] truncate pr-3 text-ash-100" title={inv.title}>{inv.title}</td>
+                  <td className="pr-3 text-ash-300"><span className="flex items-center gap-1.5">{TaskIcon && <TaskIcon className="size-3.5 text-ash-500" aria-hidden />}{taskLabel[inv.task_type]}</span></td>
+                  <td className="max-w-[28rem] truncate pr-3 text-ash-100" title={inv.title}><span data-title>{inv.title}</span></td>
                   <td className="pr-3"><span className="flex items-center gap-1.5"><StateDot state={runTemper(inv.status)} /><span className={temperText[runTemper(inv.status)]}>{inv.status}</span></span></td>
                   <td className={`pr-3 ${temperText[confidenceTemper(inv.confidence)]}`}>{inv.confidence ?? "—"}</td>
                   <td className="pr-3 text-right font-mono text-ash-300">{inv.metrics?.research_rounds ?? "—"}</td>
                   <td className="text-right font-mono text-ash-300">{number(inv.metrics?.total_tokens)}</td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

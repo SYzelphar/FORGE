@@ -53,6 +53,13 @@ export interface TreeNode {
   parse_error?: string | null;
 }
 
+/** Files and the resolved imports/calls between them; `total_files` exceeds nodes.length when capped. */
+export interface RepoGraph {
+  nodes: { path: string; language: string; lines: number; symbols: number; used_by: number; uses: number }[];
+  edges: { source: string; target: string; imports: number; calls: number }[];
+  total_files: number;
+}
+
 export interface SymbolInfo {
   id: number;
   name: string;

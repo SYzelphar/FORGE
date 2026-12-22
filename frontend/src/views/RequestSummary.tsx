@@ -45,7 +45,7 @@ export const RequestSummary = forwardRef<HTMLHeadingElement, { investigation: In
             <span className="mt-[3px] text-ash-500">{ICON[investigation.task_type]}</span>
             <div className="min-w-0 flex-1">
               {/* tabIndex -1: focus lands here when a run is opened from History */}
-              <h2 ref={headingRef} tabIndex={-1} className="max-w-prose text-[15px] font-semibold break-words whitespace-pre-line text-ash-50">
+              <h2 ref={headingRef} tabIndex={-1} className="run-title w-fit max-w-prose text-[15px] font-semibold break-words whitespace-pre-line text-ash-50">
                 {headline}
               </h2>
               <p className="mt-0.5 text-xs text-ash-500">
@@ -86,7 +86,7 @@ export function LastRunLink({ investigation, onOpen }: { investigation: Investig
   return (
     <p className="flex min-w-0 items-baseline gap-2 text-xs text-ash-500">
       <span className="shrink-0">Last run, {relativeTime(investigation.created_at)}:</span>
-      <button type="button" onClick={onOpen} className="min-w-0 truncate text-left text-steel underline-offset-3 hover:text-ash-50 hover:underline" title={headline}>
+      <button type="button" onClick={(e) => { e.currentTarget.classList.add("run-title"); onOpen(); }} className="min-w-0 truncate text-left text-steel underline-offset-3 hover:text-ash-50 hover:underline" title={headline}>
         {headline}
       </button>
     </p>

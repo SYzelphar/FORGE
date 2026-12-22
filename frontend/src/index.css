@@ -1,32 +1,48 @@
 @import "tailwindcss";
 
-/* FORGE tokens. Ground: blue-black forged iron. State colours follow the steel-tempering scale:
-   forge orange = being worked right now; straw -> bronze -> violet -> temper blue = cooling into verified;
-   crack red = failed. Colour is only ever used for state, selection and data, never decoration. */
+/* FORGE tokens. Ground: blue-black forged iron. Colour answers one of three questions, never decorates:
+   - how is it going (dots, icons, words): the steel-tempering scale, forge orange while it is worked, then
+     straw and violet, to sea green when it is done; crack red when it failed;
+   - what kind of file is it (squares and citations): code, test, doc, config;
+   - what can I press or have I picked: temper blue. */
 @theme {
-  --color-iron-950: #0a0d12;
-  --color-iron-900: #0e1218;
-  --color-iron-850: #131821;
-  --color-iron-800: #19202b;
-  --color-iron-750: #1f2734;
-  --color-iron-700: #283242;
-  --color-seam: #222b38;
-  --color-seam-strong: #313c4e;
+  --color-iron-950: #090d14;
+  --color-iron-900: #0d121b;
+  --color-iron-850: #121a27;
+  --color-iron-800: #182234;
+  --color-iron-750: #1f2b40;
+  --color-iron-700: #293751;
+  --color-seam: #212d40;
+  --color-seam-strong: #33435c;
 
   --color-ash-50: #f1f4f8;
   --color-ash-100: #e2e8f0;
   --color-ash-300: #b3bfcd;
-  --color-ash-500: #8592a5;
+  --color-ash-500: #8a98ad;
 
   --color-forge: #ff7a2f;
   --color-forge-hot: #ffb347;
-  --color-straw: #d4b35f;
+  --color-straw: #dcbc66;
   --color-bronze: #c58f58;
-  --color-violet: #a088db;
-  --color-temper: #6399e8;
+  --color-violet: #a78fe2;
+  --color-temper: #6a9ff0;
   --color-steel: #a6c1df;
-  --color-crack: #f0645a;
-  --color-diff-add: #6fbf86;
+  --color-sea: #62bf8f;
+  --color-crack: #f26d63;
+
+  /* Kinds of file. Every pair stays apart on iron-900, colour-blind vision included. */
+  --color-file-code: #5b93ea;
+  --color-file-test: #dd6f9f;
+  --color-file-doc: #c48f2a;
+  --color-file-config: #7f8ea4;
+
+  /* Syntax, on iron-950. */
+  --color-code-keyword: #b79cf2;
+  --color-code-string: #93cba6;
+  --color-code-number: #dcbc66;
+  --color-code-type: #7fcbd6;
+  --color-code-name: #8fbcf7;
+  --color-code-decorator: #dda27a;
 
   --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, "Liberation Mono", monospace;
@@ -83,14 +99,15 @@
 }
 
 /* The heat line's cooling motion: a just-finished station cools from forge heat through the temper
-   colours to its resting temper blue. This is the workspace's one authored motion moment. */
+   colours to its resting sea green. This is the workspace's one authored motion moment. */
 @keyframes forge-cool {
   0% { background-color: var(--color-forge-hot); border-color: var(--color-forge-hot); }
   20% { background-color: var(--color-forge); border-color: var(--color-forge); }
   45% { background-color: var(--color-straw); border-color: var(--color-straw); }
   65% { background-color: var(--color-bronze); border-color: var(--color-bronze); }
-  82% { background-color: var(--color-violet); border-color: var(--color-violet); }
-  100% { background-color: var(--color-temper); border-color: var(--color-temper); }
+  80% { background-color: var(--color-violet); border-color: var(--color-violet); }
+  90% { background-color: var(--color-temper); border-color: var(--color-temper); }
+  100% { background-color: var(--color-sea); border-color: var(--color-sea); }
 }
 @keyframes forge-heat {
   0%, 100% { background-color: var(--color-forge); transform: scale(1); }
@@ -128,10 +145,61 @@
 .prose-forge ul { list-style: disc; }
 .prose-forge ol { list-style: decimal; }
 .prose-forge li { margin: 0.2rem 0; }
-.prose-forge code { font-size: 0.8125rem; background: var(--color-iron-800); padding: 0.05rem 0.3rem; border-radius: 3px; color: var(--color-steel); }
+.prose-forge code { overflow-wrap: anywhere; font-size: 0.8125rem; background: var(--color-iron-800); padding: 0.05rem 0.3rem; border-radius: 3px; color: var(--color-steel); }
 .prose-forge pre { background: var(--color-iron-950); border: 1px solid var(--color-seam); border-radius: 6px; padding: 0.75rem; overflow-x: auto; margin: 0 0 0.75rem; }
-.prose-forge pre code { background: none; padding: 0; color: var(--color-ash-100); }
+.prose-forge pre code { overflow-wrap: normal; background: none; padding: 0; color: var(--color-ash-100); }
 .prose-forge table { border-collapse: collapse; margin: 0 0 0.75rem; font-size: 0.8125rem; }
 .prose-forge th, .prose-forge td { border: 1px solid var(--color-seam); padding: 0.3rem 0.5rem; text-align: left; }
 .prose-forge a { color: var(--color-steel); }
 .prose-forge strong { color: var(--color-ash-50); }
+
+/* --- Motion. One idea: things travel or settle, they never bounce. Everything below is feedback or
+   continuity between two states, and all of it stands still under prefers-reduced-motion. */
+:root { --settle: cubic-bezier(0.16, 1, 0.3, 1); }
+
+/* A fold opens to its content's own height. */
+.fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 420ms var(--settle); }
+.fold-open { grid-template-rows: 1fr; }
+
+@keyframes unfold { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.unfold { animation: unfold 260ms var(--settle); }
+
+@keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
+.step-in { animation: step-in 220ms var(--settle); }
+
+/* A run that finishes while you watch hands over its parts in reading order. */
+.arrive > *, .arrive > :last-child > * { animation: step-in 480ms var(--settle) backwards; }
+.arrive > :nth-child(2), .arrive > :last-child > :nth-child(1) { animation-delay: 90ms; }
+.arrive > :last-child > :nth-child(2) { animation-delay: 170ms; }
+.arrive > :last-child > :nth-child(n + 3) { animation-delay: 250ms; }
+
+@keyframes peek { from { opacity: 0; transform: scale(0.97); } }
+.peek { animation: peek 130ms var(--settle); }
+
+.palette::backdrop { background: color-mix(in oklab, var(--color-iron-950) 72%, transparent); animation: fade 140ms ease-out; }
+.palette[open] { animation: palette-in 180ms var(--settle); }
+@keyframes palette-in { from { opacity: 0; transform: translateY(-8px) scale(0.985); } }
+@keyframes fade { from { opacity: 0; } }
+
+@keyframes mark-heat { 0%, 60%, 100% { opacity: 1; } 25% { opacity: 0.3; } }
+.mark-working rect { animation: mark-heat 1.5s ease-in-out infinite; }
+
+/* Screens cross-fade quickly; the tab line and an opened run's title travel. */
+.tab-line { view-transition-name: tab-line; }
+.run-title { view-transition-name: run-title; }
+::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: var(--settle); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 150ms; }
+
+/* The replay scrubber: a bar tempered up to the step being shown. */
+.scrubber { appearance: none; height: 20px; background: none; cursor: pointer; }
+.scrubber::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--color-steel) var(--at), var(--color-iron-700) var(--at)); }
+.scrubber::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--color-steel) var(--at), var(--color-iron-700) var(--at)); }
+.scrubber::-webkit-slider-thumb { appearance: none; width: 12px; height: 16px; margin-top: -6px; border-radius: 3px; background: var(--color-ash-50); transition: transform 120ms ease-out; }
+.scrubber::-moz-range-thumb { width: 12px; height: 16px; border: 0; border-radius: 3px; background: var(--color-ash-50); }
+.scrubber:active::-webkit-slider-thumb { transform: scale(1.15); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fold { transition: none; }
+  .unfold, .step-in, .arrive > *, .arrive > :last-child > *, .peek, .palette[open], .palette::backdrop, .mark-working rect { animation: none; }
+  .mark-working { opacity: 0.6; }
+}
