@@ -10,11 +10,14 @@ are kept but marked external.
 from __future__ import annotations
 
 import re
+import textwrap
 from dataclasses import asdict, dataclass
 
 _PY_FRAME_RE = re.compile(r'File "(?P<file>[^"]+)", line (?P<line>\d+)(?:, in (?P<func>[^\s]+))?')
 _JS_FRAME_RE = re.compile(r"at (?:(?P<func>[^\s(]+) )?\(?(?P<file>(?:[A-Za-z]:)?[^():\s]+):(?P<line>\d+):(?P<col>\d+)\)?")
 _EXCEPTION_RE = re.compile(r"^(?P<type>[A-Za-z_][\w.]*(?:Error|Exception|Warning|Exit|Interrupt|Fault))(?::\s*(?P<msg>.*))?$")
+# Where a traceback says the exception is, its name needs no "Error" suffix: requests raises InvalidHeader.
+_NAMED_EXCEPTION_RE = re.compile(r"^(?P<type>[A-Za-z_][\w.]*)(?::\s*(?P<msg>.*))?$")
 _QUOTED_RE = re.compile(r"['\"`]([A-Za-z_][A-Za-z0-9_.]{1,80})['\"`]")
 _EXTERNAL_MARKERS = ("site-packages", "dist-packages", "node_modules", "/lib/python", "\\lib\\python", "<frozen", "internal/")
 
@@ -53,6 +56,16 @@ def map_to_repo_path(raw_path: str, repo_paths: set[str]) -> str | None:
     return None
 
 
+def _traceback_exception(text: str) -> re.Match[str] | None:
+    """The exception of the last Python traceback: the first unindented line after its frames."""
+    lines = textwrap.dedent(text).splitlines()
+    starts = [i for i, line in enumerate(lines) if line.startswith("Traceback (most recent call last)")]
+    if not starts:
+        return None
+    end = next((line for line in lines[starts[-1] + 1 :] if line.strip() and not line[0].isspace()), "")
+    return _NAMED_EXCEPTION_RE.match(end.rstrip())
+
+
 def extract_error_signals(text: str, repo_paths: set[str]) -> ErrorSignals:
     frames: list[Frame] = []
     for match in _PY_FRAME_RE.finditer(text):
@@ -68,12 +81,10 @@ def extract_error_signals(text: str, repo_paths: set[str]) -> ErrorSignals:
                   any(m in raw for m in _EXTERNAL_MARKERS))
         )
 
-    exception_type = exception_message = None
-    for line in reversed([ln.strip() for ln in text.splitlines() if ln.strip()]):
-        match = _EXCEPTION_RE.match(line)
-        if match:
-            exception_type, exception_message = match.group("type"), (match.group("msg") or "").strip() or None
-            break
+    lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
+    named = _traceback_exception(text) or next(filter(None, map(_EXCEPTION_RE.match, reversed(lines))), None)
+    exception_type = named.group("type") if named else None
+    exception_message = ((named.group("msg") or "").strip() or None) if named else None
 
     identifiers: list[str] = []
     for source in (exception_message or "", text[:2000]):

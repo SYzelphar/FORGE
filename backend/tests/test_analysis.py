@@ -35,6 +35,22 @@ def test_python_traceback_signals() -> None:
     assert "apply_discount" in signals.identifiers
 
 
+def test_traceback_exception_needs_no_error_suffix() -> None:
+    trace = (
+        "KeyError: 'accept'\n\nDuring handling of the above exception, another exception occurred:\n\n"
+        "Traceback (most recent call last):\n"
+        '  File "/app/src/requests/utils.py", line 1051, in _validate_header_part\n'
+        "    raise InvalidHeader(\n        ^^^^^\n"
+        "requests.exceptions.InvalidHeader: Header part (None) must be of type str\nSecond line of the message\n"
+    )
+    for text in (trace, trace.replace("\n", "\r\n"), "\n".join("    " + line for line in trace.splitlines())):
+        signals = extract_error_signals(text, {"src/requests/utils.py"})
+        assert signals.exception_type == "requests.exceptions.InvalidHeader"
+        assert signals.exception_message == "Header part (None) must be of type str"
+    cut_off = extract_error_signals('Traceback (most recent call last):\n  File "/app/a.py", line 1, in f\n    g()\n', {"a.py"})
+    assert cut_off.exception_type is None and cut_off.exception_message is None
+
+
 def test_js_stack_signals() -> None:
     trace = "TypeError: x is undefined\n    at render (C:\\proj\\web\\client.ts:17:12)\n    at main (/app/web/utils.js:3:5)"
     signals = extract_error_signals(trace, {"web/client.ts", "web/utils.js"})
