@@ -11,7 +11,7 @@ only inside a Docker sandbox and only when you approve.
 
 * **Try it on Windows:** download the installer from [Releases](https://github.com/SYzelphar/FORGE/releases/latest) (180 MB) and follow the
   [user guide](docs/FORGE_User_Guide.pdf).
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (29 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (31 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## What it looks like

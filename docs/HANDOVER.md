@@ -1,5 +1,11 @@
 # Handover
 
+## 2026-12-22
+- **Done:** interactive UI (ADR-030): code map on Overview, live runs and replays on the same map, Ctrl+K palette, citation previews, arrow-key and Alt+1..7 tabs, view transitions. New endpoint `/graph` with tests. No new dependencies.
+- **Also done:** colour system (ADR-031): one colour per kind of file, sea green for done, syntax colour in code.
+- **Not yet:** README screenshots, the user guide and the published v0.1.0 installer still show the previous UI. The desktop backend must be refrozen, because the map needs the new endpoint.
+- **Next:** those three as v0.2.0; URL routes and a Stop button for running investigations.
+
 ## 2026-12-12 (release)
 - **Done:** FORGE v0.1.0 published on GitHub Releases (tag at `54413f8`). Asset `FORGE.Setup.0.1.0.exe` (GitHub turns spaces into dots), 180 MB; GitHub's sha256 digest `f4119599…bf6ce1` matches the locally tested build. README links the latest release (top and desktop section); the guide's first step names the downloaded file.
 - **Next:** code signing would remove the SmartScreen warning; a new version means a new tag and release (no auto-update).

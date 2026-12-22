@@ -802,3 +802,68 @@ Verified on the packaged app by a script driving it over the DevTools protocol, 
 
 **Revisit if.** FORGE gets real users (sign the installer; auto-update), or the installer size matters more
 than one shared UI (then consider a native webview shell).
+
+---
+
+## ADR-030: The code map is drawn from the index and the event log, with no graph library
+
+**Date.** 2026-12-22
+
+**Context.** The UI was clear but static: Overview led with indexing figures, and a running investigation
+showed placeholder lines for up to several minutes. FORGE already stores the two things that would make it
+worth watching: the resolved import/call graph, and every file location each tool returned, with times.
+
+**Options.**
+1. Add motion and effects to the existing screens. Cheap, but it decorates without explaining anything.
+2. A graph library (`react-force-graph`, `d3-force`, Cytoscape). Quick to start, but it adds a dependency,
+   layouts differ on every load, and folders, state colours and label placement would still be ours to write.
+3. A small canvas map of our own, fed by one new endpoint.
+
+**Choice.** Option 3. `GET /api/repositories/{id}/graph` aggregates resolved imports and calls to
+file-to-file edges. `graphLayout.ts` places files (deterministic, no randomness) and `CodeMap.tsx` draws them.
+Overview, live runs and replays use the same component; `trace.ts` turns stored events into file states.
+
+**Why.** Every mark on the map is a stored fact, which keeps the product's rule that nothing shown is
+invented. The same picture every time lets people remember where things are.
+
+**Trade-offs.**
+* Layout, hit testing and labels are our code to maintain (about 800 lines).
+* Capped at 400 files, keeping the most connected; the UI says when files are left out.
+* Edges are only as complete as resolution: dynamic imports and unresolved calls do not appear.
+* A replay runs at a fixed pace per step, not in real time; it shows the real elapsed time beside each step.
+
+**Revisit if.** Repositories over 400 files become the normal case (then show folders first and expand), or
+the map needs to be edited rather than read.
+
+---
+
+## ADR-031: Colour names the kind of file and the state of work, and nothing else
+
+**Date.** 2026-12-22
+
+**Context.** The interface used one blue for "indexed", "completed", "cited", links and buttons, and the code
+map was grey at rest. Things that differ looked the same.
+
+**Options.**
+1. Give every category a hue: folders, the four tasks, languages, evidence sources.
+2. Two small vocabularies: kind of file (code, test, doc, config) and state of work.
+3. A lighter or brighter theme on the same structure.
+
+**Choice.** Option 2. Kinds of file have one colour each on the map, in lists, on evidence and on citations.
+State keeps the tempering scale, which now ends in sea green so "done" no longer looks like "clickable". Code
+gets syntax colour from a small tokenizer of our own (`highlight.ts`), so there is no new dependency.
+
+**Why.** Kind of file already drives ranking (ADR on code-first retrieval), so showing it tells the reader what
+an answer rests on. The hues were tested, not picked by eye: code, test and doc pass the contrast and
+colour-blindness checks in every pair. Four task hues did not (blue and cyan, and violet and rose, come out too
+close), so tasks stay as icon and label.
+
+**Trade-offs.**
+* The file rules exist twice, in Python and TypeScript. They were compared on all 193 indexed files of three
+  repositories with no mismatch, but nothing enforces it in CI.
+* The tokenizer is not a parser: it covers Python and C-like languages, and may miscolour unusual syntax. It
+  never changes the text.
+* On the map, kind colours disappear while a run is shown, so the reader loses them for that time.
+
+**Revisit if.** A fifth kind of file matters, or a language people use reads badly (then take a grammar-based
+highlighter as a dependency).
