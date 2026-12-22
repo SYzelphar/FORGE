@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 from app.agents.tasks.base import JudgeOutput, PlanOutput
 from app.llm.client import set_llm_client_for_testing
 from app.main import app
+from app.services import repository_service
 from tests.fakes import ScriptedLLM, evidence_ids_for
 
 SAMPLE = Path(__file__).parent / "fixtures" / "sample_repo"
@@ -64,6 +65,27 @@ def test_upload_indexes_repository(client: TestClient, uploaded_repo: dict[str, 
     assert uploaded_repo["name"] == "shop" and uploaded_repo["stats"]["files_indexed"] == 9
     assert uploaded_repo["stats"]["acquisition"]["stripped_prefix"] == "shop-main"
     assert any(r["id"] == uploaded_repo["id"] for r in client.get("/api/repositories").json())
+
+
+def test_graph_links_files_by_resolved_imports_and_calls(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    graph = client.get(f"/api/repositories/{uploaded_repo['id']}/graph").json()
+    nodes = {n["path"]: n for n in graph["nodes"]}
+    assert graph["total_files"] == len(nodes)
+    edge = next(e for e in graph["edges"] if (e["source"], e["target"]) == ("shopapp/api.py", "shopapp/cart.py"))
+    assert edge["imports"] >= 1 and edge["calls"] >= 1
+    assert all(e["source"] != e["target"] and e["source"] in nodes and e["target"] in nodes for e in graph["edges"])
+    assert nodes["shopapp/cart.py"]["used_by"] == sum(e["target"] == "shopapp/cart.py" for e in graph["edges"])
+    assert client.get("/api/repositories/repo_missing/graph").status_code == 404
+
+
+def test_graph_over_the_cap_keeps_the_most_connected_files(uploaded_repo: dict[str, Any]) -> None:
+    full = repository_service.get_graph(uploaded_repo["id"])
+    capped = repository_service.get_graph(uploaded_repo["id"], max_files=2)
+    degree = {n["path"]: n["used_by"] + n["uses"] for n in full["nodes"]}
+    kept = {n["path"] for n in capped["nodes"]}
+    assert len(kept) == 2 and capped["total_files"] == full["total_files"]
+    assert min(degree[p] for p in kept) >= max(d for p, d in degree.items() if p not in kept)
+    assert all(e["source"] in kept and e["target"] in kept for e in capped["edges"])
 
 
 def test_tree_file_and_symbols(client: TestClient, uploaded_repo: dict[str, Any]) -> None:

@@ -302,6 +302,27 @@ def get_importers_of_file(conn: sqlite3.Connection, file_id: int) -> list[dict[s
     return [dict(r) for r in rows]
 
 
+def file_edges(conn: sqlite3.Connection, repo_id: str) -> list[dict[str, Any]]:
+    """File-to-file dependencies: how often `source` imports or calls into `target`.
+
+    Only links the indexer resolved to a file of this repository count; self-references are left out.
+    """
+    rows = conn.execute(
+        """SELECT source, target, SUM(imports) AS imports, SUM(calls) AS calls FROM (
+               SELECT f.path AS source, t.path AS target, 1 AS imports, 0 AS calls
+               FROM imports i JOIN files f ON f.id = i.file_id JOIN files t ON t.id = i.resolved_file_id
+               WHERE i.repo_id = ? AND f.id != t.id
+               UNION ALL
+               SELECT f.path, t.path, 0, 1
+               FROM calls c JOIN files f ON f.id = c.file_id
+               JOIN symbols s ON s.id = c.resolved_symbol_id JOIN files t ON t.id = s.file_id
+               WHERE c.repo_id = ? AND f.id != t.id)
+           GROUP BY source, target ORDER BY source, target""",
+        (repo_id, repo_id),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def count_rows(conn: sqlite3.Connection, repo_id: str) -> dict[str, int]:
     counts = {}
     for table in ("files", "symbols", "chunks", "imports", "calls"):

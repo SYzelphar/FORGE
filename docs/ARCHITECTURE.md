@@ -120,6 +120,7 @@ claims to judge, deterministic checks and result sections.
 | GET / DELETE | `/api/repositories`, `/api/repositories/{id}` | List, details (status, progress, stats), delete |
 | POST | `/api/repositories/{id}/reindex` | Re-run the pipeline on the stored snapshot |
 | GET | `/api/repositories/{id}/tree`, `/file?path=`, `/symbols?q=` | Structure, file content with symbols and imports, symbol search |
+| GET | `/api/repositories/{id}/graph` | Files with the resolved imports and calls between them, for the code map (at most 400 files, the most connected first) |
 | POST | `/api/repositories/{id}/search` | Retrieval in any mode, with per-stage scores and timings |
 | POST / GET | `/api/repositories/{id}/investigations` | Start ask / debug / review / testgen; history |
 | GET | `/api/investigations/{id}`, `/events` | Result + events; SSE stream |

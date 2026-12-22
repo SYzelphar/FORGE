@@ -131,6 +131,37 @@ def get_tree(repo_id: str) -> dict[str, Any]:
     return finalize(root)
 
 
+MAX_GRAPH_FILES = 400  # the map stays readable and light to draw; larger repositories keep their hubs
+
+
+def get_graph(repo_id: str, max_files: int = MAX_GRAPH_FILES) -> dict[str, Any]:
+    """The repository as a graph of files and the resolved imports and calls between them.
+
+    Over `max_files`, the most connected files are kept (then those with most symbols, then lines), and
+    `total_files` tells the UI how many were left out.
+    """
+    get_repository_or_404(repo_id)
+    with transaction() as conn:
+        files = store.list_files(conn, repo_id)
+        edges = store.file_edges(conn, repo_id)
+    used_by: dict[str, int] = {}
+    uses: dict[str, int] = {}
+    for edge in edges:
+        uses[edge["source"]] = uses.get(edge["source"], 0) + 1
+        used_by[edge["target"]] = used_by.get(edge["target"], 0) + 1
+    nodes = [
+        {"path": f["path"], "language": f["language"], "lines": f["line_count"], "symbols": f["symbol_count"],
+         "used_by": used_by.get(f["path"], 0), "uses": uses.get(f["path"], 0)}
+        for f in files
+    ]
+    if len(nodes) > max_files:
+        nodes.sort(key=lambda n: (-(n["used_by"] + n["uses"]), -n["symbols"], -n["lines"], n["path"]))
+        nodes = sorted(nodes[:max_files], key=lambda n: n["path"])
+        kept = {n["path"] for n in nodes}
+        edges = [e for e in edges if e["source"] in kept and e["target"] in kept]
+    return {"nodes": nodes, "edges": edges, "total_files": len(files)}
+
+
 def get_file(repo_id: str, path: str) -> dict[str, Any]:
     get_repository_or_404(repo_id)
     path = normalize_relative_path(path)

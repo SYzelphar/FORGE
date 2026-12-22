@@ -95,6 +95,11 @@ def repository_tree(repo_id: str) -> dict:
     return repository_service.get_tree(repo_id)
 
 
+@router.get("/repositories/{repo_id}/graph")
+def repository_graph(repo_id: str) -> dict:
+    return repository_service.get_graph(repo_id)
+
+
 @router.get("/repositories/{repo_id}/file")
 def repository_file(repo_id: str, path: str = Query(min_length=1, max_length=500)) -> dict:
     return repository_service.get_file(repo_id, path)
