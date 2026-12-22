@@ -7,6 +7,7 @@ the workflow is a typed, checked object, never free text that we parse with rege
 
 Reliability:
 * transient API errors (429 rate limit, 5xx) are retried with exponential backoff;
+* after a timeout the retry asks for low thinking, because the same request tends to hang the same way;
 * if the model returns JSON that does not match the schema, the call is retried once with the
   validation error appended to the prompt;
 * every call's token usage and latency is recorded in a `UsageTracker` for metrics and cost estimates.
@@ -18,6 +19,7 @@ import logging
 import re
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from typing import Protocol, TypeVar
 
@@ -31,6 +33,7 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 RETRYABLE_STATUS = frozenset({408, 429, 500, 502, 503, 504})
+TIMEOUT_STATUS = frozenset({408, 504})
 MAX_WAIT_SECONDS = 60  # if the server asks us to wait longer than this, fail fast instead of retrying
 
 _RETRY_DELAY_RE = re.compile(r"retryDelay['\"]?\s*:\s*['\"](\d+(?:\.\d+)?)s")
@@ -75,7 +78,13 @@ class UsageTracker:
     """Thread-safe accumulator of LLM calls for one investigation."""
 
     calls: list[CallRecord] = field(default_factory=list)
+    # Told (step, message) before each retry: a call can wait minutes, and the user should see why.
+    on_retry: Callable[[str, str], None] | None = field(default=None, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+
+    def retrying(self, step: str, message: str) -> None:
+        if self.on_retry is not None:
+            self.on_retry(step, message)
 
     def record(self, record: CallRecord) -> None:
         with self._lock:
@@ -102,6 +111,19 @@ class UsageTracker:
         return result
 
 
+def _retry_message(http_status: int | None, next_attempt: int, max_attempts: int, *, less_thinking: bool = False) -> str:
+    """What the user is told about a retry. Never the raw error, which can quote the request."""
+    if http_status == 429:
+        reason = "Gemini is limiting requests"
+    elif http_status in (None, 408, 504):
+        reason = "Gemini did not answer in time"
+    else:
+        reason = "Gemini had a temporary problem"
+    code = f" (HTTP {http_status})" if http_status else ""
+    how = " with less thinking" if less_thinking else ""
+    return f"{reason}{code}; trying again{how}, attempt {next_attempt} of {max_attempts}"
+
+
 class LLMClient(Protocol):
     model_name: str
 
@@ -118,6 +140,15 @@ class GeminiClient:
         self._temperature = temperature
         self._max_retries = max(1, max_retries)
         self._client = genai.Client(api_key=api_key, http_options=types.HttpOptions(timeout=timeout_seconds * 1000))
+
+    def _think_less(self, config) -> bool:  # noqa: ANN001 (an SDK type, imported lazily)
+        """Lower the thinking level for the next attempt; False if this model has no such setting."""
+        # WHY: Gemini 3 can stay in its hidden thinking until the deadline and send nothing. Measured on one
+        # draft: no output in 120 s, twice; with low thinking the same request finished in 10 s.
+        if not self.model_name.startswith("gemini-3"):
+            return False  # older models reject thinking_level with HTTP 400
+        config.thinking_config = self._types.ThinkingConfig(thinking_level=self._types.ThinkingLevel.LOW)
+        return True
 
     def generate_structured(self, *, system: str, prompt: str, schema: type[T], step: str, usage: UsageTracker) -> T:
         from google.genai import errors
@@ -156,11 +187,16 @@ class GeminiClient:
                         kind = FAILURE_UNAVAILABLE if exc.code in RETRYABLE_STATUS else FAILURE_API
                         raise LLMError(f"Gemini API error during {step} (HTTP {exc.code}): {exc}",
                                        details={"http_status": exc.code, "failure_kind": kind}) from exc
+                    less = exc.code in TIMEOUT_STATUS and self._think_less(config)
+                    usage.retrying(step, _retry_message(exc.code, attempts + 1, self._max_retries, less_thinking=less))
                     time.sleep(min(30.0, 2.0 * 2**attempt))
                 except Exception as exc:  # network errors, timeouts
+                    logger.warning("Gemini %s got no answer (attempt %s): %s: %s", step, attempts, type(exc).__name__, exc)
                     if attempt >= self._max_retries - 1:
                         raise LLMError(f"Gemini request failed during {step}: {type(exc).__name__}: {exc}",
                                        details={"failure_kind": FAILURE_UNAVAILABLE}) from exc
+                    less = "timeout" in type(exc).__name__.lower() and self._think_less(config)
+                    usage.retrying(step, _retry_message(None, attempts + 1, self._max_retries, less_thinking=less))
                     time.sleep(min(30.0, 2.0 * 2**attempt))
             assert response is not None
             latency = (time.perf_counter() - started) * 1000

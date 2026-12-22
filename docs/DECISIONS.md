@@ -289,6 +289,15 @@ failure. Single-attempt availability probes: `gemini-3.7-flash` 3/3, `gemini-3.5
 exponential backoff instead of 3. The model stays a one-line setting (`FORGE_GEMINI_MODEL`). On the first
 successful live investigation, about 223 of 241 s of wall time was Gemini API latency.
 
+**Update (2026-12-23, timeouts).** One debug draft timed out every time it was sent: Gemini returned HTTP 504
+after 120 s, and a streamed copy of the same request produced no output at all in 120 s. With
+`thinking_level` low, the same request started answering after about 5 s and finished in 10 s. So after a
+timeout the retry now asks for low thinking, instead of repeating a request that hangs. First attempts are
+unchanged, and so are retries after other errors and models before Gemini 3, which reject the setting. Each
+retry is also shown in the activity list. *Rejected:* low thinking for every call, because every published
+result was measured with the default and the effect on answer quality is unmeasured; a shorter timeout,
+because slow calls that do finish would be cut off. *Limit:* found and checked on one request.
+
 ---
 
 ## ADR-012 — Verification: deterministic checks first, LLM judge second

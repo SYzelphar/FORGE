@@ -66,7 +66,8 @@ def start_investigation(repo_id: str, request: dict[str, Any]) -> dict[str, Any]
 def run_investigation(inv_id: str, repo_id: str, repo_name: str, request: dict[str, Any]) -> None:
     settings = get_settings()
     events = DatabaseEventSink(inv_id)
-    usage = UsageTracker()
+    # A step is named after its node ("drafter.round1"), so the retry shows under the step that is waiting.
+    usage = UsageTracker(on_retry=lambda step, message: events.emit(step.split(".")[0], "warning", message))
     started = time.perf_counter()
     status, result, error = "failed", None, None
     try:

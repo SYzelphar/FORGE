@@ -23,12 +23,12 @@ def _quota_error(delay: str) -> errors.APIError:
     return errors.APIError(429, body)
 
 
-def _client(outcomes: list) -> tuple[GeminiClient, list]:
-    gemini = GeminiClient(api_key="offline-test", model_name="gemini-test", temperature=0, timeout_seconds=5, max_retries=5)
+def _client(outcomes: list, model: str = "gemini-test") -> tuple[GeminiClient, list]:
+    gemini = GeminiClient(api_key="offline-test", model_name=model, temperature=0, timeout_seconds=5, max_retries=5)
     calls: list = []
 
     def generate_content(**kwargs):  # noqa: ANN003
-        calls.append(kwargs)
+        calls.append({**kwargs, "config": kwargs["config"].model_copy()})  # as sent: retries change the config
         outcome = outcomes.pop(0)
         if isinstance(outcome, Exception):
             raise outcome
@@ -60,6 +60,34 @@ def test_transient_errors_are_retried() -> None:
     usage = UsageTracker()
     result = gemini.generate_structured(system="s", prompt="p", schema=Ping, step="t", usage=usage)
     assert result.ok and len(calls) == 3 and usage.calls[0].attempts == 3
+
+
+def test_each_retry_is_announced_without_the_raw_error() -> None:
+    outcomes = [errors.APIError(504, {"error": {"code": 504, "message": "secret request text"}}), _quota_error("5s"), TimeoutError("secret"), _ok()]
+    gemini, _ = _client(outcomes)
+    told: list[tuple[str, str]] = []
+    gemini.generate_structured(system="s", prompt="p", schema=Ping, step="drafter.round1", usage=UsageTracker(on_retry=lambda *a: told.append(a)))
+    assert told == [
+        ("drafter.round1", "Gemini did not answer in time (HTTP 504); trying again, attempt 2 of 5"),
+        ("drafter.round1", "Gemini is limiting requests (HTTP 429); trying again, attempt 3 of 5"),
+        ("drafter.round1", "Gemini did not answer in time; trying again, attempt 4 of 5"),
+    ]
+
+
+@pytest.mark.parametrize(("model", "first_error", "lowered"), [
+    ("gemini-3.7-flash", errors.APIError(504, {"error": {"code": 504, "message": "deadline"}}), True),
+    ("gemini-3.7-flash", TimeoutError("read timed out"), True),
+    ("gemini-3.7-flash", errors.APIError(503, {"error": {"code": 503, "message": "high demand"}}), False),
+    ("gemini-2.5-flash", errors.APIError(504, {"error": {"code": 504, "message": "deadline"}}), False),
+])
+def test_only_a_timeout_lowers_thinking(model: str, first_error: Exception, lowered: bool) -> None:
+    gemini, calls = _client([first_error, _ok()], model)
+    told: list[str] = []
+    gemini.generate_structured(system="s", prompt="p", schema=Ping, step="t", usage=UsageTracker(on_retry=lambda _s, m: told.append(m)))
+    assert calls[0]["config"].thinking_config is None, "the first attempt is never changed"
+    thinking = calls[1]["config"].thinking_config
+    assert (thinking is not None and thinking.thinking_level == "LOW") is lowered
+    assert ("with less thinking" in told[0]) is lowered
 
 
 def test_non_retryable_errors_raise_immediately() -> None:

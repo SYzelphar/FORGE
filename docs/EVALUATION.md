@@ -447,6 +447,10 @@ the protocol requires. Results: `docs/eval/debug_results_gemini-3.7-flash.{json,
   baseline's failures were all retrieval misses, not reasoning ones.
 * The baseline makes one call with no judge; a stronger baseline (for example two searches, or reading the
   traceback's files) would narrow the gap. Review and test generation are not evaluated here.
+* Two later changes (2026-12-23) are **not** in these numbers, and the benchmark was not re-run. The intake
+  now reads the exception's name in b01 (`InvalidURL`) and b03 (`InvalidHeader`); it used to look for names
+  ending in `Error` and similar, so it reported a chained `ValueError` for b01 and nothing for b03. The
+  workflow fixed both cases anyway. And a call that times out is now retried with low thinking (ADR-011).
 
 ```powershell
 backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --prepare      # needs Docker: build, validate, index (no model)
@@ -457,7 +461,7 @@ backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --report       # 
 ## 8. Software tests (actual)
 
 ```
-backend\.venv\Scripts\python.exe -m pytest backend -q   →   133 passed, 1 skipped (3.9 s, 2026-12-11)
+backend\.venv\Scripts\python.exe -m pytest backend -q   →   153 passed, 1 skipped (7.4 s, 2026-12-23)
 ```
 
 The skipped test needs symlink creation, which Windows allows only with Developer Mode or admin rights.
@@ -467,7 +471,7 @@ parsing, AST rules, generated-test validation, edit and diff verification, verif
 indexing pipeline, every agent tool (including rejected arguments), the full LangGraph workflow driven by
 a scripted LLM (happy path, bounded re-investigation loop, invalid citations, rejected tool calls, LLM
 failure fallback, debug diffs, review classification, test validation), the HTTP API, and sandbox
-command construction, pytest exit-code mapping and JUnit parsing. These tests do not need Docker.
+command construction, pytest exit-code mapping and JUnit parsing, plus the LLM client's retry rules. These tests do not need Docker.
 
 **Frontend:** `npm run build` (TypeScript type-check plus the Vite production build) passes. There is no
 automated browser test suite. The UI was verified manually in a browser against the live backend:
