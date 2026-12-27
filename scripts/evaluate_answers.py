@@ -1,4 +1,4 @@
-"""Answer-quality evaluation: direct RAG baseline vs the LangGraph workflow (needs GEMINI_API_KEY).
+"""Answer-quality evaluation: direct RAG baseline vs the LangGraph workflow (needs an LLM API key).
 
 Usage (PowerShell, from the project root, after evaluate_retrieval.py has indexed the sample repo):
     backend\\.venv\\Scripts\\python.exe scripts\\evaluate_answers.py --limit 10            # run / resume
@@ -121,9 +121,9 @@ def main() -> int:
     args = parser.parse_args()
     configure_logging()
     settings = get_settings()
-    model = settings.gemini_model
+    model = settings.llm_model
     if not args.report and not settings.llm_configured:
-        print("GEMINI_API_KEY is not set (see .env.example). Answer evaluation needs a real model; nothing was run.")
+        print(f"No LLM is configured. {settings.llm_setup_hint} Answer evaluation needs a real model; nothing was run.")
         return 2
     init_db()
     dataset = load_dataset(DATASET)

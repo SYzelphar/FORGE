@@ -306,7 +306,7 @@ export interface SandboxStatus {
 }
 
 export interface SystemStatus {
-  llm: { provider: string; configured: boolean; model: string; setup_hint?: string };
+  llm: { provider: string; provider_name: string; configured: boolean; model: string; setup_hint?: string };
   models: { embedding: string; reranker: string; device: string; loaded: { embedder: boolean; reranker: boolean } };
   retrieval: { agent_search_mode: string; fusion_query_aware: boolean; rerank_fusion: boolean };
   sandbox: SandboxStatus;

@@ -26,7 +26,7 @@ export function SettingsView({ status, error, onRefresh }: { status: SystemStatu
         <>
           <h2 className="mt-8 mb-1 text-[15px] font-semibold text-ash-50">Language model</h2>
           <dl>
-            <Row label="Gemini API key"><span className="flex items-center gap-2"><StateDot state={status.llm.configured ? "verified" : "unworked"} />{status.llm.configured ? "configured" : "not set — investigations are disabled"}</span></Row>
+            <Row label={`${status.llm.provider_name} API key`}><span className="flex items-center gap-2"><StateDot state={status.llm.configured ? "verified" : "unworked"} />{status.llm.configured ? "configured" : "not set — investigations are disabled"}</span></Row>
             <Row label="Model"><span className="font-mono">{status.llm.model}</span></Row>
           </dl>
           <h2 className="mt-8 mb-1 text-[15px] font-semibold text-ash-50">Retrieval</h2>

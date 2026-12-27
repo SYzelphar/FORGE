@@ -1,6 +1,6 @@
 """Debugging evaluation on injected bugs: direct-RAG baseline vs the LangGraph debug workflow.
 
-Needs Docker (the sandbox) and, for the run step, GEMINI_API_KEY. Usage (PowerShell, from the project root):
+Needs Docker (the sandbox) and, for the run step, an LLM API key. Usage (PowerShell, from the project root):
     backend\\.venv\\Scripts\\python.exe scripts\\evaluate_debugging.py --prepare      # once: build + validate cases
     backend\\.venv\\Scripts\\python.exe scripts\\evaluate_debugging.py --workers 3    # run / resume
     backend\\.venv\\Scripts\\python.exe scripts\\evaluate_debugging.py --report       # tables only, no API calls
@@ -235,7 +235,7 @@ def main() -> int:
         print("Run --prepare first (it builds the cases and their error texts).")
         return 2
     built = json.loads(BUILT.read_text(encoding="utf-8"))
-    model = settings.gemini_model
+    model = settings.llm_model
     progress = ProgressStore(OUT / f"debug_progress_{run_slug(model, args.tag)}.jsonl", model=model, dataset=dataset["name"],
                              tag=args.tag, environment=run_environment(DEBUG_KEYS))
     questions = [{"id": c.id, "query": c.description, "category": c.category} for c in cases]
@@ -246,7 +246,7 @@ def main() -> int:
     stop_reason = None
     if not args.report and todo:
         if not settings.llm_configured:
-            print("GEMINI_API_KEY is not set; nothing was run.")
+            print(f"No LLM is configured. {settings.llm_setup_hint} Nothing was run.")
             return 2
         _require_docker()
         work_dir, deps_dir = _sandbox_dirs()

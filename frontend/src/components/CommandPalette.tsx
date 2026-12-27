@@ -95,7 +95,7 @@ export function CommandPalette({ onClose, repo, repositories, graph, onTab, onRe
       ...runs.slice(0, q ? 30 : 3).map((r): Item => ({ id: r.id, group: "Past runs", title: r.title, detail: `${taskLabel[r.task_type]} · ${relativeTime(r.created_at)}`, icon: <ClockArrowLeft className={icon} aria-hidden />, run: () => onRun(r) })),
       ...repositories.filter((r) => r.id !== repo?.id).map((r): Item => ({ id: r.id, group: "Repositories", title: r.name, detail: r.status === "ready" ? undefined : r.status, icon: <FolderGit2 className={icon} aria-hidden />, run: () => onRepo(r.id) })),
       { id: "new", group: "FORGE", title: "Add a repository", also: "new upload zip clone git", icon: <Plus className={icon} aria-hidden />, run: onNew },
-      { id: "settings", group: "FORGE", title: "System status", also: "settings docker key gemini limits", icon: <Settings className={icon} aria-hidden />, run: onSettings },
+      { id: "settings", group: "FORGE", title: "System status", also: "settings docker key model gemini openai anthropic limits", icon: <Settings className={icon} aria-hidden />, run: onSettings },
     ];
     if (!q) return all;
     const files = (graph?.nodes ?? []).map((n): Item => ({ id: `file-${n.path}`, group: "Files", title: n.path, detail: `${n.lines} lines`, mono: true, icon: <FileCode className={cx("size-4 shrink-0", kindText[fileKind(n.path)])} aria-hidden />, run: () => onFile(n.path) }));

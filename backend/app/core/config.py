@@ -9,12 +9,27 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal, NamedTuple
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/app/core/config.py -> parents[3] is the FORGE project root.
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+
+
+class LLMProvider(NamedTuple):
+    name: str  # as shown to the user
+    key_variable: str
+    key_field: str
+    model_field: str
+
+
+LLM_PROVIDERS = {
+    "gemini": LLMProvider("Gemini", "GEMINI_API_KEY", "gemini_api_key", "gemini_model"),
+    "openai": LLMProvider("OpenAI", "OPENAI_API_KEY", "openai_api_key", "openai_model"),
+    "anthropic": LLMProvider("Anthropic", "ANTHROPIC_API_KEY", "anthropic_api_key", "anthropic_model"),
+}
 
 
 class Settings(BaseSettings):
@@ -28,12 +43,20 @@ class Settings(BaseSettings):
     )
 
     # --- LLM ---------------------------------------------------------------------------------
-    # SecretStr keeps the key out of reprs and logs. The un-prefixed name is the Gemini convention.
+    # WHY chosen explicitly, never guessed from whichever key is set: many machines already have an
+    # OPENAI_API_KEY or ANTHROPIC_API_KEY for other tools, and FORGE must not send code there, or bill
+    # that account, unasked (ADR-033).
+    llm_provider: Literal["gemini", "openai", "anthropic"] = "gemini"
+    # SecretStr keeps the keys out of reprs and logs. The un-prefixed names are the providers' conventions.
     gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
+    openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
+    anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
     # gemini-2.5-flash is no longer offered to new API keys (HTTP 404), and gemini-3.5-flash returned
     # sustained 503 "high demand" on 2026-12-06; gemini-3.7-flash answered 3/3 availability probes.
     gemini_model: str = "gemini-3.7-flash"
-    llm_temperature: float = 0.1
+    openai_model: str = "gpt-6.2-sol"
+    anthropic_model: str = "claude-sonnet-5-6"
+    llm_temperature: float = 0.1  # Gemini only: the other two providers' current models reject it
     llm_timeout_seconds: int = 120
     # 503 "high demand" responses were observed on first attempts; 5 attempts with exponential backoff.
     llm_max_retries: int = 5
@@ -130,10 +153,16 @@ class Settings(BaseSettings):
     desktop: bool = False
 
     @property
+    def llm_settings_place(self) -> str:
+        return "Settings (menu FORGE > Settings...)" if self.desktop else ".env"
+
+    @property
     def llm_setup_hint(self) -> str:
         if self.desktop:
-            return "Add your Gemini API key in Settings (menu FORGE > Settings...). Search and repository browsing work without it."
-        return "Set GEMINI_API_KEY in .env (see .env.example) and restart the backend. Search and repository browsing work without it."
+            return (f"Add a Gemini, OpenAI or Anthropic API key in {self.llm_settings_place}. "
+                    "Search and repository browsing work without it.")
+        return (f"Set {LLM_PROVIDERS[self.llm_provider].key_variable} in .env, or choose another provider with FORGE_LLM_PROVIDER "
+                "(see .env.example), and restart the backend. Search and repository browsing work without it.")
     # Built UI (frontend/dist) to serve from this process, so one port runs the whole app (the Docker
     # image sets it). Unset in development, where Vite serves the UI on :5173 and proxies /api here.
     frontend_dir: Path | None = None
@@ -147,7 +176,21 @@ class Settings(BaseSettings):
     # --- Derived values ---------------------------------------------------------------------------
     @property
     def llm_configured(self) -> bool:
-        return bool(self.gemini_api_key and self.gemini_api_key.get_secret_value().strip())
+        return bool(self.llm_api_key)
+
+    @property
+    def llm_provider_name(self) -> str:
+        return LLM_PROVIDERS[self.llm_provider].name
+
+    @property
+    def llm_api_key(self) -> str:
+        """The chosen provider's key, or "" if it is not set."""
+        key: SecretStr | None = getattr(self, LLM_PROVIDERS[self.llm_provider].key_field)
+        return key.get_secret_value().strip() if key else ""
+
+    @property
+    def llm_model(self) -> str:
+        return getattr(self, LLM_PROVIDERS[self.llm_provider].model_field)
 
     @property
     def git_allowed_host_list(self) -> list[str]:

@@ -17,6 +17,7 @@ def configure_logging(level: int = logging.INFO) -> None:
         datefmt="%H:%M:%S",
     )
     # Third-party libraries are chatty at INFO; keep FORGE's own logs readable.
-    for noisy in ("httpx", "httpcore", "urllib3", "sentence_transformers", "huggingface_hub", "google_genai"):
+    for noisy in ("httpx", "httpcore", "urllib3", "sentence_transformers", "huggingface_hub", "google_genai",
+                  "httpx2", "openai", "anthropic"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     _CONFIGURED = True

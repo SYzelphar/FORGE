@@ -55,7 +55,7 @@ function ComposerShell({ title, icon, intro, children, error, llmReady, llmHint,
       {!llmReady && (
         <div className="mt-3">
           <Notice tone="caution">
-            Investigations need an LLM. {llmHint ?? <>Add <code className="font-mono text-steel">GEMINI_API_KEY</code> to <code className="font-mono">.env</code> (see <code className="font-mono">.env.example</code>) and restart the backend. Search and repository browsing work without it.</>}
+            Investigations need an LLM. {llmHint ?? "Search and repository browsing work without it."}
           </Notice>
         </div>
       )}

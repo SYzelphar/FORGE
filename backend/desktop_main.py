@@ -3,7 +3,8 @@
 The Electron shell starts it with:
     FORGE_PORT          a free port it picked on 127.0.0.1
     FORGE_API_TOKEN     a random per-launch token (see core/request_guard.py)
-    FORGE_DATA_DIR, HF_HOME, FORGE_FRONTEND_DIR, GEMINI_API_KEY (from Settings, decrypted by the shell)
+    FORGE_DATA_DIR, HF_HOME, FORGE_FRONTEND_DIR
+    FORGE_LLM_PROVIDER, the chosen provider's API key and model (from Settings; the shell decrypts the key)
 and stops it when the window closes. It binds 127.0.0.1 only.
 """
 

@@ -8,13 +8,21 @@
 </head>
 <body>
   <main class="card">
-    <h1>Gemini API key</h1>
-    <p>Investigations (Ask, Debug, Review, Tests) need a Gemini key. Indexing, search and browsing work
-      without one. The key is stored encrypted by your operating system and only ever sent to Google.</p>
-    <p class="muted">Get one at aistudio.google.com/apikey.</p>
+    <h1>AI provider</h1>
+    <p>Investigations (Ask, Debug, Review, Tests) need an API key from one of these providers. Indexing,
+      search and browsing work without one.</p>
     <form id="form">
+      <label for="provider">Provider</label>
+      <select id="provider">
+        <option value="gemini">Google Gemini</option>
+        <option value="openai">OpenAI</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+      </select>
       <label for="key">API key</label>
-      <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+      <input id="key" type="password" autocomplete="off" spellcheck="false" aria-describedby="key-help">
+      <p id="key-help" class="muted hint"></p>
+      <label for="model">Model (optional)</label>
+      <input id="model" type="text" autocomplete="off" spellcheck="false" placeholder="Leave empty for FORGE's default">
       <div class="row">
         <button id="save" type="submit">Save and restart FORGE</button>
         <button id="clear" type="button" class="secondary">Remove key</button>

@@ -1,4 +1,4 @@
-"""Answer-quality and workflow evaluation (requires a Gemini API key; nothing here is simulated).
+"""Answer-quality and workflow evaluation (requires an LLM API key; nothing here is simulated).
 
 Two systems answer the same questions over the same index and retrieval:
 * baseline  — "direct RAG": retrieve top-8 (auto mode), one LLM call with the AnswerDraft schema, no

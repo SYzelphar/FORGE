@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import threading
+import time
 from types import SimpleNamespace
 
 import pytest
 from google.genai import errors
 from pydantic import BaseModel
 
-from app.core.errors import LLMError
-from app.llm import client as client_module
+from app.core.errors import LLMError, RunStopped
 from app.llm.client import GeminiClient, UsageTracker, server_retry_delay
 
 
@@ -45,7 +46,7 @@ def _ok() -> SimpleNamespace:
 
 @pytest.fixture(autouse=True)
 def _no_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(client_module.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(UsageTracker, "wait", lambda _self, _s: None)
 
 
 def test_daily_quota_fails_fast_with_clear_message() -> None:
@@ -60,6 +61,17 @@ def test_transient_errors_are_retried() -> None:
     usage = UsageTracker()
     result = gemini.generate_structured(system="s", prompt="p", schema=Ping, step="t", usage=usage)
     assert result.ok and len(calls) == 3 and usage.calls[0].attempts == 3
+
+
+def test_a_stop_during_the_wait_before_a_retry_sends_nothing_more(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.undo()  # the real wait
+    gemini, calls = _client([errors.APIError(503, {"error": {"code": 503, "message": "busy"}}), _ok()])
+    usage = UsageTracker()
+    usage.on_retry = lambda _step, _message: threading.Timer(0.05, usage.stop.set).start()
+    started = time.perf_counter()
+    with pytest.raises(RunStopped):
+        gemini.generate_structured(system="s", prompt="p", schema=Ping, step="t", usage=usage)
+    assert len(calls) == 1 and time.perf_counter() - started < 1.5, "the 2 s wait ends early"
 
 
 def test_each_retry_is_announced_without_the_raw_error() -> None:

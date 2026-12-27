@@ -14,6 +14,8 @@ Installed 2026-12-06 on CPython 3.14.6 / Windows 11 from wheels.
 | python-multipart | 0.0.34 | multipart ZIP uploads in FastAPI | Kludex |
 | langgraph | 1.2.25 | investigation StateGraph (brief) | LangChain Inc |
 | google-genai | 3.7.0 | official Gemini SDK (brief) | Google |
+| openai | 3.76.1 | official OpenAI SDK (ADR-033; added 2026-12-23) | OpenAI |
+| anthropic | 2.25.0 | official Anthropic SDK (ADR-033; added 2026-12-23) | Anthropic |
 | tree-sitter | 0.27.0 | parser runtime (brief) | tree-sitter org |
 | tree-sitter-python / -javascript / -typescript | 0.25.0 / 0.25.0 / 0.23.2 | grammars | tree-sitter org |
 | onnxruntime | 1.32.0 | runs bge-small and the bge cross-encoder from their official ONNX exports (ADR-028) | Microsoft |
@@ -23,7 +25,7 @@ Installed 2026-12-06 on CPython 3.14.6 / Windows 11 from wheels.
 | numpy | 2.5.5 | vectors | NumPy |
 | pathspec | 1.1.1 | `.gitignore` matching | cpburnz |
 
-Transitive packages (langchain-core, httpx, …) are pulled in by these.
+Transitive packages (langchain-core, httpx, jiter, docstring_parser, …) are pulled in by these.
 
 **Optional PyTorch runtime** (`backend/requirements-torch.txt`, `FORGE_MODEL_RUNTIME=torch`): torch 2.15.0
 (CPU or CUDA build, PyTorch Foundation) and sentence-transformers 6.3.0 (Hugging Face). They are needed only

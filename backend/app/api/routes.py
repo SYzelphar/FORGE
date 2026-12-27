@@ -32,7 +32,8 @@ def health() -> dict:
 def system_status() -> dict:
     settings = get_settings()
     return {
-        "llm": {"provider": "gemini", "configured": settings.llm_configured, "model": settings.gemini_model,
+        "llm": {"provider": settings.llm_provider, "provider_name": settings.llm_provider_name,
+                "configured": settings.llm_configured, "model": settings.llm_model,
                 "setup_hint": settings.llm_setup_hint},
         "models": {
             "embedding": settings.embedding_model,

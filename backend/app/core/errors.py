@@ -53,6 +53,10 @@ class ServiceUnavailableError(ForgeError):
     code = "unavailable"
 
 
+class RunStopped(Exception):
+    """The user stopped this investigation. Not a ForgeError: a step must not report it as a failure."""
+
+
 class LLMError(ForgeError):
     status_code = 502
     code = "llm_error"

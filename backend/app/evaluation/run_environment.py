@@ -14,9 +14,9 @@ from app.core.config import get_settings
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-ANSWER_KEYS = ("gemini_model", "agent_search_mode", "retrieval_code_first", "ask_fast_path", "fast_path_top_k",
+ANSWER_KEYS = ("llm_provider", "llm_model", "agent_search_mode", "retrieval_code_first", "ask_fast_path", "fast_path_top_k",
                "max_research_rounds", "max_tool_calls_per_round", "max_evidence_items", "context_char_budget")
-DEBUG_KEYS = ("gemini_model", "agent_search_mode", "retrieval_code_first", "max_research_rounds",
+DEBUG_KEYS = ("llm_provider", "llm_model", "agent_search_mode", "retrieval_code_first", "max_research_rounds",
               "max_tool_calls_per_round", "max_evidence_items", "context_char_budget", "runner_image")
 
 

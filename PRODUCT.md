@@ -40,7 +40,7 @@ before showing them, and executes generated tests only in a Docker sandbox and o
 - Runs locally on the developer's machine: FastAPI on :8000, the web UI on :5173.
 - Repositories are untrusted input (prompt-injection, unsafe archives); nothing runs outside Docker.
 - Investigations take seconds to minutes; progress must be visible step by step from real backend events.
-- Gemini API key and Docker are optional at startup; features that need them must say so plainly.
+- An LLM API key (Gemini, OpenAI or Anthropic) and Docker are optional at startup; features that need them must say so plainly.
 
 ## Capabilities and Constraints
 

@@ -2,8 +2,9 @@
 //
 // Per launch it picks a free port on 127.0.0.1 and a random token. The backend only answers /api requests that
 // carry the token; the shell gives it to its own window as an HttpOnly, SameSite=Strict cookie, so no other
-// program or browser tab on the machine can use this backend. The Gemini key is stored encrypted with the OS
-// keychain (Electron safeStorage) and passed to the backend in its environment; it is never written in clear.
+// program or browser tab on the machine can use this backend. The LLM keys (Gemini, OpenAI, Anthropic) are stored
+// encrypted with the OS keychain (Electron safeStorage); only the chosen provider's key is passed to the backend,
+// in its environment. No key is ever written in clear.
 const { app, BrowserWindow, Menu, dialog, ipcMain, safeStorage, session, shell } = require("electron");
 const { spawn } = require("node:child_process");
 const crypto = require("node:crypto");
@@ -36,27 +37,37 @@ function freePort() {
   });
 }
 
-// --- Settings: the Gemini key, encrypted at rest -------------------------------------------------
-function loadKey() {
+// --- Settings: the chosen provider, its model, and one key per provider, encrypted at rest ----------
+// FORGE 0.2.0 and earlier wrote only `geminiKey`; that name stays, so an existing key keeps working.
+const PROVIDERS = {
+  gemini: { name: "Gemini", key: "geminiKey", model: "geminiModel", keyVariable: "GEMINI_API_KEY", modelVariable: "FORGE_GEMINI_MODEL" },
+  openai: { name: "OpenAI", key: "openaiKey", model: "openaiModel", keyVariable: "OPENAI_API_KEY", modelVariable: "FORGE_OPENAI_MODEL" },
+  anthropic: { name: "Anthropic", key: "anthropicKey", model: "anthropicModel", keyVariable: "ANTHROPIC_API_KEY", modelVariable: "FORGE_ANTHROPIC_MODEL" },
+};
+
+function loadSettings() {
   try {
     const stored = JSON.parse(fs.readFileSync(settingsFile, "utf8"));
-    if (stored.geminiKey && safeStorage.isEncryptionAvailable()) {
-      return safeStorage.decryptString(Buffer.from(stored.geminiKey, "base64"));
-    }
+    if (stored && typeof stored === "object") return { ...stored, provider: Object.hasOwn(PROVIDERS, stored.provider) ? stored.provider : "gemini" };
   } catch {
-    // no settings yet, or unreadable: treat as "no key"
+    // no settings yet, or unreadable: start fresh
   }
-  return null;
+  return { provider: "gemini" };
 }
 
-function saveKey(key) {
-  const data = {};
-  if (key) {
-    if (!safeStorage.isEncryptionAvailable()) throw new Error("This system offers no secure storage for the key.");
-    data.geminiKey = safeStorage.encryptString(key).toString("base64");
-  }
+function writeSettings(settings) {
   fs.mkdirSync(userData, { recursive: true });
-  fs.writeFileSync(settingsFile, JSON.stringify(data), { encoding: "utf8", mode: 0o600 });
+  fs.writeFileSync(settingsFile, JSON.stringify(settings), { encoding: "utf8", mode: 0o600 });
+}
+
+function loadKey(settings, provider) {
+  try {
+    const stored = settings[PROVIDERS[provider].key];
+    if (stored && safeStorage.isEncryptionAvailable()) return safeStorage.decryptString(Buffer.from(stored, "base64"));
+  } catch {
+    // encrypted by another user or machine: treat as "no key"
+  }
+  return null;
 }
 
 // --- Backend lifecycle -----------------------------------------------------------------------------
@@ -93,9 +104,16 @@ async function startBackend() {
     FORGE_IGNORE_DOTENV: "1", // only this environment configures the desktop backend
     FORGE_DESKTOP: "1",
   };
-  delete env.GEMINI_API_KEY;
-  const key = loadKey();
-  if (key) env.GEMINI_API_KEY = key;
+  // Only Settings decides which provider is used: keys and addresses that other tools left in the user's
+  // environment (OPENAI_API_KEY, ANTHROPIC_BASE_URL...) must not reach the backend.
+  for (const name of Object.keys(env)) if (/^(GEMINI|OPENAI|ANTHROPIC)_/i.test(name)) delete env[name];
+  const settings = loadSettings();
+  const provider = PROVIDERS[settings.provider];
+  env.FORGE_LLM_PROVIDER = settings.provider;
+  const key = loadKey(settings, settings.provider);
+  if (key) env[provider.keyVariable] = key;
+  delete env[provider.modelVariable];
+  if (settings[provider.model]) env[provider.modelVariable] = settings[provider.model];
 
   fs.mkdirSync(userData, { recursive: true });
   const log = fs.createWriteStream(logFile, { flags: "a" });
@@ -167,7 +185,7 @@ function openSettings() {
     return;
   }
   settingsWindow = new BrowserWindow({
-    width: 560, height: 420, parent: mainWindow, modal: false, resizable: false, title: "FORGE Settings",
+    width: 560, height: 600, parent: mainWindow, modal: false, resizable: false, title: "FORGE Settings",
     backgroundColor: "#0d1117", autoHideMenuBar: true,
     webPreferences: { ...lockedDown, preload: path.join(__dirname, "settings-preload.cjs") },
   });
@@ -177,27 +195,54 @@ function openSettings() {
 }
 
 function fromSettings(event) {
-  // Only the local settings page may change the key.
+  // Only the local settings page may change the keys.
   return settingsWindow && event.sender === settingsWindow.webContents;
+}
+
+function settingsStatus() {
+  // Which keys exist, never the keys themselves.
+  const settings = loadSettings();
+  const providers = {};
+  for (const [id, provider] of Object.entries(PROVIDERS)) {
+    providers[id] = { hasKey: Boolean(loadKey(settings, id)), model: settings[provider.model] || "" };
+  }
+  return { provider: settings.provider, providers, secureStorage: safeStorage.isEncryptionAvailable() };
 }
 
 ipcMain.handle("settings:status", (event) => {
   if (!fromSettings(event)) throw new Error("not allowed");
-  return { hasKey: Boolean(loadKey()), secureStorage: safeStorage.isEncryptionAvailable() };
+  return settingsStatus();
 });
-ipcMain.handle("settings:save", async (event, key) => {
+ipcMain.handle("settings:save", async (event, request) => {
   if (!fromSettings(event)) throw new Error("not allowed");
-  const trimmed = String(key || "").trim();
-  if (trimmed.length < 10 || trimmed.length > 200 || /\s/.test(trimmed)) throw new Error("That does not look like an API key.");
-  saveKey(trimmed);
+  const { provider: id, key, model } = request || {};
+  if (!Object.hasOwn(PROVIDERS, id)) throw new Error("Choose a provider.");
+  const provider = PROVIDERS[id];
+  const settings = loadSettings();
+  const newKey = String(key || "").trim();
+  if (newKey) {
+    if (newKey.length < 10 || newKey.length > 300 || /\s/.test(newKey)) throw new Error("That does not look like an API key.");
+    if (!safeStorage.isEncryptionAvailable()) throw new Error("This system offers no secure storage for the key.");
+    settings[provider.key] = safeStorage.encryptString(newKey).toString("base64");
+  } else if (!loadKey(settings, id)) {
+    throw new Error(`Paste your ${provider.name} API key first.`);
+  }
+  const newModel = String(model || "").trim();
+  if (newModel && !/^[\w.:/-]{1,100}$/.test(newModel)) throw new Error("That does not look like a model name.");
+  settings[provider.model] = newModel || undefined; // undefined is left out of the file: FORGE's default
+  settings.provider = id;
+  writeSettings(settings);
   await restartBackend();
-  return { hasKey: true };
+  return settingsStatus();
 });
-ipcMain.handle("settings:clear", async (event) => {
+ipcMain.handle("settings:clear", async (event, id) => {
   if (!fromSettings(event)) throw new Error("not allowed");
-  saveKey(null);
-  await restartBackend();
-  return { hasKey: false };
+  if (!Object.hasOwn(PROVIDERS, id)) throw new Error("Choose a provider.");
+  const settings = loadSettings();
+  delete settings[PROVIDERS[id].key];
+  writeSettings(settings);
+  if (id === settings.provider) await restartBackend();
+  return settingsStatus();
 });
 
 function buildMenu() {
@@ -241,7 +286,8 @@ async function main() {
     return;
   }
   await showApp();
-  if (!loadKey()) openSettings(); // first run: ask for the key (everything except investigations works without it)
+  const settings = loadSettings();
+  if (!loadKey(settings, settings.provider)) openSettings(); // first run: ask for the key (everything except investigations works without it)
 }
 
 if (!app.requestSingleInstanceLock()) {
