@@ -20,6 +20,26 @@ def create_investigation(
     )
 
 
+# WHY a stopped run is stored as status 'failed' plus stopped_at: the status column's CHECK constraint
+# cannot be widened without rebuilding the table, and an older FORGE can still open this database.
+# Callers only ever see "stopped" (get_status and _investigation_row translate it).
+
+
+def stop_investigation(conn: sqlite3.Connection, inv_id: str) -> bool:
+    """Mark a running investigation as stopped. False if it had already ended: whoever ends a run first wins."""
+    now = utc_now()
+    cursor = conn.execute(
+        """UPDATE investigations SET status = 'failed', stopped_at = ?, finished_at = ?
+           WHERE id = ? AND status = 'running'""",
+        (now, now, inv_id),
+    )
+    return cursor.rowcount == 1
+
+
+def record_metrics(conn: sqlite3.Connection, inv_id: str, metrics: dict[str, Any]) -> None:
+    conn.execute("UPDATE investigations SET metrics_json = ? WHERE id = ?", (to_json(metrics), inv_id))
+
+
 def finish_investigation(
     conn: sqlite3.Connection,
     inv_id: str,
@@ -28,16 +48,20 @@ def finish_investigation(
     result: dict[str, Any] | None,
     error: str | None,
     metrics: dict[str, Any] | None,
-) -> None:
-    conn.execute(
+) -> bool:
+    """Store the outcome of a running investigation. False if it was stopped in the meantime."""
+    cursor = conn.execute(
         """UPDATE investigations SET status = ?, result_json = ?, error = ?, metrics_json = ?, finished_at = ?
-           WHERE id = ?""",
+           WHERE id = ? AND status = 'running'""",
         (status, to_json(result) if result is not None else None, error, to_json(metrics or {}), utc_now(), inv_id),
     )
+    return cursor.rowcount == 1
 
 
 def _investigation_row(row: sqlite3.Row, include_result: bool) -> dict[str, Any]:
     data = dict(row)
+    if data.pop("stopped_at"):
+        data["status"] = "stopped"
     data["request"] = from_json(data.pop("request_json"), {})
     data["metrics"] = from_json(data.pop("metrics_json"), {}) or {}
     result = from_json(data.pop("result_json"), None)
@@ -61,7 +85,9 @@ def list_investigations(conn: sqlite3.Connection, repo_id: str, limit: int = 100
 
 
 def get_status(conn: sqlite3.Connection, inv_id: str) -> str | None:
-    row = conn.execute("SELECT status FROM investigations WHERE id = ?", (inv_id,)).fetchone()
+    row = conn.execute(
+        "SELECT CASE WHEN stopped_at IS NULL THEN status ELSE 'stopped' END FROM investigations WHERE id = ?", (inv_id,)
+    ).fetchone()
     return row[0] if row else None
 
 

@@ -79,7 +79,7 @@ export function InvestigationStage({ graph, investigation, steps, live, replay }
           {live || (open && replay.rewound) ? (
             <span key={current?.id} className="step-in inline-block max-w-full truncate align-bottom">{current ? describeStep(current) : "Starting the investigation"}</span>
           ) : (
-            <>FORGE read {read} {read === 1 ? "file" : "files"} and cited {citedCount}. <span className="text-ash-500">Replay to watch it work.</span></>
+            <>FORGE read {read} {read === 1 ? "file" : "files"} {investigation.status === "stopped" ? "before it was stopped" : `and cited ${citedCount}`}. <span className="text-ash-500">Replay to watch it work.</span></>
           )}
         </p>
         {live ? <Elapsed since={investigation.created_at} /> : null}

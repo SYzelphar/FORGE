@@ -157,6 +157,11 @@ def get_investigation(inv_id: str) -> dict:
     return investigation_service.get_investigation(inv_id)
 
 
+@router.post("/investigations/{inv_id}/stop")
+def stop_investigation(inv_id: str) -> dict:
+    return investigation_service.stop_investigation(inv_id)
+
+
 @router.get("/investigations/{inv_id}/events")
 def investigation_events(
     inv_id: str,

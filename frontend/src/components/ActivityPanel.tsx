@@ -1,7 +1,7 @@
 // Live agent activity: the heat line (where the workflow is) plus the event log (what it is doing).
 // Everything here comes from investigation_events rows written by the backend nodes; nothing is animated
 // on a timer.
-import { CircleCheck, CircleX, FileSearch, ListChecks, Route, ScanSearch, ShieldCheck, TriangleExclamationPoint } from "lucide-react";
+import { CircleCheck, CircleX, FileSearch, ListChecks, Route, ScanSearch, ShieldCheck, Square, TriangleExclamationPoint } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { clockTime } from "../lib/format";
 import { describeStep, sinceStart } from "../lib/trace";
@@ -19,7 +19,7 @@ const STATIONS: { key: string; label: string }[] = [
   { key: "finalizer", label: "Final" },
 ];
 
-export function deriveStations(events: AgentEvent[], finished: boolean): { stations: Station[]; rounds: number } {
+export function deriveStations(events: AgentEvent[], finished: boolean, stopped = false): { stations: Station[]; rounds: number } {
   const state: Record<string, StationState> = {};
   let rounds = 0;
   for (const event of events) {
@@ -36,7 +36,8 @@ export function deriveStations(events: AgentEvent[], finished: boolean): { stati
   }
   const stations = STATIONS.map((s) => {
     let current = state[s.key] ?? "pending";
-    if (finished && current === "active") current = "done";
+    // A stopped run never finished the step it was on, so that station cools without turning green.
+    if (finished && current === "active") current = stopped ? "pending" : "done";
     return { ...s, state: current };
   });
   return { stations, rounds };
@@ -59,7 +60,7 @@ function EventRow({ event, since, state, onSeek }: { event: AgentEvent; since: s
     ((event.data?.verdicts as { verdict: string }[] | undefined) ?? []).every((v) => v.verdict === "supported") &&
     !((event.data?.issues as { severity: string }[] | undefined) ?? []).some((i) => i.severity === "error");
   const Icon =
-    event.event_type === "error" ? CircleX : event.event_type === "warning" ? TriangleExclamationPoint : PHASE_ICON[phase] ?? ListChecks;
+    event.event_type === "error" ? CircleX : event.event_type === "stopped" ? Square : event.event_type === "warning" ? TriangleExclamationPoint : PHASE_ICON[phase] ?? ListChecks;
   const tone =
     event.event_type === "error"
       ? "text-crack"
@@ -108,9 +109,10 @@ function EventRow({ event, since, state, onSeek }: { event: AgentEvent; since: s
   );
 }
 
-export function ActivityPanel({ events, finished, live = false, maxRounds = 3, replayAt = null, replaying = false, onSeek }: {
+export function ActivityPanel({ events, finished, stopped = false, live = false, maxRounds = 3, replayAt = null, replaying = false, onSeek }: {
   events: AgentEvent[];
   finished: boolean;
+  stopped?: boolean;
   live?: boolean;
   maxRounds?: number;
   /** The step a replay is showing; null when the whole run is shown. */
@@ -119,8 +121,8 @@ export function ActivityPanel({ events, finished, live = false, maxRounds = 3, r
   onSeek?: (event: AgentEvent) => void;
 }) {
   const { stations, rounds } = useMemo(
-    () => deriveStations(replayAt ? events.filter((e) => e.id <= replayAt.id) : events, finished && !replayAt),
-    [events, finished, replayAt],
+    () => deriveStations(replayAt ? events.filter((e) => e.id <= replayAt.id) : events, finished && !replayAt, stopped),
+    [events, finished, stopped, replayAt],
   );
   const listRef = useRef<HTMLOListElement>(null);
   useEffect(() => {

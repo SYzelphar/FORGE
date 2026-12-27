@@ -296,6 +296,7 @@ export function InvestigationResultView({
 }) {
   if (!investigation) return <Skeleton className="h-40" />;
   const result = investigation.result;
+  if (investigation.status === "stopped") return <Notice>You stopped this investigation, so there is no answer. Use Edit and rerun to try again, or change the request first.</Notice>;
   if (investigation.status === "running" || !result) {
     if (investigation.status === "failed") return <ErrorBanner title="Investigation failed" message={investigation.error ?? "Unknown error"} />;
     return <p className="text-[13px] text-ash-300">The answer appears here once every claim has been checked.</p>;

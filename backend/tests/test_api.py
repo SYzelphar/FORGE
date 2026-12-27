@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -14,7 +15,9 @@ from fastapi.testclient import TestClient
 from app.agents.tasks.base import JudgeOutput, PlanOutput
 from app.llm.client import set_llm_client_for_testing
 from app.main import app
-from app.services import repository_service
+from app.models import investigation_store as inv_store
+from app.models.database import init_db, transaction
+from app.services import investigation_service, repository_service
 from tests.fakes import ScriptedLLM, evidence_ids_for
 
 SAMPLE = Path(__file__).parent / "fixtures" / "sample_repo"
@@ -160,6 +163,59 @@ def test_investigation_runs_and_streams_events(client: TestClient, uploaded_repo
     assert finished["metrics"]["llm_calls"] == 2 and finished["metrics"]["tool_calls"] >= 1
     history = client.get(f"/api/repositories/{repo_id}/investigations").json()
     assert history[0]["id"] == inv_id and history[0]["confidence"] == "high"
+
+
+def test_a_running_investigation_stops_at_once_and_its_late_answer_is_discarded(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    drafting, answer = threading.Event(), threading.Event()
+
+    def slow_draft(_prompt: str) -> dict[str, Any]:
+        drafting.set()
+        assert answer.wait(30)  # like a model call: once sent, it cannot be interrupted
+        return {"answer_markdown": "too late", "claims": [], "insufficient_evidence": True, "missing_information": []}
+
+    llm = ScriptedLLM({"AnswerDraft": slow_draft})
+    set_llm_client_for_testing(llm)
+    started = client.post(f"/api/repositories/{uploaded_repo['id']}/investigations", json={"task_type": "ask", "question": "How does login work?"})
+    inv_id = started.json()["id"]
+    try:
+        assert drafting.wait(30)
+        stopped = client.post(f"/api/investigations/{inv_id}/stop")  # returns while the call is still open
+        assert stopped.status_code == 200 and stopped.json()["status"] == "stopped"
+        with client.stream("GET", f"/api/investigations/{inv_id}/events") as stream:
+            assert '{"status": "stopped"}' in "".join(stream.iter_text())
+    finally:
+        answer.set()
+    for _ in range(100):
+        if inv_id not in investigation_service._stop_signals:
+            break
+        time.sleep(0.05)
+    ended = client.get(f"/api/investigations/{inv_id}").json()
+    assert ended["status"] == "stopped" and ended["result"] is None and ended["error"] is None
+    assert ended["events"][-1]["event_type"] == "stopped", "nothing is logged after the stop"
+    assert ended["metrics"]["llm_calls"] == 1 and len(llm.calls) == 1, "the call it had made is counted; no other is sent"
+    assert client.post(f"/api/investigations/{inv_id}/stop").json()["status"] == "stopped"
+
+
+def test_stopping_a_finished_or_unknown_investigation(client: TestClient, uploaded_repo: dict[str, Any]) -> None:
+    with transaction() as conn:
+        inv_store.create_investigation(conn, "inv_done", uploaded_repo["id"], "ask", "t", {})
+        assert inv_store.finish_investigation(conn, "inv_done", status="completed", result={"a": 1}, error=None, metrics={})
+    after = client.post("/api/investigations/inv_done/stop").json()
+    assert after["status"] == "completed" and after["result"] == {"a": 1} and after["events"] == []
+    assert client.post("/api/investigations/inv_nope/stop").status_code == 404
+
+
+def test_databases_from_before_stop_are_upgraded_in_place(tmp_path: Path) -> None:
+    db = tmp_path / "old.db"
+    init_db(db)
+    with transaction(db) as conn:
+        conn.execute("ALTER TABLE investigations DROP COLUMN stopped_at")  # the 0.2.0 schema
+        conn.execute("INSERT INTO repositories (id, name, source_type, source_ref, status, created_at, updated_at) VALUES ('r', 'n', 'zip', 's', 'ready', 't', 't')")
+        conn.execute("INSERT INTO investigations (id, repo_id, task_type, title, request_json, status, created_at) VALUES ('old', 'r', 'ask', 't', '{}', 'failed', 't')")
+    init_db(db)
+    init_db(db)  # and starting again changes nothing
+    with transaction(db) as conn:
+        assert inv_store.get_status(conn, "old") == "failed"
 
 
 def test_generated_test_edit_and_run_without_docker(client: TestClient, uploaded_repo: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:

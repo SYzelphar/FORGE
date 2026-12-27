@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import threading
 import time
 from collections.abc import AsyncIterator
 from typing import Any
@@ -15,7 +16,7 @@ from app.agents.tasks import TASKS
 from app.agents.tasks.review import load_review_target
 from app.agents.tasks.testgen import load_target_symbol
 from app.core.config import get_settings
-from app.core.errors import NotFoundError
+from app.core.errors import NotFoundError, RunStopped
 from app.core.utils import new_id
 from app.ingestion.pipeline import repo_source_dir
 from app.llm.client import UsageTracker, get_llm_client
@@ -28,14 +29,21 @@ from app.tools.repo_tools import ToolContext
 
 logger = logging.getLogger(__name__)
 
-TERMINAL = ("completed", "failed")
+TERMINAL = ("completed", "failed", "stopped")
+
+_stop_signals: dict[str, threading.Event] = {}  # one per queued or running investigation
 
 
 class DatabaseEventSink(EventSink):
-    def __init__(self, investigation_id: str) -> None:
+    """Writes events to the log. Every step emits, so this is also where a stopped run notices and ends."""
+
+    def __init__(self, investigation_id: str, stop: threading.Event) -> None:
         self.investigation_id = investigation_id
+        self.stop = stop
 
     def emit(self, node: str, event_type: str, message: str, data: dict[str, Any] | None = None) -> None:
+        if self.stop.is_set():
+            raise RunStopped
         with transaction() as conn:
             inv_store.add_event(conn, self.investigation_id, node, event_type, message, data)
 
@@ -59,15 +67,34 @@ def start_investigation(repo_id: str, request: dict[str, Any]) -> dict[str, Any]
     inv_id = new_id("inv")
     with transaction() as conn:
         inv_store.create_investigation(conn, inv_id, repo_id, request["task_type"], task.title(request), request)
+    _stop_signals[inv_id] = threading.Event()  # before the job is queued, so a waiting run can be stopped too
     jobs.submit("agent", run_investigation, inv_id, repo_id, repo["name"], request)
+    return get_investigation(inv_id)
+
+
+def stop_investigation(inv_id: str) -> dict[str, Any]:
+    """End a run now. The answer to a model call already in flight is discarded when it arrives.
+
+    A run that has already ended is returned unchanged, so a late click is harmless.
+    """
+    with transaction() as conn:
+        if inv_store.stop_investigation(conn, inv_id):
+            inv_store.add_event(conn, inv_id, "system", "stopped", "Stopped before it finished", None)
+            stopped = True
+        else:
+            stopped = False
+    signal = _stop_signals.get(inv_id)
+    if stopped and signal is not None:
+        signal.set()
     return get_investigation(inv_id)
 
 
 def run_investigation(inv_id: str, repo_id: str, repo_name: str, request: dict[str, Any]) -> None:
     settings = get_settings()
-    events = DatabaseEventSink(inv_id)
+    stop = _stop_signals.setdefault(inv_id, threading.Event())
+    events = DatabaseEventSink(inv_id, stop)
     # A step is named after its node ("drafter.round1"), so the retry shows under the step that is waiting.
-    usage = UsageTracker(on_retry=lambda step, message: events.emit(step.split(".")[0], "warning", message))
+    usage = UsageTracker(on_retry=lambda step, message: events.emit(step.split(".")[0], "warning", message), stop=stop)
     started = time.perf_counter()
     status, result, error = "failed", None, None
     try:
@@ -90,12 +117,15 @@ def run_investigation(inv_id: str, repo_id: str, repo_name: str, request: dict[s
         result = final_state.get("final") or {}
         status = "completed" if result.get("status") == "completed" else "failed"
         error = result.get("error")
+        usage.raise_if_stopped()
         if status == "completed" and request["task_type"] == "testgen":
             result["generated_test_id"] = _store_generated_test(repo_id, inv_id, result)
+    except RunStopped:
+        logger.info("Investigation %s ended after it was stopped", inv_id)
+        result = None
     except Exception as exc:  # the graph converts node errors itself; this is for setup failures
         logger.exception("Investigation %s crashed", inv_id)
         error = f"{type(exc).__name__}: {exc}"
-        events.emit("system", "error", f"Investigation failed: {error}")
     metrics = {
         **usage.summary(settings),
         "wall_time_ms": round((time.perf_counter() - started) * 1000, 1),
@@ -108,8 +138,14 @@ def run_investigation(inv_id: str, repo_id: str, repo_name: str, request: dict[s
         "model": getattr(get_llm_client(), "model_name", None) if settings.llm_configured else None,
     }
     with transaction() as conn:
-        inv_store.finish_investigation(conn, inv_id, status=status, result=result, error=error, metrics=metrics)
-    events.emit("system", "done", f"Investigation {status}", {"status": status})
+        if inv_store.finish_investigation(conn, inv_id, status=status, result=result, error=error, metrics=metrics):
+            if error and result is None:
+                inv_store.add_event(conn, inv_id, "system", "error", f"Investigation failed: {error}", None)
+            inv_store.add_event(conn, inv_id, "system", "done", f"Investigation {status}", {"status": status})
+        else:  # stopped: keep what it had used, never its result (so nothing is known about its tool calls)
+            unknown = {"tool_calls", "rejected_tool_calls", "evidence_items"}
+            inv_store.record_metrics(conn, inv_id, {k: v for k, v in metrics.items() if k not in unknown})
+    _stop_signals.pop(inv_id, None)
 
 
 def _store_generated_test(repo_id: str, inv_id: str, result: dict[str, Any]) -> str:

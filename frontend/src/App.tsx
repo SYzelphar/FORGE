@@ -14,7 +14,7 @@ import { usePolling } from "./hooks/usePolling";
 import { useReplay } from "./hooks/useReplay";
 import { reducedMotion, withTransition } from "./lib/motion";
 import { traceSteps } from "./lib/trace";
-import { api } from "./services/api";
+import { api, ApiError } from "./services/api";
 import type { Investigation, Repository, TaskType } from "./types/api";
 import { HistoryView } from "./views/HistoryView";
 import type { FrameLine } from "./components/EvidencePanel";
@@ -150,6 +150,19 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  const [stopError, setStopError] = useState<string | null>(null);
+  useEffect(() => setStopError(null), [activeInvestigationId]);
+  /** The backend ends the run at once; the event stream then reports it and refreshes the page. */
+  const stopRun = async (id: string) => {
+    try {
+      await api.stopInvestigation(id);
+      setStopError(null);
+      requestHeading.current?.focus(); // the Stop button is about to go away
+    } catch (err) {
+      setStopError(err instanceof ApiError ? err.message : String(err));
+    }
+  };
 
   const closeRun = () => {
     if (!activeKey) return;
@@ -303,6 +316,7 @@ export default function App() {
                       {(!activeInvestigationId || isEditing) && composer}
                       {lastRun && <LastRunLink investigation={lastRun} onOpen={() => openInvestigation(lastRun, { focus: true })} />}
                       {streamError && <ErrorBanner message={streamError} />}
+                      {stopError && <ErrorBanner title="Could not stop the investigation" message={stopError} />}
                       {activeInvestigationId && (
                         <section aria-label="Findings" className="flex flex-col gap-5">
                           {shownRun && !isEditing && (
@@ -310,6 +324,7 @@ export default function App() {
                               ref={requestHeading}
                               investigation={shownRun}
                               onEdit={shownRun.status === "running" ? undefined : () => setEditing(activeInvestigationId)}
+                              onStop={shownRun.status === "running" ? () => stopRun(shownRun.id) : undefined}
                               onNew={closeRun}
                             />
                           )}
@@ -325,7 +340,7 @@ export default function App() {
                 </main>
                 <aside className="flex shrink-0 flex-col border-t border-seam bg-iron-850 xl:w-[24rem] xl:border-t-0 xl:border-l 2xl:w-[27rem]">
                   <div className="flex h-[22rem] min-h-0 flex-col border-b border-seam xl:h-[45%]">
-                    <ActivityPanel events={events} finished={finished} live={live} replayAt={replay.rewound ? steps[replay.count - 1] : null} replaying={replay.playing} onSeek={finished && steps.length ? (e) => replay.seek(steps.findIndex((s) => s.id === e.id) + 1) : undefined} maxRounds={(status.data?.limits.max_research_rounds as number) ?? 3} />
+                    <ActivityPanel events={events} finished={finished} stopped={investigation?.status === "stopped"} live={live} replayAt={replay.rewound ? steps[replay.count - 1] : null} replaying={replay.playing} onSeek={finished && steps.length ? (e) => replay.seek(steps.findIndex((s) => s.id === e.id) + 1) : undefined} maxRounds={(status.data?.limits.max_research_rounds as number) ?? 3} />
                   </div>
                   <div className="flex h-[28rem] min-h-0 flex-col xl:h-auto xl:flex-1">
                     <EvidencePanel evidence={investigation?.result?.evidence ?? []} pendingLocations={pendingLocations} focusedId={focusedEvidence} focusTick={evidenceTick} onFocus={setFocusedEvidence} onBack={backToCitation} frames={frames} />

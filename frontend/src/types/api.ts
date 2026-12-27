@@ -256,7 +256,7 @@ export interface Investigation {
   task_type: TaskType;
   title: string;
   request: Record<string, any>;
-  status: "running" | "completed" | "failed";
+  status: "running" | "completed" | "failed" | "stopped";
   error: string | null;
   metrics: Record<string, any>;
   created_at: string;

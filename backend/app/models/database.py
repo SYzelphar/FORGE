@@ -112,7 +112,8 @@ CREATE TABLE IF NOT EXISTS investigations (
     error         TEXT,
     metrics_json  TEXT,
     created_at    TEXT NOT NULL,
-    finished_at   TEXT
+    finished_at   TEXT,
+    stopped_at    TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_investigations_repo ON investigations (repo_id, created_at);
 
@@ -188,6 +189,9 @@ def init_db(db_path: Path | None = None) -> None:
     try:
         conn.execute("PRAGMA journal_mode = WAL")
         conn.executescript(SCHEMA)
+        # Databases from FORGE 0.2.0 and earlier have no stopped_at; adding a nullable column keeps every row.
+        if "stopped_at" not in {row["name"] for row in conn.execute("PRAGMA table_info(investigations)")}:
+            conn.execute("ALTER TABLE investigations ADD COLUMN stopped_at TEXT")
         conn.commit()
     finally:
         conn.close()

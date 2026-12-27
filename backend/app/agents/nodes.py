@@ -33,7 +33,7 @@ from app.agents.verification import (
     check_text_references,
     compute_confidence,
 )
-from app.core.errors import ForgeError, LLMError
+from app.core.errors import ForgeError, LLMError, RunStopped
 from app.llm.prompts import DRAFT_TEMPLATE, JUDGE_TEMPLATE, PLANNER_TEMPLATE, SYSTEM_PROMPT
 from app.retrieval.context import Evidence, build_context, merge_evidence
 from app.tools.registry import describe_tools, execute_tool
@@ -66,6 +66,8 @@ def node(name: str, label: str, phase: str) -> Callable:
             started = time.perf_counter()
             try:
                 update = fn(state, ctx) or {}
+            except RunStopped:
+                raise  # not a failure of this step: it ends the whole run
             except ForgeError as exc:
                 ctx.events.emit(name, "error", exc.message, {"phase": phase})
                 update = {"error": exc.message}

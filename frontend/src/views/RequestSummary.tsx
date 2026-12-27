@@ -1,7 +1,7 @@
 // The request behind an open run, quoted in full, in place of an empty form. The form comes back
 // (prefilled) through "Edit and rerun", or empty through the "New …" action.
-import { Bug, FlaskConical, ListChecks, MessageSquareText, Pencil, Plus } from "lucide-react";
-import { forwardRef, type ReactNode } from "react";
+import { Bug, FlaskConical, ListChecks, MessageSquareText, Pencil, Plus, Square } from "lucide-react";
+import { forwardRef, useState, type ReactNode } from "react";
 import { Button } from "../components/ui";
 import { lineRange, relativeTime } from "../lib/format";
 import type { Investigation, TaskType } from "../types/api";
@@ -34,8 +34,9 @@ function describe(inv: Investigation): { headline: string; notes: string[]; fold
   }
 }
 
-export const RequestSummary = forwardRef<HTMLHeadingElement, { investigation: Investigation; onEdit?: () => void; onNew: () => void }>(
-  function RequestSummary({ investigation, onEdit, onNew }, headingRef) {
+export const RequestSummary = forwardRef<HTMLHeadingElement, { investigation: Investigation; onEdit?: () => void; onStop?: () => Promise<void>; onNew: () => void }>(
+  function RequestSummary({ investigation, onEdit, onStop, onNew }, headingRef) {
+    const [stopping, setStopping] = useState(false);
     const { headline, notes, folded } = describe(investigation);
     const lines = folded ? folded.body.split("\n").length : 0;
     return (
@@ -65,6 +66,18 @@ export const RequestSummary = forwardRef<HTMLHeadingElement, { investigation: In
             </div>
           </div>
           <div className="flex shrink-0 gap-2">
+            {onStop && (
+              <Button
+                icon={<Square className="size-3 fill-current" aria-hidden />}
+                busy={stopping}
+                onClick={() => {
+                  setStopping(true);
+                  void onStop().finally(() => setStopping(false));
+                }}
+              >
+                Stop
+              </Button>
+            )}
             {onEdit && (
               <Button variant="ghost" icon={<Pencil className="size-3.5" aria-hidden />} onClick={onEdit}>
                 Edit and rerun

@@ -77,6 +77,7 @@ export const api = {
     request<Investigation>(`/api/repositories/${id}/investigations`, json("POST", body)),
   listInvestigations: (id: string) => request<Investigation[]>(`/api/repositories/${id}/investigations`),
   getInvestigation: (id: string) => request<Investigation>(`/api/investigations/${id}`),
+  stopInvestigation: (id: string) => request<Investigation>(`/api/investigations/${id}/stop`, { method: "POST" }),
 
   getGeneratedTest: (id: string) => request<GeneratedTest>(`/api/generated-tests/${id}`),
   updateGeneratedTest: (id: string, code: string) => request<GeneratedTest>(`/api/generated-tests/${id}`, json("PUT", { code })),
