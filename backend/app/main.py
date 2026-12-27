@@ -6,6 +6,7 @@ Start with:  backend\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --app-d
 from __future__ import annotations
 
 import logging
+import mimetypes
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -29,6 +30,9 @@ from app.models.database import init_db, transaction
 from app.services import jobs
 
 logger = logging.getLogger("forge")
+
+# Every kind of file the built UI contains.
+UI_FILE_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
 
 
 def _error(status_code: int, code: str, message: str, details: dict | None = None) -> JSONResponse:
@@ -108,6 +112,10 @@ def create_app() -> FastAPI:
     if frontend is not None:
         if not (frontend / "index.html").is_file():
             raise RuntimeError(f"FORGE_FRONTEND_DIR={frontend} has no index.html; build the UI (npm run build) first")
+        # WHY: Python takes file types from the Windows registry, where other programs sometimes set .js to
+        # text/plain. A browser refuses to run such a script, and FORGE opens as an empty window.
+        for suffix, media_type in UI_FILE_TYPES.items():
+            mimetypes.add_type(media_type, suffix)
         # WHY mounted last: Starlette matches in order, so every /api route above wins; anything else is
         # the UI. An unknown /api path still gets the JSON 404 from the handler above.
         app.mount("/", UiFiles(directory=frontend, html=True), name="ui")

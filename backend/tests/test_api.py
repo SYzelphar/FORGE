@@ -224,6 +224,36 @@ def test_built_ui_is_served_on_the_same_port_and_api_routes_still_win(tmp_path, 
         get_settings.cache_clear()
 
 
+@pytest.mark.parametrize(("name", "wrong", "right"), [
+    ("app.js", "text/plain", "text/javascript"),
+    ("app.css", "text/plain", "text/css"),
+    ("mark.svg", "application/octet-stream", "image/svg+xml"),
+    ("index.html", "text/plain", "text/html"),
+])
+def test_ui_files_keep_their_type_when_the_pc_reports_another(
+    tmp_path, monkeypatch: pytest.MonkeyPatch, name: str, wrong: str, right: str,
+) -> None:
+    # Python takes file types from the Windows registry. Where .js is text/plain, the window refuses to run the UI
+    # and stays empty (reported for 0.2.0).
+    import mimetypes
+
+    from app.core.config import get_settings
+    from app.main import create_app
+
+    (tmp_path / "index.html").write_text("<!doctype html><title>FORGE</title>", encoding="utf-8")
+    (tmp_path / name).write_text("x", encoding="utf-8")
+    mimetypes.guess_type(name)  # loads the table, so the wrong entry below is not overwritten later
+    monkeypatch.setitem(mimetypes.types_map, Path(name).suffix, wrong)
+    monkeypatch.setenv("FORGE_FRONTEND_DIR", str(tmp_path))
+    get_settings.cache_clear()
+    try:
+        with TestClient(create_app()) as ui_client:
+            assert ui_client.get(f"/{name}").headers["content-type"].split(";")[0] == right
+    finally:
+        monkeypatch.delenv("FORGE_FRONTEND_DIR")
+        get_settings.cache_clear()
+
+
 def test_in_a_container_without_docker_the_status_says_how_to_enable_the_sandbox(monkeypatch: pytest.MonkeyPatch) -> None:
     from app.core.config import get_settings
     from app.services import execution_service
