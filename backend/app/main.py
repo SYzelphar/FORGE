@@ -72,7 +72,7 @@ def create_app() -> FastAPI:
         title="FORGE API",
         description="Agentic software engineering assistant: repository indexing, hybrid retrieval, "
         "evidence-grounded investigations and sandboxed test execution.",
-        version="0.2.0",
+        version="0.3.0",
         lifespan=lifespan,
     )
     app.add_middleware(

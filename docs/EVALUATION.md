@@ -353,7 +353,7 @@ sustained 503 errors. FORGE reported it as a failed investigation with its evide
 failure path).
 
 ```powershell
-backend\.venv\Scripts\python.exe scripts\check_gemini.py
+backend\.venv\Scripts\python.exe scripts\check_llm.py
 backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10            # v1 layout (untagged); run or resume
 backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --tag v2   # a separate run (own files, settings recorded)
 backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10 --tag v2 --report   # rebuild its tables, no API calls
@@ -461,7 +461,7 @@ backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --report       # 
 ## 8. Software tests (actual)
 
 ```
-backend\.venv\Scripts\python.exe -m pytest backend -q   →   153 passed, 1 skipped (7.4 s, 2026-12-23)
+backend\.venv\Scripts\python.exe -m pytest backend -q   →   193 passed, 1 skipped (12.6 s, 2026-12-28)
 ```
 
 The skipped test needs symlink creation, which Windows allows only with Developer Mode or admin rights.
@@ -471,7 +471,7 @@ parsing, AST rules, generated-test validation, edit and diff verification, verif
 indexing pipeline, every agent tool (including rejected arguments), the full LangGraph workflow driven by
 a scripted LLM (happy path, bounded re-investigation loop, invalid citations, rejected tool calls, LLM
 failure fallback, debug diffs, review classification, test validation), the HTTP API, and sandbox
-command construction, pytest exit-code mapping and JUnit parsing, plus the LLM client's retry rules. These tests do not need Docker.
+command construction, pytest exit-code mapping and JUnit parsing, plus stopping a run, and the retry rules, requests and answer formats of all three LLM clients (with a fake server). These tests do not need Docker.
 
 **Frontend:** `npm run build` (TypeScript type-check plus the Vite production build) passes. There is no
 automated browser test suite. The UI was verified manually in a browser against the live backend:

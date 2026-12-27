@@ -20,7 +20,7 @@ backend/app/services/          repository_service · investigation_service · ex
      ├── agents/      state · graph (StateGraph) · nodes · tasks/{ask,debug,review,testgen} · verification
      │                stacktrace · edits (snippet → diff) · impact (call/import graph)
      ├── tools/       schemas (allowlisted args) · registry (validate + execute) · repo_tools (read-only)
-     ├── llm/         client (Gemini, structured output, usage) · prompts
+     ├── llm/         client (protocol, shared retries/stop/validation, Gemini) · openai_client · anthropic_client · prompts
      ├── execution/   docker_runner (fixed docker run flags) · sandbox (pytest / deps) · junit
      └── models/      database (schema) · repository_store · investigation_store       → data/forge.db
 ```
@@ -34,7 +34,7 @@ backend/app/services/          repository_service · investigation_service · ex
 | `retrieval` | Embeddings, FAISS, BM25, fusion, rerank, evidence context | `hybrid.search_repository` |
 | `agents` | LangGraph investigation and deterministic verification | `graph.run_graph`, `nodes.*` |
 | `tools` | The only actions the LLM can request | `registry.execute_tool` |
-| `llm` | Gemini access behind the `LLMClient` protocol | `GeminiClient.generate_structured` |
+| `llm` | Gemini, OpenAI or Anthropic behind the `LLMClient` protocol (ADR-033) | `StructuredClient.generate_structured` |
 | `execution` | Docker-isolated pytest runs | `sandbox.run_pytest` |
 | `models` | SQLite schema and data access (stdlib `sqlite3`) | `database.transaction` |
 
@@ -124,6 +124,7 @@ claims to judge, deterministic checks and result sections.
 | POST | `/api/repositories/{id}/search` | Retrieval in any mode, with per-stage scores and timings |
 | POST / GET | `/api/repositories/{id}/investigations` | Start ask / debug / review / testgen; history |
 | GET | `/api/investigations/{id}`, `/events` | Result + events; SSE stream |
+| POST | `/api/investigations/{id}/stop` | End a running investigation now; a finished one is returned unchanged (ADR-032) |
 | GET / PUT / POST | `/api/generated-tests/{id}`, `/run` | View, edit (re-validated), run in the sandbox |
 | POST / GET | `/api/repositories/{id}/test-runs`, `/sandbox/prepare`, `/api/test-runs/{id}` | Existing tests, opt-in dependency install, run status |
 

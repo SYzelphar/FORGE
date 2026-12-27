@@ -280,6 +280,7 @@ tool execution in our code is what makes the allowlist and argument validation e
 
 **Trade-offs.** Tied to Gemini's schema subset; switching providers means a new `LLMClient` implementation
 (the rest of the code only depends on the `LLMClient` protocol).
+*(2026-12-23: OpenAI and Anthropic were added that way, see ADR-033.)*
 
 **Implementation note (2026-12-06, first live runs).** The planned default `gemini-2.5-flash` returned HTTP 404
 ("no longer available to new users"). `gemini-3.5-flash` worked but returned sustained 503 "high demand"
@@ -876,3 +877,76 @@ close), so tasks stay as icon and label.
 
 **Revisit if.** A fifth kind of file matters, or a language people use reads badly (then take a grammar-based
 highlighter as a dependency).
+
+---
+
+## ADR-032: Stopping a run ends it at once and discards the late answer
+
+**Date.** 2026-12-23
+
+**Context.** A run could not be cancelled. A model call can take two minutes, and a call that has been sent
+cannot be recalled.
+
+**Options.**
+1. Set a flag and let the run end when it next looks. Simple, but Stop could seem dead for two minutes.
+2. Run each investigation in its own process and kill it. Immediate, but it needs process management and could
+   be killed in the middle of a database write.
+3. End the run in the database at once; the worker notices at its next step and throws its result away.
+
+**Choice.** Option 3. `POST /api/investigations/{id}/stop` ends the run with one conditional update
+(`WHERE status = 'running'`), and finishing uses the same condition, so whichever comes first wins and the other
+changes nothing. The worker checks at every event, before every model call, and during the wait before a retry.
+
+**Why.** The user sees the run end in under half a second, and a late answer can never appear in a run they
+stopped. Tokens already used are still recorded.
+
+**Trade-offs.**
+* A Gemini call in flight still finishes and is billed, and its worker (one of three) stays busy until then.
+  The OpenAI and Anthropic calls are streamed, so those connections close instead.
+* "Stopped" is stored as `failed` plus a `stopped_at` time and translated on reading. The status column's CHECK
+  constraint could only be widened by rebuilding the table; adding a nullable column cannot lose history, and
+  FORGE 0.2.0 can still open the database (it shows such runs as failed).
+
+**Revisit if.** More than a few investigations run at once, so that busy workers matter.
+
+---
+
+## ADR-033: OpenAI and Anthropic beside Gemini, one provider at a time
+
+**Date.** 2026-12-23
+
+**Context.** People who want to use FORGE have OpenAI or Anthropic keys rather than a Gemini key.
+
+**Options.**
+1. A multi-provider library (LiteLLM, LangChain). One interface, but a large dependency between FORGE and the
+   errors, timeouts and token counts it has to understand.
+2. One OpenAI-style client with a changeable address. Covers many services, but not Anthropic's own API fully.
+3. Each provider's official SDK behind the existing `LLMClient` protocol, with the shared behaviour in one place.
+
+**Choice.** Option 3, with `openai` and `anthropic` as new dependencies. `StructuredClient` holds retries,
+stopping, usage records, validation and the one repair; a provider implements only "send one request" and "what
+does this error mean". Defaults: `gpt-6.2-sol` and `claude-sonnet-5-6` (the balanced tier of each);
+the model can be changed in Settings, because providers retire models.
+
+**Why.** The rest of FORGE did not change, and a retry, a timeout or a stop behaves the same everywhere.
+
+**Privacy and safety.**
+* The provider is chosen explicitly and never guessed from whichever key exists: many machines have keys for
+  other tools, and FORGE must not send code to, or bill, an account nobody picked for it.
+* Each key goes only to its provider's official address; environment variables cannot redirect it, and the
+  desktop app removes other tools' provider variables before it starts the backend.
+* OpenAI is asked not to store requests (`store: false`).
+* Errors about the key, credit or model are explained in plain words, because the raw text can quote the key.
+
+**Trade-offs.**
+* **Quality is measured for Gemini only.** The benchmarks (EVALUATION §7, §7b) say nothing about the other two.
+* **No real answer from OpenAI or Anthropic has been seen yet.** The clients are tested with the real SDKs
+  against a fake server, the answer formats against the documented rules, and a made-up key is refused by both
+  real services as expected.
+* Anthropic's optional server-side fallback to another model after a refusal is not used: the result would name
+  a model that did not write it. A refusal is reported instead.
+* Three SDKs to keep up to date.
+
+**Revisit if.** Someone needs a local or other OpenAI-compatible service (then make the address a setting), or
+one provider's results are clearly worse on the benchmark.
+

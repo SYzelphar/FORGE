@@ -1,5 +1,13 @@
 # Handover
 
+## 2026-12-28 (0.3.0)
+- **Done:** Stop button (ADR-032): ends a run at once and discards the late answer. OpenAI and Anthropic keys beside Gemini (ADR-033), chosen in Settings, one encrypted key per provider, optional model. Two new dependencies: `openai`, `anthropic`. `scripts/check_gemini.py` is now `check_llm.py`.
+- **Fixed (2026-12-28):** an empty window on some PCs, reported for 0.2.0. The backend took file types from the Windows registry; where `.js` is `text/plain` there, the window refuses to run the UI. `main.py` now sets the UI's types itself. Reproduced with the released 0.2.0 app; not yet confirmed on the reporter's PC.
+- **Checked:** 193 tests; packaged app 14/14 and with `.js` forced to `text/plain`; earlier also a key saved by 0.2.0 and two real Gemini runs, one of them stopped.
+- **Broken / risky:** no real answer from OpenAI or Anthropic seen yet (no key here): only a fake server, and both live services refusing a made-up key. Answer quality on them is unmeasured.
+- **Next:** confirm the empty-window fix on the reporter's PC; one real run per new provider; then URL routes.
+- **Do not touch:** dataset labels and `debug_requests_v2_32_3/{cases,built}.json`; `.env`; saved results in `docs/eval/`.
+
 ## 2026-12-23 (release)
 - **Done:** FORGE v0.2.0 published on GitHub Releases (tag at `bbd0c43`), marked latest. Asset `FORGE.Setup.0.2.0.exe`, 180 MB; GitHub's sha256 digest `8512bed5…740cb7f` matches the locally tested build (14/14 desktop checks).
 - **Not tested:** installing 0.2.0 over an existing 0.1.0; running tests in the Docker sandbox from this build.

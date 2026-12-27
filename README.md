@@ -7,11 +7,11 @@ Tree-sitter, retrieves with a measured mix of dense (FAISS + bge-small) and keyw
 bounded LangGraph investigation whose every claim is checked against the real source before you see it.
 It answers questions, diagnoses bugs from stack traces (with fixes as verified diffs, never applied
 automatically), reviews code (confirmed problems vs potential risks), and generates unit tests that run
-only inside a Docker sandbox and only when you approve.
+only inside a Docker sandbox and only when you approve. It works with a Gemini, OpenAI or Anthropic API key.
 
-* **Try it on Windows:** download the installer from [Releases](https://github.com/SYzelphar/FORGE/releases/latest) (180 MB) and follow the
+* **Try it on Windows:** download the installer from [Releases](https://github.com/SYzelphar/FORGE/releases/latest) (190 MB) and follow the
   [user guide](docs/FORGE_User_Guide.pdf).
-* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (31 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
+* Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Decisions (33 ADRs): [`docs/DECISIONS.md`](docs/DECISIONS.md) ·
   Evaluation: [`docs/EVALUATION.md`](docs/EVALUATION.md) · Dependencies: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## What it looks like
@@ -55,8 +55,9 @@ clicking a citation opens the exact lines.
 |---|---|
 | Ingestion (ZIP / Git), filtering, Tree-sitter parsing, chunking, FAISS + BM25 indexing | ✅ verified (psf/requests: 88 files → 694 chunks in 37.5 s on CPU) |
 | Retrieval: semantic / keyword / hybrid / hybrid+rerank / auto | ✅ measured on 40 labelled questions plus a 34-question held-out set on a second repository (auto: MRR@10 0.883 / 0.865 held-out; EVALUATION §3–4b) |
-| LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 153 automated tests (scripted LLM double) and in the UI |
+| LangGraph workflow, tool validation, verification, debugging diffs, review classification, test validation | ✅ verified by 193 automated tests (scripted LLM double) and in the UI |
 | Live Gemini answers | ✅ verified with one real investigation (`gemini-3.7-flash`: high confidence, 6/6 claims supported) — a smoke test, not an evaluation |
+| OpenAI and Anthropic | ⚠️ tested with their real SDKs against a fake server, and both live services refuse a made-up key as expected; **no real answer seen yet**, and answer quality is not measured (ADR-033) |
 | Docker sandbox execution | ✅ verified live (Docker Desktop 29.10.1): 10/10 escape attempts blocked, timeout kill, generated and existing tests run end to end (`scripts/verify_sandbox.py`, EVALUATION §8) |
 | Answer-quality evaluation | ✅ two runs on 13 questions (`gemini-3.7-flash`): the direct-RAG baseline and the workflow both grounded 10/10 answers and declined 3/3 unanswerable ones, so the workflow does **not** beat the baseline on lookup questions. After v1 showed it cost 1.4× the tokens, a fast path brought it to the baseline's cost with its verifier kept (EVALUATION §7, ADR-025) |
 | Debugging evaluation | ✅ 10 bugs injected into `requests`, each with a real failing test: the workflow's fix made the test pass in the sandbox for **9/10**, the direct-RAG baseline for 4/10 (5 wins, 0 losses), and neither proposed a wrong fix; it costs 3.4 LLM calls vs 1 (EVALUATION §7b) |
@@ -66,7 +67,7 @@ clicking a citation opens the exact lines.
 Needs Docker Desktop, or Docker Engine with Compose 2.24+.
 
 ```powershell
-Copy-Item .env.example .env   # optional: set GEMINI_API_KEY for investigations
+Copy-Item .env.example .env   # optional: set your provider and API key for investigations
 docker compose up --build
 ```
 
@@ -94,14 +95,14 @@ docker compose -f compose.yaml -f compose.sandbox.yaml up --build
 `desktop/` packages FORGE as a Windows app, like a normal installed program (ADR-029):
 * an Electron window around FORGE's own UI;
 * the backend frozen with PyInstaller (no Python needed, and no PyTorch: the models run on ONNX Runtime);
-* the Gemini key entered in **FORGE > Settings** and stored encrypted by Windows;
+* the AI provider (Gemini, OpenAI or Anthropic) chosen in **FORGE > Settings**, its key stored encrypted by Windows;
 * the models (about 1.2 GB) downloaded on first use;
 * test execution, if Docker Desktop is installed.
 
 Each launch picks a random port and a random token that only the app's window holds, so no other program or
 browser tab can use its backend.
 
-**Download:** `FORGE.Setup.0.2.0.exe` (180 MB) from the [latest release](https://github.com/SYzelphar/FORGE/releases/latest);
+**Download:** `FORGE.Setup.0.3.0.exe` (190 MB) from the [latest release](https://github.com/SYzelphar/FORGE/releases/latest);
 the release notes give its SHA-256. To build the installer yourself:
 
 ```powershell
@@ -109,7 +110,7 @@ python -m venv .venv-build                     # clean environment: nothing extr
 .venv-build\Scripts\python.exe -m pip install -r backend\requirements-build.txt
 cd frontend; npm ci; npm run build; cd ..
 cd backend; ..\.venv-build\Scripts\pyinstaller forge-backend.spec --noconfirm; cd ..
-cd desktop; npm ci; npm run dist               # -> desktop\release\FORGE Setup 0.2.0.exe
+cd desktop; npm ci; npm run dist               # -> desktop\release\FORGE Setup 0.3.0.exe
 ```
 
 The installer is not code-signed, so Windows SmartScreen warns on first run. The
@@ -124,7 +125,7 @@ The sections below run FORGE directly on your machine, for development.
 * ~1.2 GB disk for models: the official ONNX exports of `BAAI/bge-small-en-v1.5` (126 MB) and
   `BAAI/bge-reranker-base` (1.06 GB), pinned revisions, downloaded from Hugging Face on first use. They run
   on ONNX Runtime, so PyTorch is not needed (ADR-028).
-* Optional: a **Gemini API key** (investigations), **Docker Desktop** (test execution).
+* Optional: an **API key** from Gemini, OpenAI or Anthropic (investigations), **Docker Desktop** (test execution).
 
 ## Setup (PowerShell, from the repository root)
 
@@ -132,7 +133,7 @@ The sections below run FORGE directly on your machine, for development.
 python -m venv backend\.venv
 backend\.venv\Scripts\python.exe -m pip install -r backend\requirements-dev.txt
 cd frontend; npm install; cd ..
-Copy-Item .env.example .env   # then edit .env and set GEMINI_API_KEY (optional)
+Copy-Item .env.example .env   # then edit .env: FORGE_LLM_PROVIDER and that provider's key (optional)
 ```
 
 Optional PyTorch runtime (for a CUDA GPU, or to rerun `scripts/check_onnx_parity.py`): install torch 2.15
@@ -161,8 +162,8 @@ If `node` is not on PATH (portable install), use
 1. **New repository** → upload a `.zip` or paste an `https://github.com/...` URL. Watch indexing progress on
    the Overview tab (stats, skipped files and why, timings, file browser).
 2. **Search**: compare retrieval modes on any query, with every stage's score and timing.
-3. **Ask / Debug / Review / Tests** (need `GEMINI_API_KEY`): follow the live heat line and event log on the
-   right; click any `[E3]` citation to open the cited code in *Evidence*.
+3. **Ask / Debug / Review / Tests** (need an API key): follow the live heat line and event log on the
+   right, or press **Stop**; click any `[E3]` citation to open the cited code in *Evidence*.
 4. **History**: every investigation with its trace, evidence, verification results and token usage.
 
 ### Docker sandbox (optional, for running tests)
@@ -184,7 +185,7 @@ backend\.venv\Scripts\python.exe scripts\verify_sandbox.py --control
 backend\.venv\Scripts\python.exe -m pytest backend -q                                   # backend tests
 cd frontend; npm run build; cd ..                                                       # type-check + production build
 backend\.venv\Scripts\python.exe scripts\evaluate_retrieval.py --reindex --tag baseline # retrieval evaluation
-backend\.venv\Scripts\python.exe scripts\check_gemini.py                                # verify the API key
+backend\.venv\Scripts\python.exe scripts\check_llm.py                                   # verify the provider and API key
 backend\.venv\Scripts\python.exe scripts\evaluate_answers.py --limit 10                 # answer evaluation (needs key; resumable)
 backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --prepare               # debugging benchmark: build + validate (needs Docker)
 backend\.venv\Scripts\python.exe scripts\evaluate_debugging.py --workers 3             # debugging evaluation (needs Docker + key; resumable)
@@ -202,9 +203,9 @@ agent round and tool limits, sandbox image and resource limits, CORS origins.
 ```
 backend/app/   api · core · models (SQLite) · schemas · services · ingestion · parsing · retrieval
                agents (LangGraph + tasks) · tools · llm · execution · evaluation
-backend/tests/ 154 tests (1 skipped on Windows without symlink rights) + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
+backend/tests/ 194 tests (1 skipped on Windows without symlink rights) + fixtures/sample_repo (ShopApp, a tiny repo with planted bugs and an injection line)
 frontend/src/  components · views · hooks · services · types · lib
-scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · evaluate_debugging · check_gemini · verify_sandbox
+scripts/       index_repository · evaluate_retrieval · analyze_retrieval_results · evaluate_answers · evaluate_debugging · check_llm · verify_sandbox
 docs/          ARCHITECTURE · DECISIONS · EVALUATION · DEPENDENCIES · HANDOVER · eval/ (saved results) · images/ (README screenshots)
 docker/        runner.Dockerfile (sandbox image)
 Dockerfile, compose.yaml, compose.sandbox.yaml   app image and one-command launch (sandbox opt-in)

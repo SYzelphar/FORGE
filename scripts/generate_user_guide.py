@@ -192,7 +192,7 @@ def story() -> list:
     s += [P("FORGE user guide", "title")]
     s += [P("Ask questions about an unfamiliar codebase, debug it and review it, and get answers you can "
             "check line by line.", "lead")]
-    s += [P("FORGE 0.2.0 for Windows · December 2026<br/>© 2026 Shlok Salgaonkar. Free to use for non-commercial "
+    s += [P("FORGE 0.3.0 for Windows · December 2026<br/>© 2026 Shlok Salgaonkar. Free to use for non-commercial "
             "purposes under the PolyForm Strict License 1.0.0; copying, changing or redistributing it is not permitted.", "meta")]
 
     s += [P("What FORGE does", "h2")]
@@ -205,10 +205,10 @@ def story() -> list:
     s += [P("What you need", "h2")]
     s += [table([
         ["You need", "Why"],
-        ["Windows 10 or 11, 64-bit", "FORGE is a desktop app (tested on Windows 11). The installer is about 180 MB."],
-        ["A Gemini API key", "Only for investigations: Ask, Debug, Review and Tests. Get one at aistudio.google.com/apikey. "
-                             "Indexing, search and browsing work without it."],
-        ["An internet connection", "To download the search models once, and for every investigation (Gemini)."],
+        ["Windows 10 or 11, 64-bit", "FORGE is a desktop app (tested on Windows 11). The installer is about 190 MB."],
+        ["An API key", "From Google Gemini, OpenAI or Anthropic. Only for investigations: Ask, Debug, Review and "
+                       "Tests. Indexing, search and browsing work without one."],
+        ["An internet connection", "To download the search models once, and for every investigation."],
         ["Docker Desktop (optional)", "Only to run generated or existing tests, which always run inside a container."],
     ], [W * 0.30, W * 0.70])]
 
@@ -222,17 +222,17 @@ def story() -> list:
     s += [NextPageTemplate("page"), PageBreak()]
     s += [P("Install and first run", "h1")]
     s += [bullets([
-        f"Download {code('FORGE.Setup.0.2.0.exe')} from the Releases page of github.com/SYzelphar/FORGE (if your "
+        f"Download {code('FORGE.Setup.0.3.0.exe')} from the Releases page of github.com/SYzelphar/FORGE (if your "
         "browser says the file is not commonly downloaded, choose <b>Keep</b>) and run it. Windows may show "
         "<b>Windows protected your PC</b>: the installer is not code-signed, so SmartScreen does not know it. "
         "Click <b>More info</b>, then <b>Run anyway</b>.",
         "Accept the license (PolyForm Strict 1.0.0: free for non-commercial use), then choose where to install. "
         "FORGE installs for your Windows user only and needs no administrator rights.",
-        "On the first start FORGE opens <b>Settings</b>. Paste your Gemini API key and click "
-        "<b>Save and restart FORGE</b>. The key is encrypted by Windows and only ever sent to Google.",
+        "On the first start FORGE opens <b>Settings</b>. Choose your provider, paste its API key and click "
+        "<b>Save and restart FORGE</b>. The page says where to get a key. Keys are encrypted by Windows, and each "
+        "is only ever sent to its own provider.",
     ], numbered=True)]
-    s += [Spacer(1, 4), shot("settings", "The Settings window. Open it again any time from the menu: FORGE &gt; Settings… "
-                             "(Ctrl+,). Remove key deletes the stored key.", width=W * 0.52)]
+    s += [Spacer(1, 4), shot("settings", "The Settings window (menu: FORGE &gt; Settings…, or Ctrl+,). Each provider keeps its own key.", width=W * 0.42)]
     s += [P("Without a key", "h2")]
     s += [P("You can still add repositories, browse their files and use Search. Investigation tabs show a notice "
             "that points to Settings.")]
@@ -273,7 +273,7 @@ def story() -> list:
             "Ctrl+Enter). The suggestions under the box come from the repository itself. While it runs, "
             "<b>Agent activity</b> on the right shows each stage, from Intake to Final, and every search FORGE "
             "makes, and the code map lights up the files it is reading. If verification finds a gap, FORGE "
-            "researches again, up to three rounds.")]
+            "researches again, up to three rounds. <b>Stop</b> ends the run at once.")]
     s += [shot("ask-result", "A finished answer. Hover a chip such as E1 to preview its code; click it to open that evidence "
                              "on the right.", width=W * 0.7)]
     s += [P("Reading the result", "h2")]
@@ -357,22 +357,25 @@ def story() -> list:
     s += [P("Privacy", "h2")]
     s += [P("Your code stays on your computer: indexing and search run locally. For an investigation, your "
             "request and the code FORGE retrieved for it (snippets, file outlines, call sites) are sent to "
-            "Google's Gemini API with your key. The only other network use is downloading the models, cloning "
+            "the provider you chose, with your key. The only other network use is downloading the models, cloning "
             "repositories you ask for, and installing test dependencies when you click that button.")]
     s += [P("Cost", "h2")]
-    s += [P("Gemini usage is billed to your Google account. Every result shows its LLM calls and tokens: the "
-            "Ask run in this guide used 2 LLM calls and 8,559 tokens, and debug runs averaged 3.4 LLM calls in "
-            "FORGE's debugging benchmark.")]
+    s += [P("Your provider bills API use to the account the key belongs to. Every result shows its LLM calls and "
+            "tokens: the Ask run in this guide used 2 LLM calls and 8,559 tokens (Gemini), and debug runs averaged "
+            "3.4 LLM calls in FORGE's debugging benchmark.")]
     s += [P("Limits", "h2")]
     s += [P("FORGE answers only from the code it retrieved, and it can still be wrong. The chips and verdicts are "
-            "there so you can check: open the evidence before you rely on an answer.")]
+            "there so you can check: open the evidence before you rely on an answer. FORGE's published test results "
+            "were measured with Gemini; OpenAI and Anthropic models may do better or worse.")]
     s += [P("Troubleshooting", "h1"), Spacer(1, 2)]
     s += [table([
         ["You see", "What to do"],
         ["Windows protected your PC", "The installer is not code-signed. Click More info, then Run anyway."],
-        ["Investigations need an LLM", "Add your Gemini key in FORGE &gt; Settings… and let FORGE restart."],
-        ["Gemini did not answer in time", "Nothing to do: FORGE tries again by itself, up to five attempts, and says "
-                                          "so in Agent activity. A timed-out call takes two minutes."],
+        ["Investigations need an LLM", "Add an API key in FORGE &gt; Settings… and let FORGE restart."],
+        ["Key not accepted, or no credit left", "Check the key and the billing page at your provider, then save the key "
+                                                "again in FORGE &gt; Settings…"],
+        ["… did not answer in time", "Nothing to do: FORGE tries again by itself, up to five attempts, and says "
+                                          "so in Agent activity. A timed-out call takes two minutes; Stop gives up at once."],
         ["Docker is not available", "Start Docker Desktop and wait until it is running. FORGE checks again every "
                                     "30 seconds; System status (bottom left) has a Refresh button."],
         ["The sandbox image is not built", "Build it once with the command on page 6."],
